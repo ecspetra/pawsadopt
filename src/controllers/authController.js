@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { prisma } from '../config/db.js'
-import {generateToken} from "../utils/generateToken.js"
+import { generateToken } from '../utils/generateToken.js'
 
 const signup = async (req, res) => {
     const body = req.body
@@ -9,8 +9,8 @@ const signup = async (req, res) => {
 
     const isExistingUser = await prisma.user.findUnique({
         where: {
-            email: email
-        }
+            email: email,
+        },
     })
 
     if (isExistingUser) {
@@ -24,8 +24,8 @@ const signup = async (req, res) => {
         data: {
             name: name,
             email: email,
-            password: hashedPassword
-        }
+            password: hashedPassword,
+        },
     })
 
     const token = generateToken(user.id, res)
@@ -36,10 +36,10 @@ const signup = async (req, res) => {
             user: {
                 id: user.id,
                 name: user.name,
-                email: user.email
+                email: user.email,
             },
-            token
-        }
+            token,
+        },
     })
 }
 
@@ -50,8 +50,8 @@ const login = async (req, res) => {
 
     const user = await prisma.user.findUnique({
         where: {
-            email: email
-        }
+            email: email,
+        },
     })
 
     if (!user) {
@@ -61,7 +61,7 @@ const login = async (req, res) => {
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
     if (!isPasswordValid) {
-        return res.status(401).json({error: 'Invalid Password'})
+        return res.status(401).json({ error: 'Invalid Password' })
     }
 
     const token = generateToken(user.id, res)
@@ -71,19 +71,19 @@ const login = async (req, res) => {
         data: {
             user: {
                 id: user.id,
-                email: user.email
+                email: user.email,
             },
-            token
-        }
+            token,
+        },
     })
 }
 
 const logout = async (req, res) => {
-    res.cookie('token', "", {httpOnly: true, expires: new Date(0)})
+    res.cookie('token', '', { httpOnly: true, expires: new Date(0) })
 
     res.status(200).json({
         status: 'success',
-        message: 'Logged out'
+        message: 'Logged out',
     })
 }
 

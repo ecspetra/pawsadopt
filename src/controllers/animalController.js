@@ -3,7 +3,19 @@ import { prisma } from '../config/db.js'
 const addAnimal = async (req, res) => {
     const body = req.body
 
-    const { name, dateOfBirth, type, color, location, preferableFood, friendlyWithAnimals, friendlyWithGroups, description, isNeuteredOrSprayed, isPlayfull } = body
+    const {
+        name,
+        dateOfBirth,
+        type,
+        color,
+        location,
+        preferableFood,
+        friendlyWithAnimals,
+        friendlyWithGroups,
+        description,
+        isNeuteredOrSprayed,
+        isPlayful,
+    } = body
 
     const animal = await prisma.animal.create({
         data: {
@@ -11,15 +23,15 @@ const addAnimal = async (req, res) => {
             dateOfBirth: dateOfBirth,
             type: type,
             color: color,
-            location : location,
+            location: location,
             preferableFood: preferableFood,
             friendlyWithAnimals: friendlyWithAnimals,
             friendlyWithGroups: friendlyWithGroups,
             description: description,
             isNeuteredOrSprayed: isNeuteredOrSprayed,
-            isPlayfull: isPlayfull,
+            isPlayful: isPlayful,
             createdBy: user.id,
-        }
+        },
     })
 
     res.status(200).json({
@@ -30,16 +42,16 @@ const addAnimal = async (req, res) => {
                 dateOfBirth: animal.dateOfBirth,
                 type: animal.type,
                 color: animal.color,
-                location : animal.location,
+                location: animal.location,
                 preferableFood: animal.preferableFood,
                 friendlyWithAnimals: animal.friendlyWithAnimals,
                 friendlyWithGroups: animal.friendlyWithGroups,
                 description: animal.description,
                 isNeuteredOrSprayed: animal.isNeuteredOrSprayed,
-                isPlayfull: animal.isPlayfull,
+                isPlayful: animal.isPlayful,
                 createdBy: animal.createdBy,
-            }
-        }
+            },
+        },
     })
 }
 
