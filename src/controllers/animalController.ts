@@ -1,6 +1,7 @@
-import { prisma } from '../config/db.js'
+import { prisma } from '../config/db.ts'
+import type { Request, Response } from 'express'
 
-const addAnimal = async (req, res) => {
+const addAnimal = async (req: Request, res: Response) => {
     const body = req.body
 
     const {
@@ -30,7 +31,7 @@ const addAnimal = async (req, res) => {
             description: description,
             isNeuteredOrSprayed: isNeuteredOrSprayed,
             isPlayful: isPlayful,
-            createdBy: user.id,
+            createdBy: req.user!.id,
         },
     })
 
@@ -55,4 +56,15 @@ const addAnimal = async (req, res) => {
     })
 }
 
-export { addAnimal }
+const getAllAnimals = async (req: Request, res: Response) => {
+    const animals = await prisma.animal.findMany()
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            animals,
+        },
+    })
+}
+
+export { addAnimal, getAllAnimals }

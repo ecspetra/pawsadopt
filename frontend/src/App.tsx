@@ -1,0 +1,59 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { AuthProvider } from './lib/AuthContext.tsx'
+import Header from './components/Header.tsx'
+import ProtectedRoute from './components/ProtectedRoute.tsx'
+import PublicOnlyRoute from './components/PublicOnlyRoute.tsx'
+import Home from './pages/Home.tsx'
+import Login from './pages/Login.tsx'
+import Signup from './pages/Signup.tsx'
+import AddAnimal from './pages/AddAnimal.tsx'
+import Animals from './pages/Animals.tsx'
+
+function App() {
+    return (
+        <AuthProvider>
+            <BrowserRouter>
+                <div className="min-h-screen bg-neutral-50">
+                    <Header />
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route
+                            path="/login"
+                            element={
+                                <PublicOnlyRoute>
+                                    <Login />
+                                </PublicOnlyRoute>
+                            }
+                        />
+                        <Route
+                            path="/signup"
+                            element={
+                                <PublicOnlyRoute>
+                                    <Signup />
+                                </PublicOnlyRoute>
+                            }
+                        />
+                        <Route
+                            path="/animals"
+                            element={
+                                <ProtectedRoute>
+                                    <Animals />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/animals/new"
+                            element={
+                                <ProtectedRoute>
+                                    <AddAnimal />
+                                </ProtectedRoute>
+                            }
+                        />
+                    </Routes>
+                </div>
+            </BrowserRouter>
+        </AuthProvider>
+    )
+}
+
+export default App

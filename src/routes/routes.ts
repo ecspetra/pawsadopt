@@ -1,7 +1,7 @@
 import express from 'express'
-import adminRouter from './admin.js'
-import authRouter from './auth.js'
-import animalsRouter from './animals.js'
+import adminRouter from './admin.ts'
+import authRouter from './auth.ts'
+import animalsRouter from './animals.ts'
 
 const router = express.Router()
 

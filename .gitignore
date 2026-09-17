@@ -6,3 +6,9 @@ node_modules
 
 # JetBrains IDE settings
 .idea
+
+# Claude Code local config
+.claude
+
+# Frontend build output
+/frontend/dist

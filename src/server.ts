@@ -1,0 +1,64 @@
+import 'dotenv/config'
+import type { NextFunction, Request, Response } from 'express'
+import express from 'express'
+import cookieParser from 'cookie-parser'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { connectDB, disconnectDB } from './config/db.ts'
+import routes from './routes/routes.ts'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const frontendDist = path.join(__dirname, '../frontend/dist')
+
+connectDB()
+
+const app = express()
+
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use(cookieParser())
+
+app.use('/api', routes)
+
+app.use(express.static(frontendDist))
+
+app.use((req, res, next) => {
+    if (req.method !== 'GET') return next()
+    res.sendFile(path.join(frontendDist, 'index.html'))
+})
+
+app.use(
+    '/api',
+    (error: Error, req: Request, res: Response, next: NextFunction) => {
+        console.error(error)
+        res.status(500).json({ error: 'Internal server error' })
+    },
+)
+
+const PORT = Number(process.env.PORT) || 5001
+
+const server = app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`)
+})
+
+process.on('unhandledRejection', (error) => {
+    console.error('Unhandled Rejection:', error)
+    server.close(async () => {
+        await disconnectDB()
+        process.exit(1)
+    })
+})
+
+process.on('uncaughtException', async (error) => {
+    console.error('Uncaught Exception:', error)
+    await disconnectDB()
+    process.exit(1)
+})
+
+process.on('SIGINT', async () => {
+    console.error('SIGINT signal received, shutting down')
+    server.close(async () => {
+        await disconnectDB()
+        process.exit(0)
+    })
+})

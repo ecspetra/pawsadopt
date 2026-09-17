@@ -1,8 +1,9 @@
 import bcrypt from 'bcryptjs'
-import { prisma } from '../config/db.js'
-import { generateToken } from '../utils/generateToken.js'
+import { prisma } from '../config/db.ts'
+import { generateToken } from '../utils/generateToken.ts'
+import type { Request, Response } from 'express'
 
-const signup = async (req, res) => {
+const signup = async (req: Request, res: Response) => {
     const body = req.body
 
     const { name, email, password } = body
@@ -43,7 +44,7 @@ const signup = async (req, res) => {
     })
 }
 
-const login = async (req, res) => {
+const login = async (req: Request, res: Response) => {
     const body = req.body
 
     const { email, password } = body
@@ -78,7 +79,7 @@ const login = async (req, res) => {
     })
 }
 
-const logout = async (req, res) => {
+const logout = async (req: Request, res: Response) => {
     res.cookie('token', '', { httpOnly: true, expires: new Date(0) })
 
     res.status(200).json({
@@ -87,4 +88,20 @@ const logout = async (req, res) => {
     })
 }
 
-export { signup, login, logout }
+const me = async (req: Request, res: Response) => {
+    const user = await prisma.user.findUnique({
+        where: { id: req.user!.id },
+        select: { id: true, name: true, email: true },
+    })
+
+    if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' })
+    }
+
+    res.status(200).json({
+        status: 'success',
+        data: { user },
+    })
+}
+
+export { signup, login, logout, me }
