@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String             @id @default(uuid())
+  name              String
+  email             String             @unique
+  password          String
+  isAdmin           Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  favoriteListItems FavoriteListItem[]
+  animals           Animal[]           @relation("AnimalCreator")
+}
+
+model Animal {
+  id                  String             @id @default(uuid())
+  name                String
+  dateOfBirth         DateTime
+  type                AnimalType
+  color               String
+  location            String
+  preferableFood      String[]           @default([])
+  friendlyWithAnimals AnimalType[]       @default([])
+  friendlyWithGroups  FriendlyGroup[]    @default([])
+  description         String
+  isNeuteredOrSprayed Boolean            @default(false)
+  isPlayfull          Boolean            @default(false)
+  createdBy           String
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @default(now())
+  favoriteListItems   FavoriteListItem[]
+
+  creator User @relation("AnimalCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+}
+
+model FavoriteListItem {
+  id        String   @id @default(uuid())
+  userId    String
+  animalId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+}
+
+enum AnimalType {
+  Cat
+  Dog
+  Hamster
+  Mouse
+  Rabbit
+  Bird
+  Fish
+  Reptile
+}
+
+enum FriendlyGroup {
+  People
+  Children
+}
