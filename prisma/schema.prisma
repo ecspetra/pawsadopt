@@ -30,7 +30,7 @@ model Animal {
   friendlyWithGroups  FriendlyGroup[]    @default([])
   description         String
   isNeuteredOrSprayed Boolean            @default(false)
-  isPlayfull          Boolean            @default(false)
+  isPlayful           Boolean            @default(false)
   createdBy           String
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @default(now())
