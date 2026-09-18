@@ -8,23 +8,26 @@ datasource db {
 }
 
 model User {
-  id                String             @id @default(uuid())
-  name              String
-  email             String             @unique
-  password          String
-  isAdmin           Boolean            @default(false)
-  createdAt         DateTime           @default(now())
-  favoriteListItems FavoriteListItem[]
-  animals           Animal[]           @relation("AnimalCreator")
+  id           String             @id @default(uuid())
+  name         String
+  email        String             @unique
+  password     String
+  isAdmin      Boolean            @default(false)
+  createdAt    DateTime           @default(now())
+  favoriteList FavoriteListItem[]
+  animals      Animal[]           @relation("AnimalCreator")
 }
 
 model Animal {
   id                  String             @id @default(uuid())
+  imgSrc              String             @default("")
   name                String
   dateOfBirth         DateTime
+  dateOfIntake        DateTime
   type                AnimalType
   color               String
   location            String
+  status              AdoptionStatus     @default(Available)
   preferableFood      String[]           @default([])
   friendlyWithAnimals AnimalType[]       @default([])
   friendlyWithGroups  FriendlyGroup[]    @default([])
@@ -34,7 +37,7 @@ model Animal {
   createdBy           String
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @default(now())
-  favoriteListItems   FavoriteListItem[]
+  favoriteList        FavoriteListItem[]
 
   creator User @relation("AnimalCreator", fields: [createdBy], references: [id], onDelete: Cascade)
 }
@@ -64,3 +67,11 @@ enum FriendlyGroup {
   People
   Children
 }
+
+enum AdoptionStatus {
+  Available
+  RequestSubmitted @map("Request Submitted")
+  Pending
+  Adopted
+}
+

@@ -11,6 +11,7 @@ import Animals from './pages/Animals.tsx'
 import Profile from './pages/Profile.tsx'
 import FavoriteList from './pages/FavoriteList.tsx'
 import Admin from './pages/Admin.tsx'
+import AdminRoute from './components/AdminRoute.tsx'
 
 function App() {
     return (
@@ -39,9 +40,9 @@ function App() {
                         <Route
                             path="/admin"
                             element={
-                                <ProtectedRoute>
+                                <AdminRoute>
                                     <Admin />
-                                </ProtectedRoute>
+                                </AdminRoute>
                             }
                         />
                         <Route

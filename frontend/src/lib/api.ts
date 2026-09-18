@@ -1,4 +1,4 @@
-export async function apiGet<T>(path: string): Promise<T> {
+export const apiGet = async <T>(path: string): Promise<T> => {
     const res = await fetch(`/api${path}`)
 
     const data = await res.json()
@@ -10,7 +10,7 @@ export async function apiGet<T>(path: string): Promise<T> {
     return data
 }
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+export const apiPost = async <T>(path: string, body: unknown): Promise<T> => {
     const res = await fetch(`/api${path}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -26,7 +26,25 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     return data
 }
 
-export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+export const apiPostForm = async <T>(
+    path: string,
+    formData: FormData,
+): Promise<T> => {
+    const res = await fetch(`/api${path}`, {
+        method: 'POST',
+        body: formData,
+    })
+
+    const data = await res.json()
+
+    if (!res.ok) {
+        throw new Error(data.error || 'Request failed')
+    }
+
+    return data
+}
+
+export const apiPatch = async <T>(path: string, body: unknown): Promise<T> => {
     const res = await fetch(`/api${path}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -42,7 +60,7 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
     return data
 }
 
-export async function apiDelete<T>(path: string): Promise<T> {
+export const apiDelete = async <T>(path: string): Promise<T> => {
     const res = await fetch(`/api${path}`, { method: 'DELETE' })
 
     const data = await res.json()

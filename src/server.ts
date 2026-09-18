@@ -2,6 +2,7 @@ import 'dotenv/config'
 import type { NextFunction, Request, Response } from 'express'
 import express from 'express'
 import cookieParser from 'cookie-parser'
+import multer from 'multer'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { connectDB, disconnectDB } from './config/db.ts'
@@ -9,6 +10,7 @@ import routes from './routes/routes.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const frontendDist = path.join(__dirname, '../frontend/dist')
+const uploadsDir = path.join(__dirname, '../uploads')
 
 connectDB()
 
@@ -20,6 +22,8 @@ app.use(cookieParser())
 
 app.use('/api', routes)
 
+app.use('/uploads', express.static(uploadsDir))
+
 app.use(express.static(frontendDist))
 
 app.use((req, res, next) => {
@@ -30,6 +34,9 @@ app.use((req, res, next) => {
 app.use(
     '/api',
     (error: Error, req: Request, res: Response, next: NextFunction) => {
+        if (error instanceof multer.MulterError || error.message === 'Only image files are allowed') {
+            return res.status(400).json({ error: error.message })
+        }
         console.error(error)
         res.status(500).json({ error: 'Internal server error' })
     },

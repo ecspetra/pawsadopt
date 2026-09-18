@@ -1,5 +1,24 @@
 import { prisma } from '../config/db.ts'
 import type { Request, Response } from 'express'
+import { AdoptionStatus } from '../generated/prisma/enums.ts'
+
+const ADOPTION_LOCATIONS = [
+    'Downtown Shelter',
+    'Westside Rescue',
+    'North Valley Center',
+    'Eastside Animal Center',
+    'Riverside Shelter',
+    'Greenfield Rescue',
+    'Lakeside Animal Center',
+    'Hillside Shelter',
+    'Sunset Rescue',
+    'Maplewood Animal Center',
+    'Parkview Shelter',
+    'Cedar Grove Rescue',
+    'Harbor Side Shelter',
+    'Meadowbrook Center',
+    'Oakwood Animal Rescue',
+] as const
 
 const addAnimal = async (req: Request, res: Response) => {
     const body = req.body
@@ -7,6 +26,7 @@ const addAnimal = async (req: Request, res: Response) => {
     const {
         name,
         dateOfBirth,
+        dateOfIntake,
         type,
         color,
         location,
@@ -18,19 +38,27 @@ const addAnimal = async (req: Request, res: Response) => {
         isPlayful,
     } = body
 
+    if (!ADOPTION_LOCATIONS.includes(location)) {
+        return res.status(400).json({ error: 'Invalid location' })
+    }
+
     const animal = await prisma.animal.create({
         data: {
             name: name,
             dateOfBirth: dateOfBirth,
+            dateOfIntake: dateOfIntake,
             type: type,
             color: color,
             location: location,
-            preferableFood: preferableFood,
-            friendlyWithAnimals: friendlyWithAnimals,
-            friendlyWithGroups: friendlyWithGroups,
+            preferableFood: JSON.parse(preferableFood),
+            friendlyWithAnimals: JSON.parse(friendlyWithAnimals),
+            friendlyWithGroups: JSON.parse(friendlyWithGroups),
             description: description,
-            isNeuteredOrSprayed: isNeuteredOrSprayed,
-            isPlayful: isPlayful,
+            isNeuteredOrSprayed: isNeuteredOrSprayed === 'true',
+            isPlayful: isPlayful === 'true',
+            imgSrc: req.file
+                ? `/uploads/animals/${req.file.filename}`
+                : undefined,
             createdBy: req.user!.id,
         },
     })
@@ -39,8 +67,10 @@ const addAnimal = async (req: Request, res: Response) => {
         status: 'success',
         data: {
             animal: {
+                imgSrc: animal.imgSrc,
                 name: animal.name,
                 dateOfBirth: animal.dateOfBirth,
+                dateOfIntake: animal.dateOfIntake,
                 type: animal.type,
                 color: animal.color,
                 location: animal.location,
@@ -72,7 +102,18 @@ const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
 }
 
 const getAllAnimals = async (req: Request, res: Response) => {
-    const animals = await prisma.animal.findMany()
+    const status = req.query.status as
+        AdoptionStatus | AdoptionStatus[] | undefined
+
+    const statuses = status
+        ? Array.isArray(status)
+            ? status
+            : [status]
+        : undefined
+
+    const animals = await prisma.animal.findMany({
+        where: statuses ? { status: { in: statuses } } : undefined,
+    })
 
     res.status(200).json({
         status: 'success',
@@ -99,6 +140,10 @@ const updateAnimal = async (req: Request<{ id: string }>, res: Response) => {
         isNeuteredOrSprayed,
         isPlayful,
     } = body
+
+    if (location !== undefined && !ADOPTION_LOCATIONS.includes(location)) {
+        return res.status(400).json({ error: 'Invalid location' })
+    }
 
     const updatedAnimal = await prisma.animal.update({
         where: {
