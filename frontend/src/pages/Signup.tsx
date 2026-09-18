@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useState } from 'react'
 import { useAuth } from '../lib/AuthContext.tsx'
 
-function Signup() {
+const Signup = () => {
     const { signup } = useAuth()
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
@@ -16,17 +16,20 @@ function Signup() {
         setError('')
 
         try {
-            // PublicOnlyRoute redirects away as soon as status flips to authenticated.
             await signup(name, email, password)
         } catch (err) {
             setStatus('error')
-            setError(err instanceof Error ? err.message : 'Something went wrong')
+            setError(
+                err instanceof Error ? err.message : 'Something went wrong',
+            )
         }
     }
 
     return (
         <div className="mx-auto max-w-sm px-4 py-16">
-            <h1 className="mb-6 text-2xl font-semibold text-neutral-900">Sign up</h1>
+            <h1 className="mb-6 text-2xl font-semibold text-neutral-900">
+                Sign up
+            </h1>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <input
                     type="text"
@@ -59,7 +62,9 @@ function Signup() {
                 >
                     {status === 'loading' ? 'Signing up…' : 'Sign up'}
                 </button>
-                {status === 'error' && <p className="text-sm text-red-600">{error}</p>}
+                {status === 'error' && (
+                    <p className="text-sm text-red-600">{error}</p>
+                )}
             </form>
         </div>
     )

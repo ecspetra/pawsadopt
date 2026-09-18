@@ -8,6 +8,9 @@ import Login from './pages/Login.tsx'
 import Signup from './pages/Signup.tsx'
 import AddAnimal from './pages/AddAnimal.tsx'
 import Animals from './pages/Animals.tsx'
+import Profile from './pages/Profile.tsx'
+import FavoriteList from './pages/FavoriteList.tsx'
+import Admin from './pages/Admin.tsx'
 
 function App() {
     return (
@@ -34,10 +37,34 @@ function App() {
                             }
                         />
                         <Route
+                            path="/admin"
+                            element={
+                                <ProtectedRoute>
+                                    <Admin />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/profile"
+                            element={
+                                <ProtectedRoute>
+                                    <Profile />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
                             path="/animals"
                             element={
                                 <ProtectedRoute>
                                     <Animals />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/favorite-list"
+                            element={
+                                <ProtectedRoute>
+                                    <FavoriteList />
                                 </ProtectedRoute>
                             }
                         />

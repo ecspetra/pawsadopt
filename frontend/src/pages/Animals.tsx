@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiGet } from '../lib/api.ts'
 import type { Animal } from '../lib/types.ts'
 
-function Animals() {
+const Animals = () => {
     const [animals, setAnimals] = useState<Animal[]>([])
     const [error, setError] = useState('')
 

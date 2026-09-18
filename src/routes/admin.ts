@@ -1,10 +1,15 @@
 import express from 'express'
-import type { Request, Response } from 'express'
+import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
+import {
+    deleteUser,
+    getAllUsers,
+    updateUser,
+} from '../controllers/adminController.ts'
 
 const router = express.Router()
 
-router.get('/admin', (req: Request, res: Response) => {
-    res.json({ message: 'Admin page' })
-})
+router.get('/admin/users', requireAuth, requireAdmin, getAllUsers)
+router.patch('/admin/users/:id', requireAuth, requireAdmin, updateUser)
+router.delete('/admin/users/:id', requireAuth, requireAdmin, deleteUser)
 
 export default router

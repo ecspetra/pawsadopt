@@ -1,13 +1,15 @@
-import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useState } from 'react'
 import { apiPost } from '../lib/api.ts'
 import { ANIMAL_TYPES, FRIENDLY_GROUPS } from '../lib/animalOptions.ts'
 
 function toggleInArray<T>(list: T[], value: T): T[] {
-    return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
+    return list.includes(value)
+        ? list.filter((v) => v !== value)
+        : [...list, value]
 }
 
-function AddAnimal() {
+const AddAnimal = () => {
     const [name, setName] = useState('')
     const [dateOfBirth, setDateOfBirth] = useState('')
     const [type, setType] = useState<(typeof ANIMAL_TYPES)[number]>('Cat')
@@ -19,7 +21,9 @@ function AddAnimal() {
     const [description, setDescription] = useState('')
     const [isNeuteredOrSprayed, setIsNeuteredOrSprayed] = useState(false)
     const [isPlayful, setIsPlayful] = useState(false)
-    const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'success'>('idle')
+    const [status, setStatus] = useState<
+        'idle' | 'loading' | 'error' | 'success'
+    >('idle')
     const [error, setError] = useState('')
 
     const handleSubmit = async (e: FormEvent) => {
@@ -47,13 +51,17 @@ function AddAnimal() {
             setStatus('success')
         } catch (err) {
             setStatus('error')
-            setError(err instanceof Error ? err.message : 'Something went wrong')
+            setError(
+                err instanceof Error ? err.message : 'Something went wrong',
+            )
         }
     }
 
     return (
         <div className="mx-auto max-w-lg px-4 py-16">
-            <h1 className="mb-6 text-2xl font-semibold text-neutral-900">Add an animal</h1>
+            <h1 className="mb-6 text-2xl font-semibold text-neutral-900">
+                Add an animal
+            </h1>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <input
                     type="text"
@@ -79,7 +87,11 @@ function AddAnimal() {
                     Type
                     <select
                         value={type}
-                        onChange={(e) => setType(e.target.value as (typeof ANIMAL_TYPES)[number])}
+                        onChange={(e) =>
+                            setType(
+                                e.target.value as (typeof ANIMAL_TYPES)[number],
+                            )
+                        }
                         className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
                     >
                         {ANIMAL_TYPES.map((t) => (
@@ -117,15 +129,22 @@ function AddAnimal() {
                 />
 
                 <fieldset className="flex flex-col gap-2">
-                    <legend className="text-sm text-neutral-600">Friendly with (animals)</legend>
+                    <legend className="text-sm text-neutral-600">
+                        Friendly with (animals)
+                    </legend>
                     <div className="flex flex-wrap gap-3">
                         {ANIMAL_TYPES.map((t) => (
-                            <label key={t} className="flex items-center gap-1.5 text-sm">
+                            <label
+                                key={t}
+                                className="flex items-center gap-1.5 text-sm"
+                            >
                                 <input
                                     type="checkbox"
                                     checked={friendlyWithAnimals.includes(t)}
                                     onChange={() =>
-                                        setFriendlyWithAnimals((prev) => toggleInArray(prev, t))
+                                        setFriendlyWithAnimals((prev) =>
+                                            toggleInArray(prev, t),
+                                        )
                                     }
                                 />
                                 {t}
@@ -135,15 +154,22 @@ function AddAnimal() {
                 </fieldset>
 
                 <fieldset className="flex flex-col gap-2">
-                    <legend className="text-sm text-neutral-600">Friendly with (groups)</legend>
+                    <legend className="text-sm text-neutral-600">
+                        Friendly with (groups)
+                    </legend>
                     <div className="flex flex-wrap gap-3">
                         {FRIENDLY_GROUPS.map((g) => (
-                            <label key={g} className="flex items-center gap-1.5 text-sm">
+                            <label
+                                key={g}
+                                className="flex items-center gap-1.5 text-sm"
+                            >
                                 <input
                                     type="checkbox"
                                     checked={friendlyWithGroups.includes(g)}
                                     onChange={() =>
-                                        setFriendlyWithGroups((prev) => toggleInArray(prev, g))
+                                        setFriendlyWithGroups((prev) =>
+                                            toggleInArray(prev, g),
+                                        )
                                     }
                                 />
                                 {g}
@@ -165,7 +191,9 @@ function AddAnimal() {
                     <input
                         type="checkbox"
                         checked={isNeuteredOrSprayed}
-                        onChange={(e) => setIsNeuteredOrSprayed(e.target.checked)}
+                        onChange={(e) =>
+                            setIsNeuteredOrSprayed(e.target.checked)
+                        }
                     />
                     Neutered / spayed
                 </label>
@@ -186,9 +214,13 @@ function AddAnimal() {
                 >
                     {status === 'loading' ? 'Adding…' : 'Add animal'}
                 </button>
-                {status === 'error' && <p className="text-sm text-red-600">{error}</p>}
+                {status === 'error' && (
+                    <p className="text-sm text-red-600">{error}</p>
+                )}
                 {status === 'success' && (
-                    <p className="text-sm text-green-600">Animal added successfully.</p>
+                    <p className="text-sm text-green-600">
+                        Animal added successfully.
+                    </p>
                 )}
             </form>
         </div>

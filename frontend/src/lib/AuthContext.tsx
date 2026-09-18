@@ -1,5 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from 'react'
 import { apiGet, apiPost } from './api.ts'
 import type { AuthUser } from './types.ts'
 
@@ -19,8 +25,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<AuthUser | null>(null)
     const [status, setStatus] = useState<AuthStatus>('loading')
 
-    // The JWT lives in an httpOnly cookie the browser sends automatically but
-    // JS can't read, so this is the only way to learn whether it's still valid.
     const refreshUser = useCallback(async () => {
         try {
             const res = await apiGet<{ data: { user: AuthUser } }>('/auth/me')

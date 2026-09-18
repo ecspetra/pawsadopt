@@ -38,6 +38,7 @@ const signup = async (req: Request, res: Response) => {
                 id: user.id,
                 name: user.name,
                 email: user.email,
+                isAdmin: user.isAdmin,
             },
             token,
         },
@@ -73,6 +74,7 @@ const login = async (req: Request, res: Response) => {
             user: {
                 id: user.id,
                 email: user.email,
+                isAdmin: user.isAdmin,
             },
             token,
         },
@@ -91,7 +93,7 @@ const logout = async (req: Request, res: Response) => {
 const me = async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({
         where: { id: req.user!.id },
-        select: { id: true, name: true, email: true },
+        select: { id: true, name: true, email: true, isAdmin: true },
     })
 
     if (!user) {
