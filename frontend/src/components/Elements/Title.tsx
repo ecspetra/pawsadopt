@@ -12,7 +12,11 @@ interface TitleProps extends ComponentPropsWithoutRef<'h1'> {
     titleVariant?: TitleVariant
 }
 
-function Title({ titleVariant = 'h1', className = '', ...props }: TitleProps) {
+const Title = ({
+    titleVariant = 'h1',
+    className = '',
+    ...props
+}: TitleProps) => {
     const Tag = titleVariant
 
     return (

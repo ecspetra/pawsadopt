@@ -12,72 +12,75 @@ import Profile from './pages/Profile.tsx'
 import FavoriteList from './pages/FavoriteList.tsx'
 import Admin from './pages/Admin.tsx'
 import AdminRoute from './components/AdminRoute.tsx'
+import Container from './components/Container.tsx'
 
-function App() {
+const App = () => {
     return (
         <AuthProvider>
             <BrowserRouter>
                 <div className="min-h-screen bg-neutral-50">
                     <Header />
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route
-                            path="/login"
-                            element={
-                                <PublicOnlyRoute>
-                                    <Login />
-                                </PublicOnlyRoute>
-                            }
-                        />
-                        <Route
-                            path="/signup"
-                            element={
-                                <PublicOnlyRoute>
-                                    <Signup />
-                                </PublicOnlyRoute>
-                            }
-                        />
-                        <Route
-                            path="/admin"
-                            element={
-                                <AdminRoute>
-                                    <Admin />
-                                </AdminRoute>
-                            }
-                        />
-                        <Route
-                            path="/profile"
-                            element={
-                                <ProtectedRoute>
-                                    <Profile />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/animals"
-                            element={
-                                <ProtectedRoute>
-                                    <Animals />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/favorite-list"
-                            element={
-                                <ProtectedRoute>
-                                    <FavoriteList />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/animals/new"
-                            element={
-                                <ProtectedRoute>
-                                    <AddAnimal />
-                                </ProtectedRoute>
-                            }
-                        />
-                    </Routes>
+                    <Container>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route
+                                path="/login"
+                                element={
+                                    <PublicOnlyRoute>
+                                        <Login />
+                                    </PublicOnlyRoute>
+                                }
+                            />
+                            <Route
+                                path="/signup"
+                                element={
+                                    <PublicOnlyRoute>
+                                        <Signup />
+                                    </PublicOnlyRoute>
+                                }
+                            />
+                            <Route
+                                path="/admin"
+                                element={
+                                    <AdminRoute>
+                                        <Admin />
+                                    </AdminRoute>
+                                }
+                            />
+                            <Route
+                                path="/profile"
+                                element={
+                                    <ProtectedRoute>
+                                        <Profile />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals"
+                                element={
+                                    <ProtectedRoute>
+                                        <Animals />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/favorite-list"
+                                element={
+                                    <ProtectedRoute>
+                                        <FavoriteList />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals/new"
+                                element={
+                                    <ProtectedRoute>
+                                        <AddAnimal />
+                                    </ProtectedRoute>
+                                }
+                            />
+                        </Routes>
+                    </Container>
                 </div>
             </BrowserRouter>
         </AuthProvider>

@@ -1,19 +1,43 @@
 import express from 'express'
 import {
     addAnimal,
+    answerAdoptionRequest,
+    applyToAdopt,
     deleteAnimal,
     getAllAnimals,
     getAnimal,
+    getAnimalsCount,
+    removeAdoptionRequest,
     updateAnimal,
 } from '../controllers/animalController.ts'
 import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
 import upload from '../middleware/upload.ts'
+import { validateQuery } from '../middleware/validate.ts'
+import { getAllAnimalsQuery } from '../schemas/animal.ts'
 
 const router = express.Router()
 
-router.get('/animals', requireAuth, getAllAnimals)
+router.get(
+    '/animals',
+    requireAuth,
+    validateQuery(getAllAnimalsQuery),
+    getAllAnimals,
+)
 router.post('/animals', requireAuth, upload.single('image'), addAnimal)
+router.get('/animals/count', requireAuth, getAnimalsCount)
 router.get('/animals/:id', requireAuth, getAnimal)
+router.post('/animals/:id/adoptions', requireAuth, applyToAdopt)
+router.delete(
+    '/animals/:id/adoptions/:requestId',
+    requireAuth,
+    removeAdoptionRequest,
+)
+router.patch(
+    '/animals/:id/adoptions/:requestId',
+    requireAuth,
+    requireAdmin,
+    answerAdoptionRequest,
+)
 router.patch('/animals/:id', requireAuth, requireAdmin, updateAnimal)
 router.delete('/animals/:id', requireAuth, requireAdmin, deleteAnimal)
 

@@ -6,7 +6,7 @@
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
         "dev": "nodemon --ext ts,json --exec node src/server.ts",
-        "build": "npm install --prefix frontend && npm run build --prefix frontend",
+        "build": "npm install && npm run build --workspace=frontend",
         "start": "node src/server.ts",
         "typecheck": "tsc --noEmit",
         "format": "prettier --write .",
@@ -16,7 +16,12 @@
     "author": "",
     "license": "ISC",
     "type": "module",
+    "workspaces": [
+        "frontend",
+        "shared"
+    ],
     "dependencies": {
+        "@cat-shelter/shared": "*",
         "@prisma/adapter-pg": "^7.10.0",
         "@prisma/client": "7.10.0",
         "bcryptjs": "^3.0.3",
@@ -25,7 +30,8 @@
         "express": "^5.2.1",
         "jsonwebtoken": "^9.0.3",
         "multer": "^2.4.0",
-        "pg": "^8.23.0"
+        "pg": "^8.23.0",
+        "zod": "^4.6.5"
     },
     "devDependencies": {
         "@types/cookie-parser": "^1.4.10",

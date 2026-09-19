@@ -1,3 +1,5 @@
+import type { AnimalType } from '@cat-shelter/shared'
+
 export interface AuthUser {
     id: string
     name: string
@@ -22,7 +24,7 @@ export interface Animal {
     name: string
     dateOfBirth: string
     dateOfIntake: string
-    type: string
+    type: AnimalType
     color: string
     location: string
     status: AdoptionStatus
@@ -42,31 +44,25 @@ export interface FavoriteListItem {
     createdAt: string
 }
 
+export interface AdoptionListItem {
+    id: string
+    userId: string
+    animalId: string
+    userPhone: string
+    hasOtherPets: boolean
+    status: string
+    message: string
+    createdAt: string
+    updatedAt: string
+    reviewedBy: string
+    reviewNote: string
+}
+
 export const ADOPTION_STATUSES = [
     'Available',
-    'Request Submitted',
     'Pending',
     'Adopted',
+    'Rejected',
 ] as const
 
 export type AdoptionStatus = (typeof ADOPTION_STATUSES)[number]
-
-export const ADOPTION_LOCATIONS = [
-    'Downtown Shelter',
-    'Westside Rescue',
-    'North Valley Center',
-    'Eastside Animal Center',
-    'Riverside Shelter',
-    'Greenfield Rescue',
-    'Lakeside Animal Center',
-    'Hillside Shelter',
-    'Sunset Rescue',
-    'Maplewood Animal Center',
-    'Parkview Shelter',
-    'Cedar Grove Rescue',
-    'Harbor Side Shelter',
-    'Meadowbrook Center',
-    'Oakwood Animal Rescue',
-] as const
-
-export type AdoptionLocations = (typeof ADOPTION_LOCATIONS)[number]

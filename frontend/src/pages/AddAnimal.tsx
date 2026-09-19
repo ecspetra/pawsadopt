@@ -2,7 +2,7 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { useState } from 'react'
 import { apiPostForm } from '../lib/api.ts'
 import { ANIMAL_TYPES, FRIENDLY_GROUPS } from '../lib/animalOptions.ts'
-import { ADOPTION_LOCATIONS } from '../lib/types.ts'
+import { ADOPTION_LOCATIONS } from '@cat-shelter/shared'
 
 function toggleInArray<T>(list: T[], value: T): T[] {
     return list.includes(value)

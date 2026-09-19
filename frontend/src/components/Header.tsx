@@ -5,7 +5,7 @@ import PawShelterLogo from './Elements/PawShelterLogo.tsx'
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium ${isActive ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-700'}`
 
-function Header() {
+const Header = () => {
     const { user, status, logout } = useAuth()
     const navigate = useNavigate()
 

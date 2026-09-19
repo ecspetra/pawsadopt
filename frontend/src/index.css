@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+@theme {
+    --color-primary: rgb(0 166 146);
+    --color-brown: rgb(133, 51, 0);
+    --color-warm-blush: rgb(254, 244, 240);
+    --color-red: rgb(215, 71, 69);
+}
+
 body {
     font-family: "Outfit", sans-serif;
     font-optical-sizing: auto;
@@ -31,4 +38,10 @@ h1, h2, h3 {
     direction: ltr;
     -webkit-font-feature-settings: 'liga';
     -webkit-font-smoothing: antialiased;
+}
+
+.material-icons-outlined.icon-xs {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
 }

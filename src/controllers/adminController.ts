@@ -63,4 +63,26 @@ const deleteUser = async (req: Request<{ id: string }>, res: Response) => {
     })
 }
 
-export { getAllUsers, updateUser, deleteUser }
+const getAllAdoptionRequests = async (req: Request, res: Response) => {
+    const adoptionRequests = await prisma.adoptionListItem.findMany({
+        select: {
+            id: true,
+            userPhone: true,
+            status: true,
+            createdAt: true,
+            updatedAt: true,
+            message: true,
+            reviewNote: true,
+            reviewedBy: true,
+            user: true,
+            animal: true,
+        },
+    })
+
+    res.status(200).json({
+        status: 'success',
+        data: { adoptionRequests },
+    })
+}
+
+export { getAllUsers, updateUser, deleteUser, getAllAdoptionRequests }

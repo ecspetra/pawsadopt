@@ -3,7 +3,7 @@ import { Navigate } from 'react-router'
 import { useAuth } from '../lib/AuthContext.tsx'
 import ProtectedRoute from './ProtectedRoute.tsx'
 
-function AdminRoute({ children }: { children: ReactNode }) {
+const AdminRoute = ({ children }: { children: ReactNode }) => {
     const { user } = useAuth()
 
     return (

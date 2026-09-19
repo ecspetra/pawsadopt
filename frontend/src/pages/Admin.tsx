@@ -1,48 +1,61 @@
-import { useEffect, useState } from 'react'
-import { apiGet } from '../lib/api.ts'
-import type { Animal, User } from '../lib/types.ts'
+import type { UseQueryResult } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
+import {
+    adoptionRequestsQueryOptions,
+    animalsCountQueryOptions,
+    animalsQueryOptions,
+} from '../lib/adminQueries.ts'
+import type { AdoptionListItem } from '../lib/types.ts'
+import AdminStatistics from '../components/AdminStatistics.tsx'
+import AnimalsTable from '../components/AnimalsTable.tsx'
 
-const Admin = () => {
-    const [users, setUsers] = useState<User[]>([])
-    const [animals, setAnimals] = useState<Animal[]>([])
+const countPendingAdoptions = (requests: AdoptionListItem[]) =>
+    requests.filter(({ status }) => status === 'Pending').length
 
-    const getAllUsers = async () => {
-        try {
-            const res = await apiGet<{ data: { users: User[] } }>(
-                '/admin/users',
-            )
-            setUsers(res.data.users)
-        } catch {
-            setUsers([])
-        }
-    }
+const STATISTICS = [
+    { name: 'Active Residents', query: animalsCountQueryOptions() },
+    { name: 'Cats', query: animalsCountQueryOptions('Cat') },
+    { name: 'Dogs', query: animalsCountQueryOptions('Dog') },
+    {
+        name: 'Pending Adoptions',
+        query: {
+            ...adoptionRequestsQueryOptions,
+            select: countPendingAdoptions,
+        },
+    },
+]
 
-    const getAllAnimals = async () => {
-        try {
-            const res = await apiGet<{ data: { animals: Animal[] } }>(
-                '/animals',
-            )
-            setAnimals(res.data.animals)
-        } catch {
-            setAnimals([])
-        }
-    }
+const combineStatistics = (results: UseQueryResult<number>[]) =>
+    results.map(({ data }, i) => ({
+        name: STATISTICS[i].name,
+        count: data ?? 0,
+    }))
 
-    useEffect(() => {
-        getAllUsers()
-        getAllAnimals()
-    }, [])
+const StatisticsSection = () => {
+    const statistics = useQueries({
+        queries: STATISTICS.map(({ query }) => query),
+        combine: combineStatistics,
+    })
 
-    return (
-        <div className="mx-auto max-w-sm px-4 py-16">
-            {users.map((user) => (
-                <div key={user.id}>{user.name}</div>
-            ))}
-            {animals.map((animal) => (
-                <div key={animal.id}>{animal.name}</div>
-            ))}
-        </div>
-    )
+    return <AdminStatistics statistics={statistics} className="mb-6" />
 }
+
+const AnimalsSection = () => {
+    const { data: animals, isPending, isError } = useQuery(animalsQueryOptions)
+
+    if (isPending) return <p className="text-neutral-500">Loading animals…</p>
+    if (isError) {
+        return <p className="text-sm text-red-600">Failed to load animals</p>
+    }
+
+    return <AnimalsTable animals={animals} />
+}
+
+const Admin = () => (
+    <div>
+        <StatisticsSection />
+        <AnimalsSection />
+    </div>
+)
 
 export default Admin

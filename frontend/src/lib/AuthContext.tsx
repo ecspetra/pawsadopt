@@ -21,7 +21,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<AuthUser | null>(null)
     const [status, setStatus] = useState<AuthStatus>('loading')
 
@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     )
 }
 
-export function useAuth() {
+export const useAuth = () => {
     const ctx = useContext(AuthContext)
 
     if (!ctx) {

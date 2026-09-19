@@ -38,7 +38,11 @@ app.use(
             return res.status(400).json({ error: error.message })
         }
         console.error(error)
-        res.status(500).json({ error: 'Internal server error' })
+        const isProd = process.env.NODE_ENV === 'production'
+        res.status(500).json({
+            error: 'Internal server error',
+            ...(isProd ? {} : { message: error.message, stack: error.stack }),
+        })
     },
 )
 

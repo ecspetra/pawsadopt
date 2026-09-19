@@ -1,24 +1,8 @@
 import { prisma } from '../config/db.ts'
 import type { Request, Response } from 'express'
-import { AdoptionStatus } from '../generated/prisma/enums.ts'
-
-const ADOPTION_LOCATIONS = [
-    'Downtown Shelter',
-    'Westside Rescue',
-    'North Valley Center',
-    'Eastside Animal Center',
-    'Riverside Shelter',
-    'Greenfield Rescue',
-    'Lakeside Animal Center',
-    'Hillside Shelter',
-    'Sunset Rescue',
-    'Maplewood Animal Center',
-    'Parkview Shelter',
-    'Cedar Grove Rescue',
-    'Harbor Side Shelter',
-    'Meadowbrook Center',
-    'Oakwood Animal Rescue',
-] as const
+import { AnimalType } from '../generated/prisma/enums.ts'
+import { ADOPTION_LOCATIONS } from '@cat-shelter/shared'
+import type { GetAllAnimalsQuery } from '../schemas/animal.ts'
 
 const addAnimal = async (req: Request, res: Response) => {
     const body = req.body
@@ -101,18 +85,126 @@ const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
     })
 }
 
-const getAllAnimals = async (req: Request, res: Response) => {
-    const status = req.query.status as
-        AdoptionStatus | AdoptionStatus[] | undefined
+const applyToAdopt = async (req: Request<{ id: string }>, res: Response) => {
+    const body = req.body
 
-    const statuses = status
-        ? Array.isArray(status)
-            ? status
-            : [status]
-        : undefined
+    const { userPhone, hasOtherPets, message } = body
+
+    const userId = req.user!.id
+    const animalId = req.params.id
+
+    const adoptionRequest = await prisma.adoptionListItem.create({
+        data: {
+            userId: userId,
+            animalId: animalId,
+            userPhone: userPhone,
+            hasOtherPets: hasOtherPets,
+            message: message,
+        },
+    })
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            userId: adoptionRequest.userId,
+            animalId: adoptionRequest.animalId,
+            userPhone: adoptionRequest.userPhone,
+            hasOtherPets: adoptionRequest.hasOtherPets,
+            message: adoptionRequest.message,
+        },
+    })
+}
+
+const removeAdoptionRequest = async (
+    req: Request<{ id: string; requestId: string }>,
+    res: Response,
+) => {
+    const userId = req.user!.id
+    const animalId = req.params.id
+
+    const adoptionRequest = await prisma.adoptionListItem.delete({
+        where: {
+            userId_animalId: {
+                userId: userId,
+                animalId: animalId,
+            },
+        },
+    })
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            adoptionRequest,
+        },
+    })
+}
+
+const answerAdoptionRequest = async (
+    req: Request<{ id: string; requestId: string }>,
+    res: Response,
+) => {
+    const body = req.body
+
+    const { status, reviewNote } = body
+
+    const requestId = req.params.requestId
+    const userId = req.user!.id
+
+    const adoptionRequest = await prisma.adoptionListItem.update({
+        where: { id: requestId },
+        data: {
+            status: status,
+            reviewNote: reviewNote,
+            reviewedBy: userId,
+        },
+    })
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            status: adoptionRequest.status,
+            reviewNote: adoptionRequest.reviewNote,
+        },
+    })
+}
+
+const getAnimalsCount = async (req: Request, res: Response) => {
+    const types = parseListParam(req.query.type)
+
+    if (
+        types?.some((t) => !(Object.values(AnimalType) as string[]).includes(t))
+    ) {
+        return res.status(400).json({ error: 'Invalid type' })
+    }
+
+    const animalsCount = await prisma.animal.count({
+        where: {
+            ...(types && { type: { in: types as AnimalType[] } }),
+        },
+    })
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            animalsCount,
+        },
+    })
+}
+
+const parseListParam = (value: unknown): string[] | undefined => {
+    if (value === undefined) return undefined
+    return Array.isArray(value) ? (value as string[]) : [value as string]
+}
+
+const getAllAnimals = async (req: Request, res: Response) => {
+    const { status, type, location } = res.locals.query as GetAllAnimalsQuery
 
     const animals = await prisma.animal.findMany({
-        where: statuses ? { status: { in: statuses } } : undefined,
+        where: {
+            ...(status && { status: { in: status } }),
+            ...(type && { type: { in: type } }),
+            ...(location && { location: { in: location } }),
+        },
     })
 
     res.status(200).json({
@@ -187,4 +279,14 @@ const deleteAnimal = async (req: Request<{ id: string }>, res: Response) => {
     })
 }
 
-export { addAnimal, getAnimal, getAllAnimals, updateAnimal, deleteAnimal }
+export {
+    addAnimal,
+    getAnimal,
+    applyToAdopt,
+    removeAdoptionRequest,
+    getAnimalsCount,
+    answerAdoptionRequest,
+    getAllAnimals,
+    updateAnimal,
+    deleteAnimal,
+}
