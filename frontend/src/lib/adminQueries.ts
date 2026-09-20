@@ -1,7 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { AnimalType } from '@cat-shelter/shared'
 import { apiGet } from './api.ts'
-import type { AdoptionListItem, Animal } from './types.ts'
+import type {
+    AdoptionListItem,
+    AdoptionRequestStatus,
+    Animal,
+    Pagination,
+} from './types.ts'
 
 export const animalsQueryOptions = queryOptions({
     queryKey: ['animals'],
@@ -11,23 +15,51 @@ export const animalsQueryOptions = queryOptions({
     },
 })
 
-export const animalsCountQueryOptions = (type?: AnimalType) =>
+type AdoptionRequestsResponse = {
+    data: { adoptionRequests: AdoptionListItem[]; pagination: Pagination }
+}
+
+const adoptionRequestsUrl = (params: {
+    status?: AdoptionRequestStatus
+    page?: number
+    limit?: number
+}) => {
+    const search = new URLSearchParams()
+    if (params.status) search.set('status', params.status)
+    if (params.page) search.set('page', String(params.page))
+    if (params.limit) search.set('limit', String(params.limit))
+    return `/admin/adoptions?${search}`
+}
+
+export const adoptionRequestsQueryOptions = (
+    status?: AdoptionRequestStatus,
+    page = 1,
+) =>
     queryOptions({
-        queryKey: ['animals', 'count', type ?? 'all'],
+        queryKey: ['admin', 'adoptions', status ?? 'all', page],
         queryFn: async () => {
-            const res = await apiGet<{ data: { animalsCount: number } }>(
-                `/animals/count${type ? `?type=${type}` : ''}`,
+            const res = await apiGet<AdoptionRequestsResponse>(
+                adoptionRequestsUrl({ status, page }),
             )
-            return res.data.animalsCount
+            return res.data
         },
     })
 
-export const adoptionRequestsQueryOptions = queryOptions({
-    queryKey: ['admin', 'adoptions'],
-    queryFn: async () => {
-        const res = await apiGet<{
-            data: { adoptionRequests: AdoptionListItem[] }
-        }>('/admin/adoptions')
-        return res.data.adoptionRequests
-    },
-})
+export const adminStatisticsOptions = () =>
+    queryOptions({
+        queryKey: ['admin', 'statistics'],
+        queryFn: async () => {
+            const res = await apiGet<{
+                data: {
+                    statistics: {
+                        allAnimalsCount: number
+                        catsCount: number
+                        dogsCount: number
+                        pendingAdoptionRequestsCount: number
+                    }
+                }
+            }>('/admin/statistics')
+            console.log(res.data)
+            return res.data.statistics
+        },
+    })

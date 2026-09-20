@@ -1,8 +1,10 @@
 import { prisma } from '../config/db.ts'
 import type { Request, Response } from 'express'
-import { AnimalType } from '../generated/prisma/enums.ts'
 import { ADOPTION_LOCATIONS } from '@cat-shelter/shared'
-import type { GetAllAnimalsQuery } from '../schemas/animal.ts'
+import type {
+    GetAllAnimalsQuery,
+    GetAnimalsCountQuery,
+} from '../schemas/animal.ts'
 
 const addAnimal = async (req: Request, res: Response) => {
     const body = req.body
@@ -169,17 +171,13 @@ const answerAdoptionRequest = async (
 }
 
 const getAnimalsCount = async (req: Request, res: Response) => {
-    const types = parseListParam(req.query.type)
-
-    if (
-        types?.some((t) => !(Object.values(AnimalType) as string[]).includes(t))
-    ) {
-        return res.status(400).json({ error: 'Invalid type' })
-    }
+    const { status, type, location } = res.locals.query as GetAnimalsCountQuery
 
     const animalsCount = await prisma.animal.count({
         where: {
-            ...(types && { type: { in: types as AnimalType[] } }),
+            ...(status && { status: { in: status } }),
+            ...(type && { type: { in: type } }),
+            ...(location && { location: { in: location } }),
         },
     })
 
@@ -191,19 +189,32 @@ const getAnimalsCount = async (req: Request, res: Response) => {
     })
 }
 
-const parseListParam = (value: unknown): string[] | undefined => {
-    if (value === undefined) return undefined
-    return Array.isArray(value) ? (value as string[]) : [value as string]
-}
-
 const getAllAnimals = async (req: Request, res: Response) => {
-    const { status, type, location } = res.locals.query as GetAllAnimalsQuery
+    const {
+        status,
+        type,
+        location,
+        friendlyWithAnimals,
+        friendlyWithGroups,
+        isNeuteredOrSprayed,
+        isPlayful,
+        createdBy,
+    } = res.locals.query as GetAllAnimalsQuery
 
     const animals = await prisma.animal.findMany({
         where: {
             ...(status && { status: { in: status } }),
             ...(type && { type: { in: type } }),
             ...(location && { location: { in: location } }),
+            ...(friendlyWithAnimals && {
+                friendlyWithAnimals: { hasSome: friendlyWithAnimals },
+            }),
+            ...(friendlyWithGroups && {
+                friendlyWithGroups: { hasSome: friendlyWithGroups },
+            }),
+            ...(isNeuteredOrSprayed !== undefined && { isNeuteredOrSprayed }),
+            ...(isPlayful !== undefined && { isPlayful }),
+            ...(createdBy && { createdBy: { in: createdBy } }),
         },
     })
 

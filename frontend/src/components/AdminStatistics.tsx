@@ -1,35 +1,17 @@
-interface Statistic {
-    name: string
-    count: number
-}
+import AdminStatisticsCard from './AdminStatisticsCard.tsx'
+import type { StatisticsItem } from '../lib/types.ts'
 
 interface AdminStatisticsProps {
-    statistics: Statistic[]
-    className?: string
+    statistics: StatisticsItem[]
 }
 
-const AdminStatistics = ({
-    statistics,
-    className = '',
-}: AdminStatisticsProps) => {
+const AdminStatistics = ({ statistics }: AdminStatisticsProps) => {
     return (
-        <dl
-            className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${className}`.trim()}
-        >
-            {statistics.map(({ name, count }) => (
-                <div
-                    key={name}
-                    className="rounded-2xl border border-neutral-200 bg-white p-5"
-                >
-                    <dt className="text-sm font-medium text-neutral-500">
-                        {name}
-                    </dt>
-                    <dd className="mt-1 text-3xl font-semibold text-neutral-900">
-                        {count}
-                    </dd>
-                </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {statistics.map((card) => (
+                <AdminStatisticsCard card={card} />
             ))}
-        </dl>
+        </div>
     )
 }
 

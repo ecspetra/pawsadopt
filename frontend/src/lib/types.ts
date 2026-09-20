@@ -1,4 +1,5 @@
 import type { AnimalType } from '@cat-shelter/shared'
+import type { ReactNode } from 'react'
 
 export interface AuthUser {
     id: string
@@ -46,23 +47,45 @@ export interface FavoriteListItem {
 
 export interface AdoptionListItem {
     id: string
-    userId: string
-    animalId: string
     userPhone: string
     hasOtherPets: boolean
-    status: string
+    status: AdoptionRequestStatus
     message: string
     createdAt: string
     updatedAt: string
     reviewedBy: string
     reviewNote: string
+    user: { id: true; name: true; email: true }
+    animal: Animal
 }
 
-export const ADOPTION_STATUSES = [
+export interface StatisticsItem {
+    name: string
+    count: number
+    icon: ReactNode
+    description: string
+}
+
+export const ADOPTION_STATUS = [
     'Available',
     'Pending',
     'Adopted',
     'Rejected',
 ] as const
 
-export type AdoptionStatus = (typeof ADOPTION_STATUSES)[number]
+export type AdoptionStatus = (typeof ADOPTION_STATUS)[number]
+
+export const ADOPTION_REQUEST_STATUS = [
+    'Pending',
+    'Approved',
+    'Rejected',
+] as const
+
+export type AdoptionRequestStatus = (typeof ADOPTION_REQUEST_STATUS)[number]
+
+export interface Pagination {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+}

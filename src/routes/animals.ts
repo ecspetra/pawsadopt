@@ -13,7 +13,7 @@ import {
 import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
 import upload from '../middleware/upload.ts'
 import { validateQuery } from '../middleware/validate.ts'
-import { getAllAnimalsQuery } from '../schemas/animal.ts'
+import { getAllAnimalsQuery, getAnimalsCountQuery } from '../schemas/animal.ts'
 
 const router = express.Router()
 
@@ -24,7 +24,12 @@ router.get(
     getAllAnimals,
 )
 router.post('/animals', requireAuth, upload.single('image'), addAnimal)
-router.get('/animals/count', requireAuth, getAnimalsCount)
+router.get(
+    '/animals/count',
+    requireAuth,
+    validateQuery(getAnimalsCountQuery),
+    getAnimalsCount,
+)
 router.get('/animals/:id', requireAuth, getAnimal)
 router.post('/animals/:id/adoptions', requireAuth, applyToAdopt)
 router.delete(

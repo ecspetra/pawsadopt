@@ -11,7 +11,7 @@ const statusConfig: Record<AdoptionStatus, { classes: string; icon: string }> =
             icon: 'history_2',
         },
         Adopted: {
-            classes: 'bg-neutral-200 text-neutral-600',
+            classes: 'bg-blue/10 text-blue',
             icon: 'favorite_border',
         },
         Rejected: {

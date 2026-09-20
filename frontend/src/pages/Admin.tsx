@@ -1,41 +1,46 @@
-import type { UseQueryResult } from '@tanstack/react-query'
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
+    adminStatisticsOptions,
     adoptionRequestsQueryOptions,
-    animalsCountQueryOptions,
     animalsQueryOptions,
 } from '../lib/adminQueries.ts'
-import type { AdoptionListItem } from '../lib/types.ts'
 import AdminStatistics from '../components/AdminStatistics.tsx'
 import AnimalsTable from '../components/AnimalsTable.tsx'
-
-const countPendingAdoptions = (requests: AdoptionListItem[]) =>
-    requests.filter(({ status }) => status === 'Pending').length
-
-const STATISTICS = [
-    { name: 'Active Residents', query: animalsCountQueryOptions() },
-    { name: 'Cats', query: animalsCountQueryOptions('Cat') },
-    { name: 'Dogs', query: animalsCountQueryOptions('Dog') },
-    {
-        name: 'Pending Adoptions',
-        query: {
-            ...adoptionRequestsQueryOptions,
-            select: countPendingAdoptions,
-        },
-    },
-]
-
-const combineStatistics = (results: UseQueryResult<number>[]) =>
-    results.map(({ data }, i) => ({
-        name: STATISTICS[i].name,
-        count: data ?? 0,
-    }))
+import { useState } from 'react'
 
 const StatisticsSection = () => {
-    const statistics = useQueries({
-        queries: STATISTICS.map(({ query }) => query),
-        combine: combineStatistics,
-    })
+    const { data } = useQuery(adminStatisticsOptions())
+
+    const statistics = [
+        {
+            name: 'Active Residents',
+            count: data?.allAnimalsCount ?? 0,
+            icon: (
+                <span className="material-icons-outlined size-8 flex items-center justify-center text-2xl">
+                    home_and_garden
+                </span>
+            ),
+            description: 'Total animals currently in care',
+        },
+        {
+            name: 'Cats',
+            count: data?.catsCount ?? 0,
+            icon: <></>,
+            description: 'Total animals currently in care',
+        },
+        {
+            name: 'Dogs',
+            count: data?.dogsCount ?? 0,
+            icon: <></>,
+            description: 'Total animals currently in care',
+        },
+        {
+            name: 'Pending Adoptions',
+            count: data?.pendingAdoptionRequestsCount ?? 0,
+            icon: <></>,
+            description: 'Total animals currently in care',
+        },
+    ]
 
     return <AdminStatistics statistics={statistics} className="mb-6" />
 }
@@ -51,8 +56,63 @@ const AnimalsSection = () => {
     return <AnimalsTable animals={animals} />
 }
 
+const AdoptionRequestsSection = () => {
+    const [page, setPage] = useState(1)
+    const { data, isPending, isError } = useQuery({
+        ...adoptionRequestsQueryOptions(undefined, page),
+        placeholderData: keepPreviousData,
+    })
+
+    if (isPending) {
+        return <p className="text-neutral-500">Loading adoption requests…</p>
+    }
+    if (isError) {
+        return (
+            <p className="text-sm text-red-600">
+                Failed to load adoption requests
+            </p>
+        )
+    }
+
+    const { adoptionRequests, pagination } = data
+
+    if (pagination.total === 0) {
+        return <p className="text-neutral-500">No adoption requests</p>
+    }
+
+    return (
+        <>
+            <div>
+                {adoptionRequests.map((request) => {
+                    return <div>{request.id}</div>
+                })}
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm">
+                <span>
+                    Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <div className="flex gap-2">
+                    <button
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => p - 1)}
+                    >
+                        Previous
+                    </button>
+                    <button
+                        disabled={page >= pagination.totalPages}
+                        onClick={() => setPage((p) => p + 1)}
+                    >
+                        Next
+                    </button>
+                </div>
+            </div>
+        </>
+    )
+}
+
 const Admin = () => (
     <div>
+        <AdoptionRequestsSection />
         <StatisticsSection />
         <AnimalsSection />
     </div>

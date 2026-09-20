@@ -1,7 +1,6 @@
 import type { RequestHandler } from 'express'
 import type { ZodType } from 'zod'
 
-// Express 5 makes req.query read-only, so the parsed result goes to res.locals.query
 export const validateQuery =
     (schema: ZodType): RequestHandler =>
     (req, res, next) => {
