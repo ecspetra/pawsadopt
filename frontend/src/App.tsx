@@ -8,11 +8,14 @@ import Login from './pages/Login.tsx'
 import Signup from './pages/Signup.tsx'
 import AddAnimal from './pages/AddAnimal.tsx'
 import Animals from './pages/Animals.tsx'
+import AnimalPage from './pages/AnimalPage.tsx'
+import ApplyToAdopt from './pages/ApplyToAdopt.tsx'
 import Profile from './pages/Profile.tsx'
 import FavoriteList from './pages/FavoriteList.tsx'
 import Admin from './pages/Admin.tsx'
 import AdminRoute from './components/AdminRoute.tsx'
 import Container from './components/Container.tsx'
+import ActionStatus from './pages/ActionStatus.tsx'
 
 const App = () => {
     return (
@@ -76,6 +79,30 @@ const App = () => {
                                 element={
                                     <ProtectedRoute>
                                         <AddAnimal />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals/:id"
+                                element={
+                                    <ProtectedRoute>
+                                        <AnimalPage />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals/:id/apply-to-adopt"
+                                element={
+                                    <ProtectedRoute>
+                                        <ApplyToAdopt />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/action-status"
+                                element={
+                                    <ProtectedRoute>
+                                        <ActionStatus />
                                     </ProtectedRoute>
                                 }
                             />

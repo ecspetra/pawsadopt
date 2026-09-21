@@ -1,5 +1,8 @@
-export const apiGet = async <T>(path: string): Promise<T> => {
-    const res = await fetch(`/api${path}`)
+export const apiGet = async <T>(
+    path: string,
+    signal?: AbortSignal,
+): Promise<T> => {
+    const res = await fetch(`/api${path}`, { signal })
 
     const data = await res.json()
 

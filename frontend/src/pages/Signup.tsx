@@ -4,7 +4,8 @@ import { useAuth } from '../lib/AuthContext.tsx'
 
 const Signup = () => {
     const { signup } = useAuth()
-    const [name, setName] = useState('')
+    const [firstName, setFirstName] = useState('')
+    const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -16,7 +17,7 @@ const Signup = () => {
         setError('')
 
         try {
-            await signup(name, email, password)
+            await signup(firstName, lastName, email, password)
         } catch (err) {
             setStatus('error')
             setError(
@@ -33,9 +34,17 @@ const Signup = () => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <input
                     type="text"
-                    placeholder="Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    placeholder="First Name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                />
+                <input
+                    type="text"
+                    placeholder="Last Name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
                     required
                     className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
                 />

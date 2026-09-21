@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from 'react'
 type ButtonVariant = 'primary' | 'secondary'
 type ButtonType = 'button' | 'submit'
 
-const variantStyles: Record<ButtonVariant, string> = {
+export const variantStyles: Record<ButtonVariant, string> = {
     primary:
         'rounded-xl bg-primary duration-300 cursor-pointer px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50',
     secondary:

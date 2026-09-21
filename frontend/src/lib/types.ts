@@ -3,14 +3,16 @@ import type { ReactNode } from 'react'
 
 export interface AuthUser {
     id: string
-    name: string
+    firstName: string
+    lastName: string
     email: string
     isAdmin: boolean
 }
 
 export interface User {
     id: string
-    name: string
+    firstName: string
+    lastName: string
     email: string
     password: string
     isAdmin: boolean

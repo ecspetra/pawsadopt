@@ -42,7 +42,7 @@ const Header = () => {
                                 Admin
                             </NavLink>
                             <NavLink to="/profile" className={navLinkClass}>
-                                {user?.name}
+                                {user?.firstName}
                             </NavLink>
                             <button
                                 type="button"

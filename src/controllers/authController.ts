@@ -6,7 +6,7 @@ import type { Request, Response } from 'express'
 const signup = async (req: Request, res: Response) => {
     const body = req.body
 
-    const { name, email, password } = body
+    const { firstName, lastName, email, password } = body
 
     const isExistingUser = await prisma.user.findUnique({
         where: {
@@ -23,7 +23,8 @@ const signup = async (req: Request, res: Response) => {
 
     const user = await prisma.user.create({
         data: {
-            name: name,
+            firstName: firstName,
+            lastName: lastName,
             email: email,
             password: hashedPassword,
         },
@@ -36,7 +37,8 @@ const signup = async (req: Request, res: Response) => {
         data: {
             user: {
                 id: user.id,
-                name: user.name,
+                firstName: user.firstName,
+                lastName: user.lastName,
                 email: user.email,
                 isAdmin: user.isAdmin,
             },
@@ -93,7 +95,13 @@ const logout = async (req: Request, res: Response) => {
 const me = async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({
         where: { id: req.user!.id },
-        select: { id: true, name: true, email: true, isAdmin: true },
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            isAdmin: true,
+        },
     })
 
     if (!user) {

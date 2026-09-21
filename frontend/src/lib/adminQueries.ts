@@ -59,7 +59,6 @@ export const adminStatisticsOptions = () =>
                     }
                 }
             }>('/admin/statistics')
-            console.log(res.data)
             return res.data.statistics
         },
     })

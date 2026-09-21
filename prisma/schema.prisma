@@ -9,7 +9,8 @@ datasource db {
 
 model User {
   id                String             @id @default(uuid())
-  name              String
+  firstName         String
+  lastName          String
   email             String             @unique
   password          String
   isAdmin           Boolean            @default(false)
@@ -58,17 +59,21 @@ model FavoriteListItem {
 }
 
 model AdoptionListItem {
-  id           String                @id @default(uuid())
-  userId       String
-  animalId     String
-  userPhone    String
-  hasOtherPets Boolean               @default(false)
-  status       AdoptionRequestStatus @default(Pending)
-  message      String
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @default(now())
-  reviewedBy   String?
-  reviewNote   String?
+  id            String                @id @default(uuid())
+  userId        String
+  animalId      String
+  userFirstName String
+  userLastName  String
+  userEmail     String
+  userPhone     String
+  userAddress   String
+  hasOtherPets  Boolean               @default(false)
+  status        AdoptionRequestStatus @default(Pending)
+  message       String
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @default(now())
+  reviewedBy    String?
+  reviewNote    String?
 
   user   User   @relation("AdoptionApplicant", fields: [userId], references: [id], onDelete: Cascade)
   admin  User?  @relation("AdoptionReviewer", fields: [reviewedBy], references: [id])

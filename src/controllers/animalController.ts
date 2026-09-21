@@ -79,6 +79,10 @@ const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
         where: { id: animalId },
     })
 
+    if (!animal) {
+        res.status(404).json({ error: 'Animal not found' })
+    }
+
     res.status(200).json({
         status: 'success',
         data: {
