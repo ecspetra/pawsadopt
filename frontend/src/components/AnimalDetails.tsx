@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { Link } from 'react-router'
-import { variantStyles } from './Elements/Button.tsx'
+import ButtonLink from './Elements/ButtonLink.tsx'
 import Title from './Elements/Title.tsx'
 import StatusBadge from './Elements/StatusBadge.tsx'
 import { formatAge } from '../lib/formatAge.ts'
@@ -58,12 +58,12 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                             </div>
                         ))}
                     </dl>
-                    <Link
+                    <ButtonLink
                         to={`/animals/${animal.id}/apply-to-adopt`}
-                        className={`${variantStyles.primary} mt-auto self-start`}
+                        className="mt-auto self-start"
                     >
                         Apply to Adopt
-                    </Link>
+                    </ButtonLink>
                 </div>
             </div>
         </article>

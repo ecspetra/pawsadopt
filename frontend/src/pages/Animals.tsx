@@ -3,9 +3,11 @@ import AnimalList from '../components/AnimalList.tsx'
 import { adoptableAnimalsQueryOptions } from '../lib/animalQueries.ts'
 
 const Animals = () => {
-    const { data: animals, isPending, error } = useQuery(
-        adoptableAnimalsQueryOptions,
-    )
+    const {
+        data: animals,
+        isPending,
+        error,
+    } = useQuery(adoptableAnimalsQueryOptions)
 
     return (
         <>

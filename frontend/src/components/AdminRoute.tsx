@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
-import { useAuth } from '../lib/AuthContext.tsx'
+import { useCurrentUser } from '../lib/auth.ts'
 import ProtectedRoute from './ProtectedRoute.tsx'
 
 const AdminRoute = ({ children }: { children: ReactNode }) => {
-    const { user } = useAuth()
+    const { data: user } = useCurrentUser()
 
     return (
         <ProtectedRoute>

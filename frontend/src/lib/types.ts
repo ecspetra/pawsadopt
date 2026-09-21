@@ -30,6 +30,7 @@ export interface Animal {
     type: AnimalType
     color: string
     location: string
+    price: number
     status: AdoptionStatus
     preferableFood: string[]
     friendlyWithAnimals: string[]

@@ -1,47 +1,19 @@
 import { prisma } from '../config/db.ts'
 import type { Request, Response } from 'express'
-import { ADOPTION_LOCATIONS } from '@cat-shelter/shared'
-import type {
+import {
+    AddAnimalBody,
+    ApplyToAdoptBody,
     GetAllAnimalsQuery,
     GetAnimalsCountQuery,
+    UpdateAnimalBody,
 } from '../schemas/animal.ts'
 
 const addAnimal = async (req: Request, res: Response) => {
-    const body = req.body
-
-    const {
-        name,
-        dateOfBirth,
-        dateOfIntake,
-        type,
-        color,
-        location,
-        preferableFood,
-        friendlyWithAnimals,
-        friendlyWithGroups,
-        description,
-        isNeuteredOrSprayed,
-        isPlayful,
-    } = body
-
-    if (!ADOPTION_LOCATIONS.includes(location)) {
-        return res.status(400).json({ error: 'Invalid location' })
-    }
+    const body = res.locals.body as AddAnimalBody
 
     const animal = await prisma.animal.create({
         data: {
-            name: name,
-            dateOfBirth: dateOfBirth,
-            dateOfIntake: dateOfIntake,
-            type: type,
-            color: color,
-            location: location,
-            preferableFood: JSON.parse(preferableFood),
-            friendlyWithAnimals: JSON.parse(friendlyWithAnimals),
-            friendlyWithGroups: JSON.parse(friendlyWithGroups),
-            description: description,
-            isNeuteredOrSprayed: isNeuteredOrSprayed === 'true',
-            isPlayful: isPlayful === 'true',
+            ...body,
             imgSrc: req.file
                 ? `/uploads/animals/${req.file.filename}`
                 : undefined,
@@ -60,6 +32,7 @@ const addAnimal = async (req: Request, res: Response) => {
                 type: animal.type,
                 color: animal.color,
                 location: animal.location,
+                price: animal.price,
                 preferableFood: animal.preferableFood,
                 friendlyWithAnimals: animal.friendlyWithAnimals,
                 friendlyWithGroups: animal.friendlyWithGroups,
@@ -92,9 +65,7 @@ const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
 }
 
 const applyToAdopt = async (req: Request<{ id: string }>, res: Response) => {
-    const body = req.body
-
-    const { userPhone, hasOtherPets, message } = body
+    const data = res.locals.body as ApplyToAdoptBody
 
     const userId = req.user!.id
     const animalId = req.params.id
@@ -103,9 +74,13 @@ const applyToAdopt = async (req: Request<{ id: string }>, res: Response) => {
         data: {
             userId: userId,
             animalId: animalId,
-            userPhone: userPhone,
-            hasOtherPets: hasOtherPets,
-            message: message,
+            userFirstName: data.userFirstName,
+            userLastName: data.userLastName,
+            userEmail: data.userEmail,
+            userPhone: data.userPhone,
+            userAddress: data.userAddress,
+            hasOtherPets: data.hasOtherPets,
+            message: data.message,
         },
     })
 
@@ -114,7 +89,11 @@ const applyToAdopt = async (req: Request<{ id: string }>, res: Response) => {
         data: {
             userId: adoptionRequest.userId,
             animalId: adoptionRequest.animalId,
+            userFirstName: adoptionRequest.userFirstName,
+            userLastName: adoptionRequest.userLastName,
+            userEmail: adoptionRequest.userEmail,
             userPhone: adoptionRequest.userPhone,
+            userAddress: adoptionRequest.userAddress,
             hasOtherPets: adoptionRequest.hasOtherPets,
             message: adoptionRequest.message,
         },
@@ -198,6 +177,7 @@ const getAllAnimals = async (req: Request, res: Response) => {
         status,
         type,
         location,
+        price,
         friendlyWithAnimals,
         friendlyWithGroups,
         isNeuteredOrSprayed,
@@ -210,6 +190,7 @@ const getAllAnimals = async (req: Request, res: Response) => {
             ...(status && { status: { in: status } }),
             ...(type && { type: { in: type } }),
             ...(location && { location: { in: location } }),
+            ...(price && { price: { in: price } }),
             ...(friendlyWithAnimals && {
                 friendlyWithAnimals: { hasSome: friendlyWithAnimals },
             }),
@@ -231,44 +212,11 @@ const getAllAnimals = async (req: Request, res: Response) => {
 }
 
 const updateAnimal = async (req: Request<{ id: string }>, res: Response) => {
-    const body = req.body
-    const animalId = req.params.id
-
-    const {
-        name,
-        dateOfBirth,
-        type,
-        color,
-        location,
-        preferableFood,
-        friendlyWithAnimals,
-        friendlyWithGroups,
-        description,
-        isNeuteredOrSprayed,
-        isPlayful,
-    } = body
-
-    if (location !== undefined && !ADOPTION_LOCATIONS.includes(location)) {
-        return res.status(400).json({ error: 'Invalid location' })
-    }
+    const data = res.locals.body as UpdateAnimalBody
 
     const updatedAnimal = await prisma.animal.update({
-        where: {
-            id: animalId,
-        },
-        data: {
-            name: name,
-            dateOfBirth: dateOfBirth,
-            type: type,
-            color: color,
-            location: location,
-            preferableFood: preferableFood,
-            friendlyWithAnimals: friendlyWithAnimals,
-            friendlyWithGroups: friendlyWithGroups,
-            description: description,
-            isNeuteredOrSprayed: isNeuteredOrSprayed,
-            isPlayful: isPlayful,
-        },
+        where: { id: req.params.id },
+        data,
     })
 
     res.status(200).json({

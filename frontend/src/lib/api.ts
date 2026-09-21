@@ -1,16 +1,30 @@
+export class ApiError extends Error {
+    status: number
+
+    constructor(message: string, status: number) {
+        super(message)
+        this.name = 'ApiError'
+        this.status = status
+    }
+}
+
+const parseResponse = async <T>(res: Response): Promise<T> => {
+    const data = await res.json()
+
+    if (!res.ok) {
+        throw new ApiError(data.error || 'Request failed', res.status)
+    }
+
+    return data
+}
+
 export const apiGet = async <T>(
     path: string,
     signal?: AbortSignal,
 ): Promise<T> => {
     const res = await fetch(`/api${path}`, { signal })
 
-    const data = await res.json()
-
-    if (!res.ok) {
-        throw new Error(data.error || 'Request failed')
-    }
-
-    return data
+    return parseResponse<T>(res)
 }
 
 export const apiPost = async <T>(path: string, body: unknown): Promise<T> => {
@@ -20,13 +34,7 @@ export const apiPost = async <T>(path: string, body: unknown): Promise<T> => {
         body: JSON.stringify(body),
     })
 
-    const data = await res.json()
-
-    if (!res.ok) {
-        throw new Error(data.error || 'Request failed')
-    }
-
-    return data
+    return parseResponse<T>(res)
 }
 
 export const apiPostForm = async <T>(
@@ -38,13 +46,7 @@ export const apiPostForm = async <T>(
         body: formData,
     })
 
-    const data = await res.json()
-
-    if (!res.ok) {
-        throw new Error(data.error || 'Request failed')
-    }
-
-    return data
+    return parseResponse<T>(res)
 }
 
 export const apiPatch = async <T>(path: string, body: unknown): Promise<T> => {
@@ -54,23 +56,11 @@ export const apiPatch = async <T>(path: string, body: unknown): Promise<T> => {
         body: JSON.stringify(body),
     })
 
-    const data = await res.json()
-
-    if (!res.ok) {
-        throw new Error(data.error || 'Request failed')
-    }
-
-    return data
+    return parseResponse<T>(res)
 }
 
 export const apiDelete = async <T>(path: string): Promise<T> => {
     const res = await fetch(`/api${path}`, { method: 'DELETE' })
 
-    const data = await res.json()
-
-    if (!res.ok) {
-        throw new Error(data.error || 'Request failed')
-    }
-
-    return data
+    return parseResponse<T>(res)
 }

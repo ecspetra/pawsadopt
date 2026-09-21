@@ -1,17 +1,17 @@
 import { NavLink, useNavigate } from 'react-router'
-import { useAuth } from '../lib/AuthContext.tsx'
+import { useCurrentUser, useLogout } from '../lib/auth.ts'
 import PawsAdoptLogo from './Elements/PawsAdoptLogo.tsx'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium ${isActive ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-700'}`
 
 const Header = () => {
-    const { user, status, logout } = useAuth()
+    const { data: user, isPending } = useCurrentUser()
+    const { mutate: logout } = useLogout()
     const navigate = useNavigate()
 
-    const handleLogout = async () => {
-        await logout()
-        navigate('/')
+    const handleLogout = () => {
+        logout(undefined, { onSuccess: () => navigate('/') })
     }
 
     return (
@@ -24,7 +24,7 @@ const Header = () => {
                     <PawsAdoptLogo />
                 </NavLink>
                 <nav className="flex items-center gap-6">
-                    {status === 'authenticated' && (
+                    {user && (
                         <>
                             <NavLink to="/animals/new" className={navLinkClass}>
                                 Add Animal
@@ -42,7 +42,7 @@ const Header = () => {
                                 Admin
                             </NavLink>
                             <NavLink to="/profile" className={navLinkClass}>
-                                {user?.firstName}
+                                {user.firstName}
                             </NavLink>
                             <button
                                 type="button"
@@ -53,7 +53,7 @@ const Header = () => {
                             </button>
                         </>
                     )}
-                    {status === 'unauthenticated' && (
+                    {!isPending && !user && (
                         <>
                             <NavLink to="/login" className={navLinkClass}>
                                 Login

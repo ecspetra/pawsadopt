@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
-import Button, { variantStyles } from './Elements/Button.tsx'
+import Button from './Elements/Button.tsx'
+import ButtonLink from './Elements/ButtonLink.tsx'
 import Title from './Elements/Title.tsx'
 import StatusBadge from './Elements/StatusBadge.tsx'
 import { formatAge } from '../lib/formatAge.ts'
@@ -68,12 +69,12 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
                         {error.message}
                     </p>
                 )}
-                <Link
-                    to={`${animalPath}/apply`}
-                    className={`${variantStyles.primary} mt-auto text-center`}
+                <ButtonLink
+                    to={`${animalPath}/apply-to-adopt`}
+                    className="mt-auto text-center"
                 >
                     Apply to Adopt
-                </Link>
+                </ButtonLink>
             </div>
         </article>
     )

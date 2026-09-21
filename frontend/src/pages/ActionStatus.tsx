@@ -1,7 +1,7 @@
-import { Link, Navigate, useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import type { ActionStatusState } from '../lib/actionStatus.ts'
 import Title from '../components/Elements/Title.tsx'
-import { variantStyles } from '../components/Elements/Button.tsx'
+import ButtonLink from '../components/Elements/ButtonLink.tsx'
 
 const ActionStatus = () => {
     const state = useLocation().state as ActionStatusState | null
@@ -21,11 +21,7 @@ const ActionStatus = () => {
             {description && (
                 <p className="mb-6 text-neutral-600">{description}</p>
             )}
-            {action && (
-                <Link to={action.to} className={variantStyles.primary}>
-                    {action.label}
-                </Link>
-            )}
+            {action && <ButtonLink to={action.to}>{action.label}</ButtonLink>}
         </div>
     )
 }

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { useAuth } from '../lib/AuthContext.tsx'
+import { useCurrentUser } from '../lib/auth.ts'
 
 const PublicOnlyRoute = ({ children }: { children: ReactNode }) => {
-    const { status } = useAuth()
+    const { data: user, isPending } = useCurrentUser()
     const location = useLocation()
 
-    if (status === 'loading') {
+    if (isPending) {
         return (
             <p className="px-4 py-16 text-center text-sm text-neutral-500">
                 Loading…
@@ -14,7 +14,7 @@ const PublicOnlyRoute = ({ children }: { children: ReactNode }) => {
         )
     }
 
-    if (status === 'authenticated') {
+    if (user) {
         const from = (location.state as { from?: { pathname: string } })?.from
             ?.pathname
         return <Navigate to={from || '/animals'} replace />

@@ -1,28 +1,32 @@
-import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import {
+    adoptionRequestSchema,
+    type AdoptionRequestInput,
+} from '@cat-shelter/shared'
 import Button from '../components/Elements/Button.tsx'
 import Title from '../components/Elements/Title.tsx'
+import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
 import { apiPost } from '../lib/api.ts'
 import type { ActionStatusState } from '../lib/actionStatus.ts'
-
-const inputClassName =
-    'rounded-md border border-neutral-300 px-3 py-2 text-sm bg-white'
 
 const ApplyToAdopt = () => {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<AdoptionRequestInput>({
+        resolver: zodResolver(adoptionRequestSchema),
+        defaultValues: { hasOtherPets: false },
+    })
 
     const { mutate, isPending, error } = useMutation({
-        mutationFn: (body: {
-            userFirstName: string
-            userLastName: string
-            userEmail: string
-            userPhone: string
-            userAddress: string
-            hasOtherPets: boolean
-            message: string
-        }) => apiPost(`/animals/${id}/adoptionRequests`, body),
+        mutationFn: (body: AdoptionRequestInput) =>
+            apiPost(`/animals/${id}/adoptionRequests`, body),
         onSuccess: () =>
             navigate('/action-status', {
                 replace: true,
@@ -35,21 +39,6 @@ const ApplyToAdopt = () => {
             }),
     })
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        const formData = new FormData(e.currentTarget)
-
-        mutate({
-            userFirstName: String(formData.get('userFirstName')).trim(),
-            userLastName: String(formData.get('userLastName')).trim(),
-            userEmail: String(formData.get('userEmail')).trim(),
-            userPhone: String(formData.get('userPhone')).trim(),
-            userAddress: String(formData.get('userAddress')).trim(),
-            hasOtherPets: formData.get('hasOtherPets') === 'on',
-            message: String(formData.get('message')).trim(),
-        })
-    }
-
     return (
         <div className="mx-auto max-w-xl">
             <Link
@@ -61,67 +50,78 @@ const ApplyToAdopt = () => {
             <Title titleVariant="h1" className="mb-6">
                 Apply to adopt
             </Title>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <label className="flex flex-col gap-1 text-sm text-neutral-700">
-                    First Name
+            <form
+                onSubmit={handleSubmit((values) => mutate(values))}
+                noValidate
+                className="flex flex-col gap-4"
+            >
+                <FormField
+                    label="First name"
+                    error={errors.userFirstName?.message}
+                >
                     <input
                         type="text"
-                        name="firstName"
-                        required
+                        autoComplete="given-name"
+                        aria-invalid={!!errors.userFirstName}
                         className={inputClassName}
+                        {...register('userFirstName')}
                     />
-                </label>
-                <label className="flex flex-col gap-1 text-sm text-neutral-700">
-                    Last Name
+                </FormField>
+                <FormField
+                    label="Last name"
+                    error={errors.userLastName?.message}
+                >
                     <input
                         type="text"
-                        name="lastName"
-                        required
+                        autoComplete="family-name"
+                        aria-invalid={!!errors.userLastName}
                         className={inputClassName}
+                        {...register('userLastName')}
                     />
-                </label>
-                <label className="flex flex-col gap-1 text-sm text-neutral-700">
-                    Email
+                </FormField>
+                <FormField label="Email" error={errors.userEmail?.message}>
                     <input
                         type="email"
-                        name="email"
-                        required
+                        autoComplete="email"
+                        aria-invalid={!!errors.userEmail}
                         className={inputClassName}
+                        {...register('userEmail')}
                     />
-                </label>
-                <label className="flex flex-col gap-1 text-sm text-neutral-700">
-                    Phone
+                </FormField>
+                <FormField label="Phone" error={errors.userPhone?.message}>
                     <input
                         type="tel"
-                        name="userPhone"
                         autoComplete="tel"
-                        required
+                        aria-invalid={!!errors.userPhone}
                         className={inputClassName}
+                        {...register('userPhone')}
                     />
-                </label>
-                <label className="flex flex-col gap-1 text-sm text-neutral-700">
-                    Home Address
+                </FormField>
+                <FormField
+                    label="Home address"
+                    error={errors.userAddress?.message}
+                >
                     <input
                         type="text"
-                        name="userAddress"
-                        required
+                        autoComplete="street-address"
+                        aria-invalid={!!errors.userAddress}
                         className={inputClassName}
+                        {...register('userAddress')}
                     />
-                </label>
+                </FormField>
                 <label className="flex items-center gap-2 text-sm text-neutral-700">
-                    <input type="checkbox" name="hasOtherPets" />I have other
-                    pets
+                    <input type="checkbox" {...register('hasOtherPets')} />I
+                    have other pets
                 </label>
-                <label className="flex flex-col gap-1 text-sm text-neutral-700">
-                    Message
+                <FormField label="Message" error={errors.message?.message}>
                     <textarea
-                        name="message"
                         rows={5}
-                        required
                         placeholder="Tell us a little about yourself and why you want to adopt"
+                        aria-invalid={!!errors.message}
                         className={inputClassName}
+                        {...register('message')}
                     />
-                </label>
+                </FormField>
                 <Button
                     type="submit"
                     disabled={isPending}

@@ -1,218 +1,209 @@
-import type { ChangeEvent, FormEvent } from 'react'
-import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useMutation } from '@tanstack/react-query'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import {
+    addAnimalSchema,
+    ADOPTION_LOCATIONS,
+    ANIMAL_TYPES,
+    FRIENDLY_GROUPS,
+} from '@cat-shelter/shared'
 import { apiPostForm } from '../lib/api.ts'
-import { ANIMAL_TYPES, FRIENDLY_GROUPS } from '../lib/animalOptions.ts'
-import { ADOPTION_LOCATIONS } from '@cat-shelter/shared'
+import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
 
-function toggleInArray<T>(list: T[], value: T): T[] {
-    return list.includes(value)
-        ? list.filter((v) => v !== value)
-        : [...list, value]
+const formSchema = addAnimalSchema.extend({
+    image: z
+        .instanceof(FileList)
+        .refine(
+            (files) => files.length === 0 || files[0].type.startsWith('image/'),
+            'Select an image file',
+        ),
+})
+
+type AddAnimalFormValues = z.infer<typeof formSchema>
+
+const toFormData = ({ image, ...values }: AddAnimalFormValues) => {
+    const formData = new FormData()
+    formData.append('name', values.name)
+    formData.append('dateOfBirth', new Date(values.dateOfBirth).toISOString())
+    formData.append('dateOfIntake', new Date(values.dateOfIntake).toISOString())
+    formData.append('type', values.type)
+    formData.append('color', values.color)
+    formData.append('location', values.location)
+    formData.append('price', String(values.price))
+    formData.append(
+        'preferableFood',
+        JSON.stringify(
+            values.preferableFood
+                .split(',')
+                .map((food) => food.trim())
+                .filter(Boolean),
+        ),
+    )
+    formData.append(
+        'friendlyWithAnimals',
+        JSON.stringify(values.friendlyWithAnimals),
+    )
+    formData.append(
+        'friendlyWithGroups',
+        JSON.stringify(values.friendlyWithGroups),
+    )
+    formData.append('description', values.description)
+    formData.append('isNeuteredOrSprayed', String(values.isNeuteredOrSprayed))
+    formData.append('isPlayful', String(values.isPlayful))
+    if (image[0]) {
+        formData.append('image', image[0])
+    }
+    return formData
 }
 
 const AddAnimal = () => {
-    const [name, setName] = useState('')
-    const [dateOfBirth, setDateOfBirth] = useState('')
-    const [dateOfIntake, setDateOfIntake] = useState('')
-    const [type, setType] = useState<(typeof ANIMAL_TYPES)[number]>('Cat')
-    const [color, setColor] = useState('')
-    const [location, setLocation] = useState<
-        (typeof ADOPTION_LOCATIONS)[number]
-    >(ADOPTION_LOCATIONS[0])
-    const [preferableFood, setPreferableFood] = useState('')
-    const [friendlyWithAnimals, setFriendlyWithAnimals] = useState<string[]>([])
-    const [friendlyWithGroups, setFriendlyWithGroups] = useState<string[]>([])
-    const [description, setDescription] = useState('')
-    const [isNeuteredOrSprayed, setIsNeuteredOrSprayed] = useState(false)
-    const [isPlayful, setIsPlayful] = useState(false)
-    const [image, setImage] = useState<File | null>(null)
-    const [status, setStatus] = useState<
-        'idle' | 'loading' | 'error' | 'success'
-    >('idle')
-    const [error, setError] = useState('')
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+    } = useForm<AddAnimalFormValues>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            type: 'Cat',
+            location: ADOPTION_LOCATIONS[0],
+            price: 0,
+            preferableFood: '',
+            friendlyWithAnimals: [],
+            friendlyWithGroups: [],
+            isNeuteredOrSprayed: false,
+            isPlayful: false,
+        },
+    })
 
-    const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setImage(e.target.files?.[0] ?? null)
-    }
-
-    const handleSubmit = async (e: FormEvent) => {
-        e.preventDefault()
-        setStatus('loading')
-        setError('')
-
-        try {
-            const formData = new FormData()
-            formData.append('name', name)
-            formData.append(
-                'dateOfBirth',
-                new Date(dateOfBirth).toISOString(),
-            )
-            formData.append(
-                'dateOfIntake',
-                new Date(dateOfIntake).toISOString(),
-            )
-            formData.append('type', type)
-            formData.append('color', color)
-            formData.append('location', location)
-            formData.append(
-                'preferableFood',
-                JSON.stringify(
-                    preferableFood
-                        .split(',')
-                        .map((f) => f.trim())
-                        .filter(Boolean),
-                ),
-            )
-            formData.append(
-                'friendlyWithAnimals',
-                JSON.stringify(friendlyWithAnimals),
-            )
-            formData.append(
-                'friendlyWithGroups',
-                JSON.stringify(friendlyWithGroups),
-            )
-            formData.append('description', description)
-            formData.append(
-                'isNeuteredOrSprayed',
-                String(isNeuteredOrSprayed),
-            )
-            formData.append('isPlayful', String(isPlayful))
-            if (image) {
-                formData.append('image', image)
-            }
-
-            await apiPostForm('/animals', formData)
-            setStatus('success')
-        } catch (err) {
-            setStatus('error')
-            setError(
-                err instanceof Error ? err.message : 'Something went wrong',
-            )
-        }
-    }
+    const { mutate, isPending, isSuccess, error } = useMutation({
+        mutationFn: (values: AddAnimalFormValues) =>
+            apiPostForm('/animals', toFormData(values)),
+        onSuccess: () => reset(),
+    })
 
     return (
         <div className="mx-auto max-w-lg px-4 py-16">
             <h1 className="mb-6 text-2xl font-semibold text-neutral-900">
                 Add an animal
             </h1>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <input
-                    type="text"
-                    placeholder="Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
-                />
+            <form
+                onSubmit={handleSubmit((values) => mutate(values))}
+                noValidate
+                className="flex flex-col gap-4"
+            >
+                <FormField label="Name" error={errors.name?.message}>
+                    <input
+                        type="text"
+                        aria-invalid={!!errors.name}
+                        className={inputClassName}
+                        {...register('name')}
+                    />
+                </FormField>
 
-                <label className="flex flex-col gap-1 text-sm text-neutral-600">
-                    Photo
+                <FormField label="Photo" error={errors.image?.message}>
                     <input
                         type="file"
                         accept="image/*"
-                        onChange={handleImageChange}
-                        className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
+                        aria-invalid={!!errors.image}
+                        className={inputClassName}
+                        {...register('image')}
                     />
-                </label>
+                </FormField>
 
-                <label className="flex flex-col gap-1 text-sm text-neutral-600">
-                    Date of birth
+                <FormField
+                    label="Date of birth"
+                    error={errors.dateOfBirth?.message}
+                >
                     <input
                         type="date"
-                        value={dateOfBirth}
-                        onChange={(e) => setDateOfBirth(e.target.value)}
-                        required
-                        className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
+                        aria-invalid={!!errors.dateOfBirth}
+                        className={inputClassName}
+                        {...register('dateOfBirth')}
                     />
-                </label>
+                </FormField>
 
-                <label className="flex flex-col gap-1 text-sm text-neutral-600">
-                    Date of intake
+                <FormField
+                    label="Date of intake"
+                    error={errors.dateOfIntake?.message}
+                >
                     <input
                         type="date"
-                        value={dateOfIntake}
-                        onChange={(e) => setDateOfIntake(e.target.value)}
-                        required
-                        className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
+                        aria-invalid={!!errors.dateOfIntake}
+                        className={inputClassName}
+                        {...register('dateOfIntake')}
                     />
-                </label>
+                </FormField>
 
-                <label className="flex flex-col gap-1 text-sm text-neutral-600">
-                    Type
-                    <select
-                        value={type}
-                        onChange={(e) =>
-                            setType(
-                                e.target.value as (typeof ANIMAL_TYPES)[number],
-                            )
-                        }
-                        className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
-                    >
-                        {ANIMAL_TYPES.map((t) => (
-                            <option key={t} value={t}>
-                                {t}
+                <FormField label="Type" error={errors.type?.message}>
+                    <select className={inputClassName} {...register('type')}>
+                        {ANIMAL_TYPES.map((type) => (
+                            <option key={type} value={type}>
+                                {type}
                             </option>
                         ))}
                     </select>
-                </label>
+                </FormField>
 
-                <input
-                    type="text"
-                    placeholder="Color"
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                    required
-                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
-                />
+                <FormField label="Color" error={errors.color?.message}>
+                    <input
+                        type="text"
+                        aria-invalid={!!errors.color}
+                        className={inputClassName}
+                        {...register('color')}
+                    />
+                </FormField>
 
-                <label className="flex flex-col gap-1 text-sm text-neutral-600">
-                    Location
+                <FormField label="Location" error={errors.location?.message}>
                     <select
-                        value={location}
-                        onChange={(e) =>
-                            setLocation(
-                                e.target.value as (typeof ADOPTION_LOCATIONS)[number],
-                            )
-                        }
-                        className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
+                        className={inputClassName}
+                        {...register('location')}
                     >
-                        {ADOPTION_LOCATIONS.map((loc) => (
-                            <option key={loc} value={loc}>
-                                {loc}
+                        {ADOPTION_LOCATIONS.map((location) => (
+                            <option key={location} value={location}>
+                                {location}
                             </option>
                         ))}
                     </select>
-                </label>
+                </FormField>
 
-                <input
-                    type="text"
-                    placeholder="Preferable food (comma separated)"
-                    value={preferableFood}
-                    onChange={(e) => setPreferableFood(e.target.value)}
-                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
-                />
+                <FormField label="Price" error={errors.price?.message}>
+                    <input
+                        type="number"
+                        aria-invalid={!!errors.price}
+                        className={inputClassName}
+                        {...register('price', { valueAsNumber: true })}
+                    />
+                </FormField>
+
+                <FormField
+                    label="Preferable food (comma separated)"
+                    error={errors.preferableFood?.message}
+                >
+                    <input
+                        type="text"
+                        className={inputClassName}
+                        {...register('preferableFood')}
+                    />
+                </FormField>
 
                 <fieldset className="flex flex-col gap-2">
                     <legend className="text-sm text-neutral-600">
                         Friendly with (animals)
                     </legend>
                     <div className="flex flex-wrap gap-3">
-                        {ANIMAL_TYPES.map((t) => (
+                        {ANIMAL_TYPES.map((type) => (
                             <label
-                                key={t}
+                                key={type}
                                 className="flex items-center gap-1.5 text-sm"
                             >
                                 <input
                                     type="checkbox"
-                                    checked={friendlyWithAnimals.includes(t)}
-                                    onChange={() =>
-                                        setFriendlyWithAnimals((prev) =>
-                                            toggleInArray(prev, t),
-                                        )
-                                    }
+                                    value={type}
+                                    {...register('friendlyWithAnimals')}
                                 />
-                                {t}
+                                {type}
                             </label>
                         ))}
                     </div>
@@ -223,67 +214,61 @@ const AddAnimal = () => {
                         Friendly with (groups)
                     </legend>
                     <div className="flex flex-wrap gap-3">
-                        {FRIENDLY_GROUPS.map((g) => (
+                        {FRIENDLY_GROUPS.map((group) => (
                             <label
-                                key={g}
+                                key={group}
                                 className="flex items-center gap-1.5 text-sm"
                             >
                                 <input
                                     type="checkbox"
-                                    checked={friendlyWithGroups.includes(g)}
-                                    onChange={() =>
-                                        setFriendlyWithGroups((prev) =>
-                                            toggleInArray(prev, g),
-                                        )
-                                    }
+                                    value={group}
+                                    {...register('friendlyWithGroups')}
                                 />
-                                {g}
+                                {group}
                             </label>
                         ))}
                     </div>
                 </fieldset>
 
-                <textarea
-                    placeholder="Description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    required
-                    rows={4}
-                    className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
-                />
+                <FormField
+                    label="Description"
+                    error={errors.description?.message}
+                >
+                    <textarea
+                        rows={4}
+                        aria-invalid={!!errors.description}
+                        className={inputClassName}
+                        {...register('description')}
+                    />
+                </FormField>
 
                 <label className="flex items-center gap-1.5 text-sm">
                     <input
                         type="checkbox"
-                        checked={isNeuteredOrSprayed}
-                        onChange={(e) =>
-                            setIsNeuteredOrSprayed(e.target.checked)
-                        }
+                        {...register('isNeuteredOrSprayed')}
                     />
                     Neutered / spayed
                 </label>
 
                 <label className="flex items-center gap-1.5 text-sm">
-                    <input
-                        type="checkbox"
-                        checked={isPlayful}
-                        onChange={(e) => setIsPlayful(e.target.checked)}
-                    />
+                    <input type="checkbox" {...register('isPlayful')} />
                     Playful
                 </label>
 
                 <button
                     type="submit"
-                    disabled={status === 'loading'}
+                    disabled={isPending}
                     className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
                 >
-                    {status === 'loading' ? 'Adding…' : 'Add animal'}
+                    {isPending ? 'Adding…' : 'Add animal'}
                 </button>
-                {status === 'error' && (
-                    <p className="text-sm text-red-600">{error}</p>
+                {error && (
+                    <p role="alert" className="text-sm text-red-600">
+                        {error.message}
+                    </p>
                 )}
-                {status === 'success' && (
-                    <p className="text-sm text-green-600">
+                {isSuccess && (
+                    <p role="status" className="text-sm text-green-600">
                         Animal added successfully.
                     </p>
                 )}

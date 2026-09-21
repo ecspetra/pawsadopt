@@ -1,7 +1,7 @@
-import { useAuth } from '../lib/AuthContext.tsx'
+import { useCurrentUser } from '../lib/auth.ts'
 
 const Profile = () => {
-    const { user } = useAuth()
+    const { data: user } = useCurrentUser()
 
     return (
         <div className="mx-auto max-w-sm px-4 py-16">

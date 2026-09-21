@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { useAuth } from '../lib/AuthContext.tsx'
+import { useCurrentUser } from '../lib/auth.ts'
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-    const { status } = useAuth()
+    const { data: user, isPending, isError } = useCurrentUser()
     const location = useLocation()
 
-    if (status === 'loading') {
+    if (isPending) {
         return (
             <p className="px-4 py-16 text-center text-sm text-neutral-500">
                 Loading…
@@ -14,7 +14,18 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
         )
     }
 
-    if (status === 'unauthenticated') {
+    if (isError) {
+        return (
+            <p
+                role="alert"
+                className="px-4 py-16 text-center text-sm text-red-600"
+            >
+                Could not verify your session. Please try again later.
+            </p>
+        )
+    }
+
+    if (!user) {
         return <Navigate to="/login" state={{ from: location }} replace />
     }
 
