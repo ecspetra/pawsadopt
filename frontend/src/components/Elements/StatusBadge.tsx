@@ -1,24 +1,34 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import {
+    faCircleCheck,
+    faCircleXmark,
+    faClock,
+    faHeart,
+} from '@fortawesome/free-regular-svg-icons'
 import type { AdoptionStatus } from '../../lib/types.ts'
 
-const statusConfig: Record<AdoptionStatus, { classes: string; icon: string }> =
-    {
-        Available: {
-            classes: 'bg-primary/10 text-primary border-primary/20',
-            icon: 'check_circle',
-        },
-        Pending: {
-            classes: 'bg-warm-blush text-brown border-brown/20',
-            icon: 'history_2',
-        },
-        Adopted: {
-            classes: 'bg-blue/10 text-blue',
-            icon: 'favorite_border',
-        },
-        Rejected: {
-            classes: 'bg-red/10 text-red border-red/20',
-            icon: 'cancel',
-        },
-    }
+const statusConfig: Record<
+    AdoptionStatus,
+    { classes: string; icon: IconDefinition }
+> = {
+    Available: {
+        classes: 'bg-primary/10 text-primary border-primary/20',
+        icon: faCircleCheck,
+    },
+    Pending: {
+        classes: 'bg-warm-blush text-brown border-brown/20',
+        icon: faClock,
+    },
+    Adopted: {
+        classes: 'bg-blue/10 text-blue',
+        icon: faHeart,
+    },
+    Rejected: {
+        classes: 'bg-red/10 text-red border-red/20',
+        icon: faCircleXmark,
+    },
+}
 
 interface StatusBadgeProps {
     status: AdoptionStatus
@@ -32,7 +42,7 @@ const StatusBadge = ({ status, className = '' }: StatusBadgeProps) => {
         <span
             className={`flex justify-start items-center border gap-1 w-fit rounded-full px-3 py-0.5 text-sm font-medium ${classes} ${className}`.trim()}
         >
-            <span className="material-icons-outlined icon-xs">{icon}</span>
+            <FontAwesomeIcon icon={icon} className="text-xs" />
             {status}
         </span>
     )

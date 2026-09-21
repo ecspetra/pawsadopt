@@ -16,7 +16,7 @@ router.get('/admin/users', requireAuth, requireAdmin, getAllUsers)
 router.patch('/admin/users/:id', requireAuth, requireAdmin, updateUser)
 router.delete('/admin/users/:id', requireAuth, requireAdmin, deleteUser)
 router.get(
-    '/admin/adoptions',
+    '/admin/adoptionRequests',
     requireAuth,
     requireAdmin,
     validateQuery(getAllAdoptionRequestsQuery),

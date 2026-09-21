@@ -1,4 +1,4 @@
-const Logo = ({ classNames = '' }) => (
+const LogoIcon = ({ classNames = '' }) => (
     <svg
         xmlSpace="preserve"
         width={800}
@@ -12,4 +12,4 @@ const Logo = ({ classNames = '' }) => (
         />
     </svg>
 )
-export default Logo
+export default LogoIcon

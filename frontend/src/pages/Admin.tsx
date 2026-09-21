@@ -7,6 +7,13 @@ import {
 import AdminStatistics from '../components/AdminStatistics.tsx'
 import AnimalsTable from '../components/AnimalsTable.tsx'
 import { useState } from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+    faCampground,
+    faCat,
+    faDog,
+    faFolderOpen,
+} from '@fortawesome/free-solid-svg-icons'
 
 const StatisticsSection = () => {
     const { data } = useQuery(adminStatisticsOptions())
@@ -15,34 +22,30 @@ const StatisticsSection = () => {
         {
             name: 'Active Residents',
             count: data?.allAnimalsCount ?? 0,
-            icon: (
-                <span className="material-icons-outlined size-8 flex items-center justify-center text-2xl">
-                    home_and_garden
-                </span>
-            ),
+            icon: <FontAwesomeIcon icon={faCampground} className="text-xl" />,
             description: 'Total animals currently in care',
         },
         {
             name: 'Cats',
             count: data?.catsCount ?? 0,
-            icon: <></>,
+            icon: <FontAwesomeIcon icon={faCat} className="text-xl" />,
             description: 'Total animals currently in care',
         },
         {
             name: 'Dogs',
             count: data?.dogsCount ?? 0,
-            icon: <></>,
+            icon: <FontAwesomeIcon icon={faDog} className="text-xl" />,
             description: 'Total animals currently in care',
         },
         {
             name: 'Pending Adoptions',
             count: data?.pendingAdoptionRequestsCount ?? 0,
-            icon: <></>,
+            icon: <FontAwesomeIcon icon={faFolderOpen} className="text-xl" />,
             description: 'Total animals currently in care',
         },
     ]
 
-    return <AdminStatistics statistics={statistics} className="mb-6" />
+    return <AdminStatistics statistics={statistics} />
 }
 
 const AnimalsSection = () => {

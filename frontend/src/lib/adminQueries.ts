@@ -28,7 +28,7 @@ const adoptionRequestsUrl = (params: {
     if (params.status) search.set('status', params.status)
     if (params.page) search.set('page', String(params.page))
     if (params.limit) search.set('limit', String(params.limit))
-    return `/admin/adoptions?${search}`
+    return `/admin/adoptionRequests?${search}`
 }
 
 export const adoptionRequestsQueryOptions = (
@@ -36,7 +36,7 @@ export const adoptionRequestsQueryOptions = (
     page = 1,
 ) =>
     queryOptions({
-        queryKey: ['admin', 'adoptions', status ?? 'all', page],
+        queryKey: ['admin', 'adoptionRequests', status ?? 'all', page],
         queryFn: async () => {
             const res = await apiGet<AdoptionRequestsResponse>(
                 adoptionRequestsUrl({ status, page }),

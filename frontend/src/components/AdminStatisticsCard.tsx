@@ -16,7 +16,7 @@ const AdminStatisticsCard = ({ card }: AdminStatisticsCardProps) => {
                         {card.count}
                     </span>
                 </div>
-                <span className="rounded-2xl size-12 bg-primary/10 flex items-center justify-center">
+                <span className="rounded-2xl size-12 bg-primary/10 text-primary flex items-center justify-center">
                     {card.icon}
                 </span>
             </div>

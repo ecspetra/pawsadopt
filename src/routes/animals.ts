@@ -31,14 +31,14 @@ router.get(
     getAnimalsCount,
 )
 router.get('/animals/:id', requireAuth, getAnimal)
-router.post('/animals/:id/adoptions', requireAuth, applyToAdopt)
+router.post('/animals/:id/adoptionRequests', requireAuth, applyToAdopt)
 router.delete(
-    '/animals/:id/adoptions/:requestId',
+    '/animals/:id/adoptionRequests/:requestId',
     requireAuth,
     removeAdoptionRequest,
 )
 router.patch(
-    '/animals/:id/adoptions/:requestId',
+    '/animals/:id/adoptionRequests/:requestId',
     requireAuth,
     requireAdmin,
     answerAdoptionRequest,

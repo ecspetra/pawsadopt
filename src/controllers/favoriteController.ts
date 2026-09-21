@@ -16,10 +16,7 @@ const getFavorite = async (req: Request, res: Response) => {
 }
 
 const addFavorite = async (req: Request, res: Response) => {
-    const body = req.body
-
-    const { animalId } = body
-
+    const animalId = req.body.id
     const userId = req.user!.id
 
     const animal = await prisma.favoriteListItem.create({
