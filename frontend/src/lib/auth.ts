@@ -5,8 +5,6 @@ import { currentUserQueryOptions } from './authQueries.ts'
 
 export const useCurrentUser = () => useQuery(currentUserQueryOptions)
 
-// Возвращаем промис, чтобы мутация оставалась в isPending,
-// пока текущий пользователь не обновится
 const useRefreshCurrentUser = () => {
     const queryClient = useQueryClient()
 
@@ -40,7 +38,6 @@ export const useLogout = () => {
     return useMutation({
         mutationFn: () => apiPost('/auth/logout', {}),
         onSuccess: () => {
-            // Данные предыдущего пользователя не должны остаться в кеше
             queryClient.removeQueries({
                 predicate: (query) => query.queryKey[0] !== 'auth',
             })

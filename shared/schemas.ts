@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
     ADOPTION_LOCATIONS,
+    ADOPTION_REQUEST_STATUS,
     ANIMAL_TYPES,
     FRIENDLY_GROUPS,
 } from './constants.ts'
@@ -30,6 +31,12 @@ export const signupSchema = z.object({
     password: z.string().min(8, 'Password must be at least 8 characters'),
 })
 
+export const updateUserSchema = z
+    .object({
+        ...signupSchema.shape,
+    })
+    .partial()
+
 export const adoptionRequestSchema = z.object({
     userFirstName: required,
     userLastName: required,
@@ -48,7 +55,7 @@ export const addAnimalSchema = z.object({
     color: required,
     location: z.enum(ADOPTION_LOCATIONS),
     price: priceSchema,
-    preferableFood: z.string(),
+    preferableFood: z.array(z.string().trim().min(1)),
     friendlyWithAnimals: z.array(z.enum(ANIMAL_TYPES)),
     friendlyWithGroups: z.array(z.enum(FRIENDLY_GROUPS)),
     description: required,
@@ -56,7 +63,21 @@ export const addAnimalSchema = z.object({
     isPlayful: z.boolean(),
 })
 
+export const updateAnimalSchema = addAnimalSchema
+    .omit({ dateOfIntake: true })
+    .partial()
+
+export const answerAdoptionRequestSchema = z.object({
+    status: z.enum(ADOPTION_REQUEST_STATUS),
+    reviewNote: z.string().trim().optional(),
+})
+
 export type LoginInput = z.infer<typeof loginSchema>
 export type SignupInput = z.infer<typeof signupSchema>
+export type UpdateUserInput = z.infer<typeof updateUserSchema>
 export type AdoptionRequestInput = z.infer<typeof adoptionRequestSchema>
 export type AddAnimalInput = z.infer<typeof addAnimalSchema>
+export type UpdateAnimalInput = z.infer<typeof updateAnimalSchema>
+export type AnswerAdoptionRequestInput = z.infer<
+    typeof answerAdoptionRequestSchema
+>

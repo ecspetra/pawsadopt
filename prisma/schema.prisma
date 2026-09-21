@@ -38,12 +38,12 @@ model Animal {
   description         String
   isNeuteredOrSprayed Boolean            @default(false)
   isPlayful           Boolean            @default(false)
-  createdBy           String
+  createdBy           String?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @default(now())
   favoriteList        FavoriteListItem[]
 
-  creator           User               @relation("AnimalCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  creator           User?              @relation("AnimalCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   adoptionListItems AdoptionListItem[]
 }
 

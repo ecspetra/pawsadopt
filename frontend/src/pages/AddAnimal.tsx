@@ -12,6 +12,7 @@ import { apiPostForm } from '../lib/api.ts'
 import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
 
 const formSchema = addAnimalSchema.extend({
+    preferableFood: z.string(),
     image: z
         .instanceof(FileList)
         .refine(
@@ -25,8 +26,8 @@ type AddAnimalFormValues = z.infer<typeof formSchema>
 const toFormData = ({ image, ...values }: AddAnimalFormValues) => {
     const formData = new FormData()
     formData.append('name', values.name)
-    formData.append('dateOfBirth', new Date(values.dateOfBirth).toISOString())
-    formData.append('dateOfIntake', new Date(values.dateOfIntake).toISOString())
+    formData.append('dateOfBirth', values.dateOfBirth)
+    formData.append('dateOfIntake', values.dateOfIntake)
     formData.append('type', values.type)
     formData.append('color', values.color)
     formData.append('location', values.location)

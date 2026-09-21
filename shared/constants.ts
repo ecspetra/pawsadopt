@@ -34,3 +34,20 @@ export type AnimalType = (typeof ANIMAL_TYPES)[number]
 export const FRIENDLY_GROUPS = ['People', 'Children'] as const
 
 export type FriendlyGroup = (typeof FRIENDLY_GROUPS)[number]
+
+export const ADOPTION_STATUS = [
+    'Available',
+    'Pending',
+    'Adopted',
+    'Rejected',
+] as const
+
+export type AdoptionStatus = (typeof ADOPTION_STATUS)[number]
+
+export const ADOPTION_REQUEST_STATUS = [
+    'Pending',
+    'Approved',
+    'Rejected',
+] as const
+
+export type AdoptionRequestStatus = (typeof ADOPTION_REQUEST_STATUS)[number]

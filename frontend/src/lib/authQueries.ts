@@ -12,7 +12,6 @@ export const currentUserQueryOptions = queryOptions({
             )
             return res.data.user
         } catch (error) {
-            // 401 — это не сбой, а «пользователь не залогинен»
             if (error instanceof ApiError && error.status === 401) {
                 return null
             }

@@ -1,6 +1,5 @@
 import { prisma } from '../config/db.ts'
 import type { Request, Response } from 'express'
-import bcrypt from 'bcryptjs'
 import type { GetAllAdoptionRequestsQuery } from '../schemas/adoptionRequests.ts'
 import { AdoptionRequestStatus, AnimalType } from '../generated/prisma/enums.ts'
 
@@ -18,50 +17,6 @@ const getAllUsers = async (req: Request, res: Response) => {
     res.status(200).json({
         status: 'success',
         data: { users },
-    })
-}
-
-const updateUser = async (req: Request<{ id: string }>, res: Response) => {
-    const body = req.body
-    const userId = req.params.id
-
-    const { name, email, password, isAdmin } = body
-
-    let updatedPassword = password
-
-    if (password !== undefined) {
-        const salt = await bcrypt.genSalt(10)
-        updatedPassword = await bcrypt.hash(password, salt)
-    }
-
-    const updatedUser = await prisma.user.update({
-        where: {
-            id: userId,
-        },
-        data: {
-            name: name,
-            email: email,
-            password: updatedPassword,
-            isAdmin: isAdmin,
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: { updatedUser },
-    })
-}
-
-const deleteUser = async (req: Request<{ id: string }>, res: Response) => {
-    const userId = req.params.id
-
-    const deletedUser = await prisma.user.delete({
-        where: { id: userId },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: { deletedUser },
     })
 }
 
@@ -85,7 +40,14 @@ const getAllAdoptionRequests = async (req: Request, res: Response) => {
                 message: true,
                 reviewNote: true,
                 reviewedBy: true,
-                user: { select: { id: true, name: true, email: true } },
+                user: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
+                    },
+                },
                 animal: true,
             },
             orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
@@ -137,10 +99,4 @@ const getAdminStatistics = async (req: Request, res: Response) => {
     })
 }
 
-export {
-    getAllUsers,
-    updateUser,
-    deleteUser,
-    getAllAdoptionRequests,
-    getAdminStatistics,
-}
+export { getAllUsers, getAllAdoptionRequests, getAdminStatistics }

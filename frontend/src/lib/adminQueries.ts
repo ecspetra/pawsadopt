@@ -1,11 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiGet } from './api.ts'
-import type {
-    AdoptionListItem,
-    AdoptionRequestStatus,
-    Animal,
-    Pagination,
-} from './types.ts'
+import type { AdoptionListItem, Animal, Pagination } from './types.ts'
+import type { AdoptionRequestStatus } from '@cat-shelter/shared'
 
 export const animalsQueryOptions = queryOptions({
     queryKey: ['animals'],

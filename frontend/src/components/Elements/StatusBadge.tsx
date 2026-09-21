@@ -6,7 +6,7 @@ import {
     faClock,
     faHeart,
 } from '@fortawesome/free-regular-svg-icons'
-import type { AdoptionStatus } from '../../lib/types.ts'
+import type { AdoptionStatus } from '@cat-shelter/shared'
 
 const statusConfig: Record<
     AdoptionStatus,
