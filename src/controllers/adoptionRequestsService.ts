@@ -24,8 +24,13 @@ const findAdoptionRequests = async ({
             where,
             select: {
                 id: true,
+                userFirstName: true,
+                userLastName: true,
+                userEmail: true,
                 userPhone: true,
                 status: true,
+                userAddress: true,
+                hasOtherPets: true,
                 createdAt: true,
                 updatedAt: true,
                 message: true,

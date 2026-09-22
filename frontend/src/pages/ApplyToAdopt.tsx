@@ -3,8 +3,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
-    adoptionRequestSchema,
     type AdoptionRequestInput,
+    adoptionRequestSchema,
 } from '@cat-shelter/shared'
 import Button from '../components/Elements/Button.tsx'
 import Title from '../components/Elements/Title.tsx'
@@ -127,7 +127,7 @@ const ApplyToAdopt = () => {
                     disabled={isPending}
                     className="self-start"
                 >
-                    {isPending ? 'Sending…' : 'Send application'}
+                    {isPending ? 'Loading…' : 'Send application'}
                 </Button>
                 {error && (
                     <p role="alert" className="text-sm text-red-600">

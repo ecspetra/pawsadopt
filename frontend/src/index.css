@@ -24,3 +24,7 @@ h1, h2, h3 {
     font-variation-settings: "SOFT" 0,
     "WONK" 0;
 }
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}

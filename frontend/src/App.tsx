@@ -15,98 +15,101 @@ import Admin from './pages/Admin.tsx'
 import AdminRoute from './components/AdminRoute.tsx'
 import Container from './components/Container.tsx'
 import ActionStatus from './pages/ActionStatus.tsx'
+import ModalProvider from './components/ModalProvider.tsx'
 
 const App = () => {
     return (
         <BrowserRouter>
-            <div className="min-h-screen bg-neutral-50">
-                <Header />
-                <Container>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route
-                            path="/login"
-                            element={
-                                <PublicOnlyRoute>
-                                    <Login />
-                                </PublicOnlyRoute>
-                            }
-                        />
-                        <Route
-                            path="/signup"
-                            element={
-                                <PublicOnlyRoute>
-                                    <Signup />
-                                </PublicOnlyRoute>
-                            }
-                        />
-                        <Route
-                            path="/admin"
-                            element={
-                                <AdminRoute>
-                                    <Admin />
-                                </AdminRoute>
-                            }
-                        />
-                        <Route
-                            path="/profile"
-                            element={
-                                <ProtectedRoute>
-                                    <Profile />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/animals"
-                            element={
-                                <ProtectedRoute>
-                                    <Animals />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/favorite-list"
-                            element={
-                                <ProtectedRoute>
-                                    <FavoriteList />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/animals/new"
-                            element={
-                                <ProtectedRoute>
-                                    <AddAnimal />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/animals/:id"
-                            element={
-                                <ProtectedRoute>
-                                    <AnimalPage />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/animals/:id/apply-to-adopt"
-                            element={
-                                <ProtectedRoute>
-                                    <ApplyToAdopt />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/action-status"
-                            element={
-                                <ProtectedRoute>
-                                    <ActionStatus />
-                                </ProtectedRoute>
-                            }
-                        />
-                    </Routes>
-                </Container>
-            </div>
+            <ModalProvider>
+                <div className="min-h-screen bg-neutral-50">
+                    <Header />
+                    <Container>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route
+                                path="/login"
+                                element={
+                                    <PublicOnlyRoute>
+                                        <Login />
+                                    </PublicOnlyRoute>
+                                }
+                            />
+                            <Route
+                                path="/signup"
+                                element={
+                                    <PublicOnlyRoute>
+                                        <Signup />
+                                    </PublicOnlyRoute>
+                                }
+                            />
+                            <Route
+                                path="/admin"
+                                element={
+                                    <AdminRoute>
+                                        <Admin />
+                                    </AdminRoute>
+                                }
+                            />
+                            <Route
+                                path="/profile"
+                                element={
+                                    <ProtectedRoute>
+                                        <Profile />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals"
+                                element={
+                                    <ProtectedRoute>
+                                        <Animals />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/favorite-list"
+                                element={
+                                    <ProtectedRoute>
+                                        <FavoriteList />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals/new"
+                                element={
+                                    <ProtectedRoute>
+                                        <AddAnimal />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals/:id"
+                                element={
+                                    <ProtectedRoute>
+                                        <AnimalPage />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/animals/:id/apply-to-adopt"
+                                element={
+                                    <ProtectedRoute>
+                                        <ApplyToAdopt />
+                                    </ProtectedRoute>
+                                }
+                            />
+                            <Route
+                                path="/action-status"
+                                element={
+                                    <ProtectedRoute>
+                                        <ActionStatus />
+                                    </ProtectedRoute>
+                                }
+                            />
+                        </Routes>
+                    </Container>
+                </div>
+            </ModalProvider>
         </BrowserRouter>
     )
 }

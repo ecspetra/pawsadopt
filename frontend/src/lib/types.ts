@@ -57,7 +57,12 @@ export interface FavoriteListItem {
 
 export interface AdoptionListItem {
     id: string
+    userFirstName: string
+    userLastName: string
+    userEmail: string
     userPhone: string
+    userAddress: string
+    hasOtherPets: boolean
     status: AdoptionRequestStatus
     message: string
     createdAt: string

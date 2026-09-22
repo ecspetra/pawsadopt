@@ -69,7 +69,7 @@ export const updateAnimalSchema = addAnimalSchema
 
 export const answerAdoptionRequestSchema = z.object({
     status: z.enum(ADOPTION_REQUEST_STATUS),
-    reviewNote: z.string().trim().optional(),
+    reviewNote: required,
 })
 
 export type LoginInput = z.infer<typeof loginSchema>

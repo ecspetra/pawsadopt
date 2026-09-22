@@ -188,30 +188,6 @@ const applyToAdopt = async (req: Request<{ id: string }>, res: Response) => {
     })
 }
 
-const removeAdoptionRequest = async (
-    req: Request<{ id: string; requestId: string }>,
-    res: Response,
-) => {
-    const userId = req.user!.id
-    const animalId = req.params.id
-
-    const adoptionRequest = await prisma.adoptionListItem.delete({
-        where: {
-            userId_animalId: {
-                userId: userId,
-                animalId: animalId,
-            },
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            adoptionRequest,
-        },
-    })
-}
-
 const getAnimalsCount = async (req: Request, res: Response) => {
     const { status, type, location } = res.locals.query as GetAnimalsCountQuery
 
@@ -235,7 +211,6 @@ export {
     addAnimal,
     getAnimal,
     applyToAdopt,
-    removeAdoptionRequest,
     getAnimalsCount,
     getAllAnimals,
     updateAnimal,

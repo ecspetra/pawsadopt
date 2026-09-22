@@ -6,7 +6,6 @@ import {
     getAllAnimals,
     getAnimal,
     getAnimalsCount,
-    removeAdoptionRequest,
     updateAnimal,
 } from '../controllers/animalController.ts'
 import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
@@ -55,11 +54,6 @@ router.post(
     requireAuth,
     validateBody(adoptionRequestSchema),
     applyToAdopt,
-)
-router.delete(
-    '/animals/:id/adoptionRequests/:requestId',
-    requireAuth,
-    removeAdoptionRequest,
 )
 router.patch(
     '/animals/:id',
