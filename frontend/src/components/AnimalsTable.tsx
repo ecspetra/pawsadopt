@@ -37,6 +37,7 @@ const columns = columnHelper.columns([
         cell: (info) => <StatusBadge status={info.getValue()} />,
     }),
     columnHelper.accessor('dateOfIntake', { header: 'Intake Date' }),
+    columnHelper.accessor('price', { header: 'Price' }),
     columnHelper.accessor('location', { header: 'Location' }),
     columnHelper.display({
         id: 'actions',

@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { useCurrentUser } from '../lib/auth.ts'
 
 const PublicOnlyRoute = ({ children }: { children: ReactNode }) => {
-    const { data: user, isPending } = useCurrentUser()
+    const { data: currentUser, isPending } = useCurrentUser()
     const location = useLocation()
 
     if (isPending) {
@@ -14,7 +14,7 @@ const PublicOnlyRoute = ({ children }: { children: ReactNode }) => {
         )
     }
 
-    if (user) {
+    if (currentUser) {
         const from = (location.state as { from?: { pathname: string } })?.from
             ?.pathname
         return <Navigate to={from || '/animals'} replace />

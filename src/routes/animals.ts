@@ -1,7 +1,6 @@
 import express from 'express'
 import {
     addAnimal,
-    answerAdoptionRequest,
     applyToAdopt,
     deleteAnimal,
     getAllAnimals,
@@ -18,7 +17,6 @@ import { getAllAnimalsQuery, getAnimalsCountQuery } from '../schemas/animal.ts'
 import {
     addAnimalSchema,
     adoptionRequestSchema,
-    answerAdoptionRequestSchema,
     updateAnimalSchema,
 } from '@cat-shelter/shared'
 
@@ -62,13 +60,6 @@ router.delete(
     '/animals/:id/adoptionRequests/:requestId',
     requireAuth,
     removeAdoptionRequest,
-)
-router.patch(
-    '/animals/:id/adoptionRequests/:requestId',
-    requireAuth,
-    requireAdmin,
-    validateBody(answerAdoptionRequestSchema),
-    answerAdoptionRequest,
 )
 router.patch(
     '/animals/:id',

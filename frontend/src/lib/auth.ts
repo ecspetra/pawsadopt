@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { LoginInput, SignupInput } from '@cat-shelter/shared'
 import { apiPost } from './api.ts'
-import { currentUserQueryOptions } from './authQueries.ts'
+import { currentUserQueryOptions } from './queries/authQueries.ts'
 
 export const useCurrentUser = () => useQuery(currentUserQueryOptions)
 

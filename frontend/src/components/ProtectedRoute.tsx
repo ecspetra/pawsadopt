@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { useCurrentUser } from '../lib/auth.ts'
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-    const { data: user, isPending, isError } = useCurrentUser()
+    const { data: currentUser, isPending, isError } = useCurrentUser()
     const location = useLocation()
 
     if (isPending) {
@@ -25,7 +25,7 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
         )
     }
 
-    if (!user) {
+    if (!currentUser) {
         return <Navigate to="/login" state={{ from: location }} replace />
     }
 

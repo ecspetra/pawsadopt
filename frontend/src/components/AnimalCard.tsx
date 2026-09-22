@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { Link } from 'react-router'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
 import Button from './Elements/Button.tsx'
@@ -17,12 +17,15 @@ interface AnimalCardProps {
 
 const AnimalCard = ({ animal }: AnimalCardProps) => {
     const animalPath = `/animals/${animal.id}`
+    const queryClient = useQueryClient()
     const {
         mutate: addFavorite,
         isPending,
         error,
     } = useMutation({
         mutationFn: () => apiPost('/favorite', { id: animal.id }),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: ['favorite'] }),
     })
 
     return (
@@ -42,10 +45,12 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
                 </span>
                 <Button
                     onClick={() => addFavorite()}
-                    disabled={isPending}
+                    isDisabled={isPending}
                     className="absolute right-6 top-6"
                 >
-                    Add to Favorite
+                    {animal.isInFavoriteListForCurrentUser
+                        ? 'Remove from Favorite'
+                        : 'Add to Favorite'}
                 </Button>
             </div>
             <div className="p-6 flex flex-col grow">
@@ -72,8 +77,11 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
                 <ButtonLink
                     to={`${animalPath}/apply-to-adopt`}
                     className="mt-auto text-center"
+                    isDisabled={animal.isInAdoptionListForCurrentUser}
                 >
-                    Apply to Adopt
+                    {animal.isInAdoptionListForCurrentUser
+                        ? 'Applied'
+                        : 'Apply to Adopt'}
                 </ButtonLink>
             </div>
         </article>

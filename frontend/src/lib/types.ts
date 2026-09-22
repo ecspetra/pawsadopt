@@ -43,6 +43,8 @@ export interface Animal {
     isNeuteredOrSprayed: boolean
     isPlayful: boolean
     createdBy: string | null
+    isInFavoriteListForCurrentUser?: boolean
+    isInAdoptionListForCurrentUser?: boolean
 }
 
 export interface FavoriteListItem {
@@ -50,19 +52,24 @@ export interface FavoriteListItem {
     userId: string
     animalId: string
     createdAt: string
+    animal: Animal
 }
 
 export interface AdoptionListItem {
     id: string
     userPhone: string
-    hasOtherPets: boolean
     status: AdoptionRequestStatus
     message: string
     createdAt: string
     updatedAt: string
-    reviewedBy: string
-    reviewNote: string
-    user: { id: true; name: true; email: true }
+    reviewedBy: string | null
+    reviewNote: string | null
+    user: {
+        id: string
+        firstName: string
+        lastName: string
+        email: string
+    }
     animal: Animal
 }
 

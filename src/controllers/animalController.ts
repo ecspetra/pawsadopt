@@ -3,7 +3,6 @@ import type { Request, Response } from 'express'
 import type {
     AddAnimalInput,
     AdoptionRequestInput,
-    AnswerAdoptionRequestInput,
     UpdateAnimalInput,
 } from '@cat-shelter/shared'
 import type {
@@ -23,6 +22,7 @@ const getAllAnimals = async (req: Request, res: Response) => {
         isPlayful,
         createdBy,
     } = res.locals.query as GetAllAnimalsQuery
+    const userId = req.user!.id
 
     const animals = await prisma.animal.findMany({
         where: {
@@ -40,12 +40,22 @@ const getAllAnimals = async (req: Request, res: Response) => {
             ...(isPlayful !== undefined && { isPlayful }),
             ...(createdBy && { createdBy: { in: createdBy } }),
         },
+        include: {
+            favoriteList: { where: { userId }, select: { id: true } },
+            adoptionList: { where: { userId }, select: { id: true } },
+        },
     })
+
+    const result = animals.map(({ favoriteList, adoptionList, ...animal }) => ({
+        ...animal,
+        isInFavoriteListForCurrentUser: favoriteList.length > 0,
+        isInAdoptionListForCurrentUser: adoptionList.length > 0,
+    }))
 
     res.status(200).json({
         status: 'success',
         data: {
-            animals,
+            result,
         },
     })
 }
@@ -202,33 +212,6 @@ const removeAdoptionRequest = async (
     })
 }
 
-const answerAdoptionRequest = async (
-    req: Request<{ id: string; requestId: string }>,
-    res: Response,
-) => {
-    const { status, reviewNote } = res.locals.body as AnswerAdoptionRequestInput
-
-    const requestId = req.params.requestId
-    const userId = req.user!.id
-
-    const adoptionRequest = await prisma.adoptionListItem.update({
-        where: { id: requestId },
-        data: {
-            status: status,
-            reviewNote: reviewNote,
-            reviewedBy: userId,
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            status: adoptionRequest.status,
-            reviewNote: adoptionRequest.reviewNote,
-        },
-    })
-}
-
 const getAnimalsCount = async (req: Request, res: Response) => {
     const { status, type, location } = res.locals.query as GetAnimalsCountQuery
 
@@ -254,7 +237,6 @@ export {
     applyToAdopt,
     removeAdoptionRequest,
     getAnimalsCount,
-    answerAdoptionRequest,
     getAllAnimals,
     updateAnimal,
     deleteAnimal,

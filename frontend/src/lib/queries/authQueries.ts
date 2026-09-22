@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, apiGet } from './api.ts'
-import type { AuthUser } from './types.ts'
+import { ApiError, apiGet } from '../api.ts'
+import type { AuthUser } from '../types.ts'
 
 export const currentUserQueryOptions = queryOptions({
     queryKey: ['auth', 'me'],

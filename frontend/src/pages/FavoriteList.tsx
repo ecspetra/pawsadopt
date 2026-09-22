@@ -1,31 +1,26 @@
-import { useEffect, useState } from 'react'
-import type { FavoriteListItem } from '../lib/types.ts'
-import { apiGet } from '../lib/api.ts'
+import { useQuery } from '@tanstack/react-query'
+import AnimalCollection from '../components/AnimalCollection.tsx'
+import { favoriteAnimalsQueryOptions } from '../lib/queries/animalQueries.ts'
 
 const FavoriteList = () => {
-    const [animals, setAnimals] = useState<FavoriteListItem[]>([])
-
-    const getFavoriteList = async () => {
-        try {
-            const res = await apiGet<{
-                data: { favorites: FavoriteListItem[] }
-            }>('/favorite')
-            setAnimals(res.data.favorites)
-        } catch {
-            setAnimals([])
-        }
-    }
-
-    useEffect(() => {
-        getFavoriteList()
-    }, [])
+    const {
+        data: animals,
+        isPending,
+        error,
+    } = useQuery(favoriteAnimalsQueryOptions)
 
     return (
-        <div className="mx-auto max-w-sm px-4 py-16">
-            {animals.map((animal) => (
-                <div key={animal.id}>{animal.id}</div>
-            ))}
-        </div>
+        <>
+            <h1 className="mb-3 text-2xl font-semibold text-neutral-900">
+                Favorite List
+            </h1>
+            <AnimalCollection
+                animals={animals}
+                isPending={isPending}
+                error={error}
+                emptyMessage="You have no favorite animals yet."
+            />
+        </>
     )
 }
 

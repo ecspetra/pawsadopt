@@ -6,7 +6,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium ${isActive ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-700'}`
 
 const Header = () => {
-    const { data: user, isPending } = useCurrentUser()
+    const { data: currentUser, isPending } = useCurrentUser()
     const { mutate: logout } = useLogout()
     const navigate = useNavigate()
 
@@ -24,7 +24,7 @@ const Header = () => {
                     <PawsAdoptLogo />
                 </NavLink>
                 <nav className="flex items-center gap-6">
-                    {user && (
+                    {currentUser && (
                         <>
                             <NavLink to="/animals/new" className={navLinkClass}>
                                 Add Animal
@@ -42,7 +42,7 @@ const Header = () => {
                                 Admin
                             </NavLink>
                             <NavLink to="/profile" className={navLinkClass}>
-                                {user.firstName}
+                                {currentUser.firstName}
                             </NavLink>
                             <button
                                 type="button"
@@ -53,7 +53,7 @@ const Header = () => {
                             </button>
                         </>
                     )}
-                    {!isPending && !user && (
+                    {!isPending && !currentUser && (
                         <>
                             <NavLink to="/login" className={navLinkClass}>
                                 Login

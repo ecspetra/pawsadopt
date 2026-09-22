@@ -1,7 +1,7 @@
 import { useParams } from 'react-router'
 import AnimalDetails from '../components/AnimalDetails.tsx'
 import { useQuery } from '@tanstack/react-query'
-import { animalPageQueryOptions } from '../lib/animalQueries.ts'
+import { animalPageQueryOptions } from '../lib/queries/animalQueries.ts'
 
 const AnimalPage = () => {
     const { id } = useParams() as { id: string }

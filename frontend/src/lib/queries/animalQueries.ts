@@ -1,15 +1,15 @@
 import { queryOptions } from '@tanstack/react-query'
-import { apiGet } from './api.ts'
-import type { Animal } from './types.ts'
+import { apiGet } from '../api.ts'
+import type { Animal, FavoriteListItem } from '../types.ts'
 
 export const adoptableAnimalsQueryOptions = queryOptions({
     queryKey: ['animals', 'adoptable'],
     queryFn: async ({ signal }) => {
-        const res = await apiGet<{ data: { animals: Animal[] } }>(
+        const res = await apiGet<{ data: { result: Animal[] } }>(
             '/animals?status=Available&status=Pending',
             signal,
         )
-        return res.data.animals
+        return res.data.result
     },
 })
 
@@ -25,3 +25,14 @@ export const animalPageQueryOptions = (id: string) =>
             return res.data.animal
         },
     })
+
+export const favoriteAnimalsQueryOptions = queryOptions({
+    queryKey: ['favorite'],
+    queryFn: async ({ signal }) => {
+        const res = await apiGet<{ data: { favorite: FavoriteListItem[] } }>(
+            '/favorite',
+            signal,
+        )
+        return res.data.favorite.map((item) => item.animal)
+    },
+})

@@ -4,14 +4,15 @@ import type { Request, Response } from 'express'
 const getFavorite = async (req: Request, res: Response) => {
     const userId = req.user!.id
 
-    const favorites = await prisma.favoriteListItem.findMany({
-        where: { userId: userId },
+    const favorite = await prisma.favoriteListItem.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
         include: { animal: true },
     })
 
     res.status(200).json({
         status: 'success',
-        data: { favorites },
+        data: { favorite },
     })
 }
 
@@ -40,9 +41,10 @@ const addFavorite = async (req: Request, res: Response) => {
 
 const deleteFavorite = async (req: Request<{ id: string }>, res: Response) => {
     const animalId = req.params.id
+    const userId = req.user!.id
 
     const deletedAnimal = await prisma.favoriteListItem.delete({
-        where: { id: animalId },
+        where: { userId_animalId: { userId, animalId } },
     })
 
     res.status(200).json({

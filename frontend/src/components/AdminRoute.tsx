@@ -4,11 +4,11 @@ import { useCurrentUser } from '../lib/auth.ts'
 import ProtectedRoute from './ProtectedRoute.tsx'
 
 const AdminRoute = ({ children }: { children: ReactNode }) => {
-    const { data: user } = useCurrentUser()
+    const { data: currentUser } = useCurrentUser()
 
     return (
         <ProtectedRoute>
-            {user?.isAdmin ? children : <Navigate to="/" replace />}
+            {currentUser?.isAdmin ? children : <Navigate to="/" replace />}
         </ProtectedRoute>
     )
 }

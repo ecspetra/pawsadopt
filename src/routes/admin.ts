@@ -5,8 +5,10 @@ import {
     getAllAdoptionRequests,
     getAllUsers,
 } from '../controllers/adminController.ts'
-import { validateQuery } from '../middleware/validate.ts'
+import { validateBody, validateQuery } from '../middleware/validate.ts'
 import { getAllAdoptionRequestsQuery } from '../schemas/adoptionRequests.ts'
+import { answerAdoptionRequestSchema } from '@cat-shelter/shared'
+import { answerAdoptionRequest } from '../controllers/adoptionRequestsController.ts'
 
 const router = express.Router()
 
@@ -18,7 +20,13 @@ router.get(
     validateQuery(getAllAdoptionRequestsQuery),
     getAllAdoptionRequests,
 )
-
+router.patch(
+    '/admin/adoptionRequests/:requestId',
+    requireAuth,
+    requireAdmin,
+    validateBody(answerAdoptionRequestSchema),
+    answerAdoptionRequest,
+)
 router.get('/admin/statistics', requireAuth, requireAdmin, getAdminStatistics)
 
 export default router

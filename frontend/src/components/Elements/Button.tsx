@@ -1,11 +1,12 @@
 import type { ButtonHTMLAttributes } from 'react'
-import { variantStyles, type ButtonVariant } from './buttonStyles.ts'
+import { type ButtonVariant, variantStyles } from './buttonStyles.ts'
 
 type ButtonType = 'button' | 'submit'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: ButtonVariant
     type?: ButtonType
+    isDisabled?: boolean
 }
 
 const Button = ({
@@ -13,6 +14,7 @@ const Button = ({
     className = '',
     type = 'button',
     onClick = () => {},
+    isDisabled = false,
     children,
     ...props
 }: ButtonProps) => {
@@ -20,6 +22,7 @@ const Button = ({
         <button
             type={type}
             onClick={onClick}
+            disabled={isDisabled}
             {...props}
             className={`${variantStyles[variant]} ${className}`.trim()}
         >

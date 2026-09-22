@@ -42,9 +42,9 @@ model Animal {
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @default(now())
   favoriteList        FavoriteListItem[]
+  adoptionList        AdoptionListItem[]
 
-  creator           User?              @relation("AnimalCreator", fields: [createdBy], references: [id], onDelete: SetNull)
-  adoptionListItems AdoptionListItem[]
+  creator User? @relation("AnimalCreator", fields: [createdBy], references: [id], onDelete: SetNull)
 }
 
 model FavoriteListItem {
