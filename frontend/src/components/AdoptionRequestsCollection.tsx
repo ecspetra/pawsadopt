@@ -1,5 +1,6 @@
 import type { AdoptionListItem } from '../lib/types.ts'
 import AdoptionRequestsList from './AdoptionRequestsList.tsx'
+import Loader from './Elements/Loader.tsx'
 
 interface AdoptionRequestsCollectionProps {
     adoptionRequests: AdoptionListItem[] | undefined
@@ -15,19 +16,19 @@ const AdoptionRequestsCollection = ({
     emptyMessage,
 }: AdoptionRequestsCollectionProps) => {
     if (isPending) {
-        return <p className="text-sm text-neutral-600">Loading…</p>
+        return <Loader variant="block" />
     }
 
     if (error) {
         return (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm">
                 {error.message}
             </p>
         )
     }
 
     if (!adoptionRequests?.length) {
-        return <p className="text-sm text-neutral-600">{emptyMessage}</p>
+        return <p className="text-sm">{emptyMessage}</p>
     }
 
     return <AdoptionRequestsList adoptionRequests={adoptionRequests} />

@@ -9,6 +9,7 @@ import { useModal } from '../lib/modal.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiPatch } from '../lib/api.ts'
 import FormField, { inputClassName } from './Elements/FormField.tsx'
+import Loader from './Elements/Loader.tsx'
 
 interface EditAdoptionRequestFormProps {
     adoptionRequestId: string
@@ -95,7 +96,7 @@ const EditAdoptionRequestForm = ({
                     {...register('userAddress')}
                 />
             </FormField>
-            <label className="flex items-center gap-2 text-sm text-neutral-700">
+            <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" {...register('hasOtherPets')} />I have
                 other pets
             </label>
@@ -113,11 +114,11 @@ const EditAdoptionRequestForm = ({
                     Cancel
                 </Button>
                 <Button type="submit" isDisabled={isPending}>
-                    {isPending ? 'Loading...' : 'Submit'}
+                    {isPending ? <Loader /> : 'Submit'}
                 </Button>
             </div>
             {error && (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="text-sm">
                     {error.message}
                 </p>
             )}

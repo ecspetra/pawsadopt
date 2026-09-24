@@ -15,3 +15,6 @@ node_modules
 
 # Uploaded animal images
 /uploads
+
+# macOS
+.DS_Store

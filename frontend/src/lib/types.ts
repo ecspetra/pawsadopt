@@ -35,14 +35,19 @@ export interface Animal {
     color: string
     location: string
     price: number
+    size: number
     status: AdoptionStatus
     preferableFood: string[]
     friendlyWithAnimals: string[]
     friendlyWithGroups: string[]
     description: string
     isNeuteredOrSprayed: boolean
+    isVaccinated: boolean
+    isMicrochipped: boolean
+    isHouseTrained: boolean
     isPlayful: boolean
     createdBy: string | null
+    updatedAt: string
     isInFavoriteListForCurrentUser?: boolean
     isInAdoptionListForCurrentUser?: boolean
 }

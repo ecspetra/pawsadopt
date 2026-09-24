@@ -22,7 +22,7 @@ const columns = columnHelper.columns([
                 <img
                     src={row.original.imgSrc}
                     alt={row.original.name}
-                    className="size-10 rounded-2xl object-cover"
+                    className="size-10 rounded-2xl object-cover flex-none"
                 />
                 <div>
                     <Title titleVariant="h3">{row.original.name}</Title>
@@ -42,11 +42,7 @@ const columns = columnHelper.columns([
     columnHelper.display({
         id: 'actions',
         header: 'Actions',
-        cell: () => (
-            <button className="text-sm text-neutral-500 hover:text-neutral-700">
-                Edit
-            </button>
-        ),
+        cell: () => <button className="text-sm">Edit</button>,
     }),
 ])
 
@@ -60,7 +56,7 @@ const AnimalsTable = ({ animals }: { animals: Animal[] }) => {
 
     return (
         <table className="w-full text-sm text-left border border-neutral-800 rounded-3xl overflow-hidden box-border">
-            <thead className="bg-neutral-50 text-neutral-600">
+            <thead className="bg-neutral-50">
                 {table.getHeaderGroups().map((hg) => (
                     <tr key={hg.id} className="bg-neutral-200">
                         {hg.headers.map((header) => (
@@ -73,7 +69,7 @@ const AnimalsTable = ({ animals }: { animals: Animal[] }) => {
                                     header.column.columnDef.header,
                                     header.getContext(),
                                 )}
-                                {{ asc: ' ▲', desc: ' ▼' }[
+                                {{ asc: '▲', desc: '▼' }[
                                     header.column.getIsSorted() as string
                                 ] ?? ''}
                             </th>
@@ -85,7 +81,7 @@ const AnimalsTable = ({ animals }: { animals: Animal[] }) => {
                 {table.getRowModel().rows.map((row) => (
                     <tr
                         key={row.id}
-                        className="border-t text-base border-neutral-200 text-neutral-900"
+                        className="border-t text-base border-neutral-200"
                     >
                         {row.getVisibleCells().map((cell) => (
                             <td key={cell.id} className="p-4">

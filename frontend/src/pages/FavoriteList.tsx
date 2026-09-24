@@ -11,9 +11,7 @@ const FavoriteList = () => {
 
     return (
         <>
-            <h1 className="mb-3 text-2xl font-semibold text-neutral-900">
-                Favorite List
-            </h1>
+            <h1 className="mb-3 text-2xl font-semibold">Favorite List</h1>
             <AnimalCollection
                 animals={animals}
                 isPending={isPending}

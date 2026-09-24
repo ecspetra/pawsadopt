@@ -10,6 +10,8 @@ import {
 } from '@cat-shelter/shared'
 import { apiPostForm } from '../lib/api.ts'
 import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
+import Select from '../components/Elements/Select.tsx'
+import Loader from '../components/Elements/Loader.tsx'
 
 const formSchema = addAnimalSchema.extend({
     preferableFood: z.string(),
@@ -86,9 +88,7 @@ const AddAnimal = () => {
 
     return (
         <div className="mx-auto max-w-lg px-4 py-16">
-            <h1 className="mb-6 text-2xl font-semibold text-neutral-900">
-                Add an animal
-            </h1>
+            <h1 className="mb-6 text-2xl font-semibold">Add an animal</h1>
             <form
                 onSubmit={handleSubmit((values) => mutate(values))}
                 noValidate
@@ -138,13 +138,13 @@ const AddAnimal = () => {
                 </FormField>
 
                 <FormField label="Type" error={errors.type?.message}>
-                    <select className={inputClassName} {...register('type')}>
+                    <Select {...register('type')}>
                         {ANIMAL_TYPES.map((type) => (
                             <option key={type} value={type}>
                                 {type}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </FormField>
 
                 <FormField label="Color" error={errors.color?.message}>
@@ -157,16 +157,13 @@ const AddAnimal = () => {
                 </FormField>
 
                 <FormField label="Location" error={errors.location?.message}>
-                    <select
-                        className={inputClassName}
-                        {...register('location')}
-                    >
+                    <Select {...register('location')}>
                         {ADOPTION_LOCATIONS.map((location) => (
                             <option key={location} value={location}>
                                 {location}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </FormField>
 
                 <FormField label="Price" error={errors.price?.message}>
@@ -190,9 +187,7 @@ const AddAnimal = () => {
                 </FormField>
 
                 <fieldset className="flex flex-col gap-2">
-                    <legend className="text-sm text-neutral-600">
-                        Friendly with (animals)
-                    </legend>
+                    <legend className="text-sm">Friendly with (animals)</legend>
                     <div className="flex flex-wrap gap-3">
                         {ANIMAL_TYPES.map((type) => (
                             <label
@@ -211,9 +206,7 @@ const AddAnimal = () => {
                 </fieldset>
 
                 <fieldset className="flex flex-col gap-2">
-                    <legend className="text-sm text-neutral-600">
-                        Friendly with (groups)
-                    </legend>
+                    <legend className="text-sm">Friendly with (groups)</legend>
                     <div className="flex flex-wrap gap-3">
                         {FRIENDLY_GROUPS.map((group) => (
                             <label
@@ -259,17 +252,17 @@ const AddAnimal = () => {
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium disabled:opacity-50"
                 >
-                    {isPending ? 'Adding…' : 'Add animal'}
+                    {isPending ? <Loader /> : 'Add animal'}
                 </button>
                 {error && (
-                    <p role="alert" className="text-sm text-red-600">
+                    <p role="alert" className="text-sm">
                         {error.message}
                     </p>
                 )}
                 {isSuccess && (
-                    <p role="status" className="text-sm text-green-600">
+                    <p role="status" className="text-sm">
                         Animal added successfully.
                     </p>
                 )}

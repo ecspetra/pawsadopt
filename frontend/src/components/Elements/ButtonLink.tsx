@@ -1,13 +1,19 @@
 import { Link, type LinkProps } from 'react-router'
-import { type ButtonVariant, variantStyles } from './buttonStyles.ts'
+import {
+    type ButtonSize,
+    type ButtonVariant,
+    getButtonClassName,
+} from './buttonStyles.ts'
 
 interface ButtonLinkProps extends LinkProps {
     variant?: ButtonVariant
+    size?: ButtonSize
     isDisabled?: boolean
 }
 
 const ButtonLink = ({
     variant = 'primary',
+    size = 'large',
     className = '',
     isDisabled = false,
     onClick,
@@ -23,7 +29,7 @@ const ButtonLink = ({
             }
             onClick?.(e)
         }}
-        className={`${variantStyles[variant]} ${className}`.trim()}
+        className={getButtonClassName(variant, size, className)}
         {...props}
     />
 )

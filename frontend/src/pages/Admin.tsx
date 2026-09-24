@@ -15,6 +15,7 @@ import {
     faFolderOpen,
 } from '@fortawesome/free-solid-svg-icons'
 import AdoptionRequestsCollection from '../components/AdoptionRequestsCollection.tsx'
+import Loader from '../components/Elements/Loader.tsx'
 
 const StatisticsSection = () => {
     const { data } = useQuery(adminStatisticsOptions())
@@ -52,9 +53,9 @@ const StatisticsSection = () => {
 const AnimalsSection = () => {
     const { data: animals, isPending, isError } = useQuery(animalsQueryOptions)
 
-    if (isPending) return <p className="text-neutral-500">Loading animals…</p>
+    if (isPending) return <Loader variant="block" />
     if (isError) {
-        return <p className="text-sm text-red-600">Failed to load animals</p>
+        return <p className="text-sm">Failed to load animals</p>
     }
 
     return <AnimalsTable animals={animals} />
@@ -68,20 +69,16 @@ const AdoptionRequestsSection = () => {
     })
 
     if (isPending) {
-        return <p className="text-neutral-500">Loading adoption requests…</p>
+        return <Loader variant="block" />
     }
     if (error) {
-        return (
-            <p className="text-sm text-red-600">
-                Failed to load adoption requests
-            </p>
-        )
+        return <p className="text-sm">Failed to load adoption requests</p>
     }
 
     const { adoptionRequests, pagination } = data
 
     if (pagination.total === 0) {
-        return <p className="text-neutral-500">No adoption requests</p>
+        return <p>No adoption requests</p>
     }
 
     return (

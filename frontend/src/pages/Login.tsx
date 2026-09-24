@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, type LoginInput } from '@cat-shelter/shared'
 import { useLogin } from '../lib/auth.ts'
 import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
+import Loader from '../components/Elements/Loader.tsx'
 
 const Login = () => {
     const { mutate, isPending, error } = useLogin()
@@ -14,9 +15,7 @@ const Login = () => {
 
     return (
         <div className="mx-auto max-w-sm px-4 py-16">
-            <h1 className="mb-6 text-2xl font-semibold text-neutral-900">
-                Log in
-            </h1>
+            <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
             <form
                 onSubmit={handleSubmit((values) => mutate(values))}
                 noValidate
@@ -43,12 +42,12 @@ const Login = () => {
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium disabled:opacity-50"
                 >
-                    {isPending ? 'Logging in…' : 'Log in'}
+                    {isPending ? <Loader /> : 'Log in'}
                 </button>
                 {error && (
-                    <p role="alert" className="text-sm text-red-600">
+                    <p role="alert" className="text-sm">
                         {error.message}
                     </p>
                 )}

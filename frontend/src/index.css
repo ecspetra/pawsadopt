@@ -1,30 +1,69 @@
 @import 'tailwindcss';
 
 @theme {
-    --color-primary: rgb(0 166 146);
-    --color-brown: rgb(133, 51, 0);
-    --color-warm-blush: rgb(254, 244, 240);
-    --color-red: rgb(215, 71, 69);
+    --color-light-gray: rgb(246 247 249);
+    --color-primary: rgb(113 231 253);
+    --color-secondary: rgb(132 99 190);
+    --color-text-primary: rgb(54 43 56);
+    --color-primary-light: rgb(217 246 255);
+    --color-brown: rgb(133 51 0);
+    --color-warm-blush: rgb(254 244 240);
+    --color-red: rgb(215 71 69);
     --color-blue: rgb(22 175 220);
+    --color-pastel-lavender: rgb(247 240 255);
 }
 
 body {
-    font-family: "Outfit", sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-optical-sizing: auto;
     font-weight: 300;
     font-style: normal;
     font-size: 1rem;
-}
-
-h1, h2, h3 {
-    font-family: "Fraunces", serif;
-    font-optical-sizing: auto;
-    font-weight: 500;
-    font-style: normal;
-    font-variation-settings: "SOFT" 0,
-    "WONK" 0;
+    color: var(--color-text-primary);
 }
 
 body:has(dialog[open]) {
     overflow: hidden;
+}
+
+/* Custom checkbox: rounded box in the brand colours with a drawn check mark.
+   In the base layer so Tailwind classes can still override it per checkbox */
+@layer base {
+    input[type='checkbox'] {
+        appearance: none;
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0;
+        border: 1px solid var(--color-neutral-300);
+        border-radius: 0.375rem;
+        background-color: white;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: 0.875rem;
+        cursor: pointer;
+        transition:
+            background-color 0.2s,
+            border-color 0.2s;
+    }
+
+    input[type='checkbox']:hover {
+        border-color: var(--color-neutral-500);
+    }
+
+    input[type='checkbox']:checked {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23362B38' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+    }
+
+    input[type='checkbox']:focus-visible {
+        outline: 2px solid var(--color-blue);
+        outline-offset: 2px;
+    }
+
+    input[type='checkbox']:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
 }

@@ -1,8 +1,12 @@
 import { prisma } from '../config/db.ts'
+import type { Prisma } from '../generated/prisma/client.ts'
 import type { Request, Response } from 'express'
 import type {
     AddAnimalInput,
     AdoptionRequestInput,
+    AgeGroup,
+    AnimalSortOption,
+    SizeGroup,
     UpdateAnimalInput,
 } from '@cat-shelter/shared'
 import type {
@@ -10,8 +14,47 @@ import type {
     GetAnimalsCountQuery,
 } from '../schemas/animal.ts'
 
+const SIZE_RANGES: Record<SizeGroup, { gte: number; lt?: number }> = {
+    Small: { gte: 1, lt: 100 },
+    Medium: { gte: 100, lt: 200 },
+    Large: { gte: 200 },
+}
+
+const AGE_RANGES: Record<AgeGroup, { minYears: number; maxYears?: number }> = {
+    Baby: { minYears: 0, maxYears: 1 },
+    Young: { minYears: 1, maxYears: 3 },
+    Adult: { minYears: 3, maxYears: 8 },
+    Senior: { minYears: 8 },
+}
+
+const SORT_ORDER: Record<
+    AnimalSortOption,
+    Prisma.AnimalOrderByWithRelationInput
+> = {
+    newest: { dateOfIntake: 'desc' },
+    oldest: { dateOfIntake: 'asc' },
+    priceAsc: { price: 'asc' },
+    priceDesc: { price: 'desc' },
+}
+
+const yearsAgo = (years: number) => {
+    const date = new Date()
+    date.setFullYear(date.getFullYear() - years)
+    return date
+}
+
+const getDateOfBirthRange = (group: AgeGroup) => {
+    const { minYears, maxYears } = AGE_RANGES[group]
+
+    return {
+        lte: yearsAgo(minYears),
+        ...(maxYears !== undefined && { gt: yearsAgo(maxYears) }),
+    }
+}
+
 const getAllAnimals = async (req: Request, res: Response) => {
     const {
+        name,
         status,
         type,
         location,
@@ -20,31 +63,65 @@ const getAllAnimals = async (req: Request, res: Response) => {
         friendlyWithGroups,
         isNeuteredOrSprayed,
         isPlayful,
+        isVaccinated,
+        isMicrochipped,
+        isHouseTrained,
+        age,
+        size,
+        sort,
         createdBy,
+        page,
+        limit,
     } = res.locals.query as GetAllAnimalsQuery
     const userId = req.user!.id
 
-    const animals = await prisma.animal.findMany({
-        where: {
-            ...(status && { status: { in: status } }),
-            ...(type && { type: { in: type } }),
-            ...(location && { location: { in: location } }),
-            ...(price && { price: { in: price } }),
-            ...(friendlyWithAnimals && {
-                friendlyWithAnimals: { hasSome: friendlyWithAnimals },
-            }),
-            ...(friendlyWithGroups && {
-                friendlyWithGroups: { hasSome: friendlyWithGroups },
-            }),
-            ...(isNeuteredOrSprayed !== undefined && { isNeuteredOrSprayed }),
-            ...(isPlayful !== undefined && { isPlayful }),
-            ...(createdBy && { createdBy: { in: createdBy } }),
-        },
-        include: {
-            favoriteList: { where: { userId }, select: { id: true } },
-            adoptionList: { where: { userId }, select: { id: true } },
-        },
-    })
+    const where: Prisma.AnimalWhereInput = {
+        ...(name && { name: { contains: name, mode: 'insensitive' } }),
+        ...(status && { status: { in: status } }),
+        ...(type && { type: { in: type } }),
+        ...(location && { location: { in: location } }),
+        ...(price && { price: { in: price } }),
+        ...(friendlyWithAnimals && {
+            friendlyWithAnimals: { hasSome: friendlyWithAnimals },
+        }),
+        ...(friendlyWithGroups && {
+            friendlyWithGroups: { hasSome: friendlyWithGroups },
+        }),
+        ...(isNeuteredOrSprayed !== undefined && { isNeuteredOrSprayed }),
+        ...(isPlayful !== undefined && { isPlayful }),
+        ...(isVaccinated !== undefined && { isVaccinated }),
+        ...(isMicrochipped !== undefined && { isMicrochipped }),
+        ...(isHouseTrained !== undefined && { isHouseTrained }),
+        ...(createdBy && { createdBy: { in: createdBy } }),
+        AND: [
+            ...(size
+                ? [{ OR: size.map((g) => ({ size: SIZE_RANGES[g] })) }]
+                : []),
+            ...(age
+                ? [
+                      {
+                          OR: age.map((g) => ({
+                              dateOfBirth: getDateOfBirthRange(g),
+                          })),
+                      },
+                  ]
+                : []),
+        ],
+    }
+
+    const [animals, total] = await prisma.$transaction([
+        prisma.animal.findMany({
+            where,
+            orderBy: [SORT_ORDER[sort ?? 'oldest'], { id: 'asc' }],
+            skip: (page - 1) * limit,
+            take: limit,
+            include: {
+                favoriteList: { where: { userId }, select: { id: true } },
+                adoptionList: { where: { userId }, select: { id: true } },
+            },
+        }),
+        prisma.animal.count({ where }),
+    ])
 
     const result = animals.map(({ favoriteList, adoptionList, ...animal }) => ({
         ...animal,
@@ -56,6 +133,12 @@ const getAllAnimals = async (req: Request, res: Response) => {
         status: 'success',
         data: {
             result,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
         },
     })
 }
@@ -101,13 +184,24 @@ const addAnimal = async (req: Request, res: Response) => {
 
 const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
     const animalId = req.params.id
+    const userId = req.user!.id
 
-    const animal = await prisma.animal.findUnique({
+    const animalItem = await prisma.animal.findUnique({
         where: { id: animalId },
+        include: {
+            favoriteList: { where: { userId }, select: { id: true } },
+            adoptionList: { where: { userId }, select: { id: true } },
+        },
     })
 
-    if (!animal) {
+    if (!animalItem) {
         res.status(404).json({ error: 'Animal not found' })
+    }
+
+    const animal = {
+        ...animalItem,
+        isInFavoriteListForCurrentUser: animalItem!.favoriteList.length > 0,
+        isInAdoptionListForCurrentUser: animalItem!.adoptionList.length > 0,
     }
 
     res.status(200).json({

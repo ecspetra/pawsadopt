@@ -10,6 +10,6 @@ const router = express.Router()
 
 router.get('/favorite', requireAuth, getFavorite)
 router.post('/favorite', requireAuth, addFavorite)
-router.delete('/favorite:id', requireAuth, deleteFavorite)
+router.delete('/favorite/:id', requireAuth, deleteFavorite)
 
 export default router

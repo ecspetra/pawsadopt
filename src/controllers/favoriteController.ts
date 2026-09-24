@@ -4,11 +4,29 @@ import type { Request, Response } from 'express'
 const getFavorite = async (req: Request, res: Response) => {
     const userId = req.user!.id
 
-    const favorite = await prisma.favoriteListItem.findMany({
+    const favoriteItems = await prisma.favoriteListItem.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
-        include: { animal: true },
+        include: {
+            animal: {
+                include: {
+                    favoriteList: { where: { userId }, select: { id: true } },
+                    adoptionList: { where: { userId }, select: { id: true } },
+                },
+            },
+        },
     })
+
+    const favorite = favoriteItems.map(
+        ({ animal: { favoriteList, adoptionList, ...animal }, ...item }) => ({
+            ...item,
+            animal: {
+                ...animal,
+                isInFavoriteListForCurrentUser: favoriteList.length > 0,
+                isInAdoptionListForCurrentUser: adoptionList.length > 0,
+            },
+        }),
+    )
 
     res.status(200).json({
         status: 'success',

@@ -11,6 +11,7 @@ import Title from '../components/Elements/Title.tsx'
 import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
 import { apiPost } from '../lib/api.ts'
 import type { ActionStatusState } from '../lib/actionStatus.ts'
+import Loader from '../components/Elements/Loader.tsx'
 
 const ApplyToAdopt = () => {
     const { id } = useParams<{ id: string }>()
@@ -43,11 +44,11 @@ const ApplyToAdopt = () => {
         <div className="mx-auto max-w-xl">
             <Link
                 to={`/animals/${id}`}
-                className="mb-4 inline-block text-sm font-medium text-neutral-500 hover:text-neutral-700"
+                className="mb-4 inline-block text-sm font-medium"
             >
                 ← Back to animal
             </Link>
-            <Title titleVariant="h1" className="mb-6">
+            <Title titleVariant="h1" classNames="mb-6">
                 Apply to adopt
             </Title>
             <form
@@ -109,7 +110,7 @@ const ApplyToAdopt = () => {
                         {...register('userAddress')}
                     />
                 </FormField>
-                <label className="flex items-center gap-2 text-sm text-neutral-700">
+                <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" {...register('hasOtherPets')} />I
                     have other pets
                 </label>
@@ -127,10 +128,10 @@ const ApplyToAdopt = () => {
                     disabled={isPending}
                     className="self-start"
                 >
-                    {isPending ? 'Loading…' : 'Send application'}
+                    {isPending ? <Loader /> : 'Send application'}
                 </Button>
                 {error && (
-                    <p role="alert" className="text-sm text-red-600">
+                    <p role="alert" className="text-sm">
                         {error.message}
                     </p>
                 )}

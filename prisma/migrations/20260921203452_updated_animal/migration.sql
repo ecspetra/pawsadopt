@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Animal" ADD COLUMN     "price" INTEGER NOT NULL DEFAULT 200;

@@ -51,3 +51,16 @@ export const ADOPTION_REQUEST_STATUS = [
 ] as const
 
 export type AdoptionRequestStatus = (typeof ADOPTION_REQUEST_STATUS)[number]
+
+export const AGE_GROUPS = ['Baby', 'Young', 'Adult', 'Senior'] as const
+export const SIZE_GROUPS = ['Small', 'Medium', 'Large'] as const
+export const ANIMAL_SORT_OPTIONS = [
+    'newest',
+    'oldest',
+    'priceAsc',
+    'priceDesc',
+] as const
+
+export type AgeGroup = (typeof AGE_GROUPS)[number]
+export type SizeGroup = (typeof SIZE_GROUPS)[number]
+export type AnimalSortOption = (typeof ANIMAL_SORT_OPTIONS)[number]

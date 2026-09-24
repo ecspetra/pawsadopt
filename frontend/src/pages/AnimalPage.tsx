@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import AnimalDetails from '../components/AnimalDetails.tsx'
 import { useQuery } from '@tanstack/react-query'
 import { animalPageQueryOptions } from '../lib/queries/animalQueries.ts'
+import Loader from '../components/Elements/Loader.tsx'
 
 const AnimalPage = () => {
     const { id } = useParams() as { id: string }
@@ -12,7 +13,7 @@ const AnimalPage = () => {
     } = useQuery(animalPageQueryOptions(id))
 
     if (isPending) {
-        return <>Loading</>
+        return <Loader variant="block" />
     }
 
     if (error) {

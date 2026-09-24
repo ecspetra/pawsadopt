@@ -15,12 +15,10 @@ const ActionStatus = () => {
             role={status === 'error' ? 'alert' : 'status'}
             className="mx-auto max-w-md text-center"
         >
-            <Title titleVariant="h1" className="mb-2">
+            <Title titleVariant="h1" classNames="mb-2">
                 {title}
             </Title>
-            {description && (
-                <p className="mb-6 text-neutral-600">{description}</p>
-            )}
+            {description && <p className="mb-6">{description}</p>}
             {action && <ButtonLink to={action.to}>{action.label}</ButtonLink>}
         </div>
     )

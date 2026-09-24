@@ -6,9 +6,11 @@ import {
 } from '@cat-shelter/shared'
 import Button from './Elements/Button.tsx'
 import FormField, { inputClassName } from './Elements/FormField.tsx'
+import Select from './Elements/Select.tsx'
 import { useModal } from '../lib/modal.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiPatch } from '../lib/api.ts'
+import Loader from './Elements/Loader.tsx'
 
 interface AnswerAdoptionRequestFormProps {
     adoptionRequestId: string
@@ -49,14 +51,10 @@ const AnswerAdoptionRequestForm = ({
             className="flex flex-col gap-4"
         >
             <FormField label="Decision" error={errors.status?.message}>
-                <select
-                    aria-invalid={!!errors.status}
-                    className={inputClassName}
-                    {...register('status')}
-                >
+                <Select aria-invalid={!!errors.status} {...register('status')}>
                     <option value="Approved">Approve</option>
                     <option value="Rejected">Reject</option>
-                </select>
+                </Select>
             </FormField>
             <FormField label="Review note" error={errors.reviewNote?.message}>
                 <textarea
@@ -72,11 +70,11 @@ const AnswerAdoptionRequestForm = ({
                     Cancel
                 </Button>
                 <Button type="submit">
-                    {isPending ? 'Loading...' : 'Submit'}
+                    {isPending ? <Loader /> : 'Submit'}
                 </Button>
             </div>
             {error && (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="text-sm">
                     {error.message}
                 </p>
             )}

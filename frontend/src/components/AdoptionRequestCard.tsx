@@ -89,7 +89,7 @@ const AdoptionRequestCard = ({ adoptionRequest }: AdoptionRequestCardProps) => {
                     />
                     <div>
                         <Title titleVariant="h3">{animal.name}</Title>
-                        <span className="text-sm text-neutral-500">
+                        <span className="text-sm">
                             Requested {formatDate(createdAt)}
                         </span>
                     </div>
@@ -98,28 +98,24 @@ const AdoptionRequestCard = ({ adoptionRequest }: AdoptionRequestCardProps) => {
             </div>
 
             <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 border-t border-t-neutral-200 pt-4 text-sm">
-                <dt className="text-neutral-500">Applicant</dt>
-                <dd className="text-neutral-900">
+                <dt>Applicant</dt>
+                <dd>
                     {userFirstName} {userLastName}
                 </dd>
-                <dt className="text-neutral-500">
+                <dt>
                     <FontAwesomeIcon icon={faEnvelope} />
                 </dt>
-                <dd className="text-neutral-900">{userEmail}</dd>
-                <dt className="text-neutral-500">
+                <dd>{userEmail}</dd>
+                <dt>
                     <FontAwesomeIcon icon={faPhone} />
                 </dt>
-                <dd className="text-neutral-900">{userPhone}</dd>
-                <dd className="text-neutral-900">{userAddress}</dd>
+                <dd>{userPhone}</dd>
+                <dd>{userAddress}</dd>
             </dl>
 
-            <p className="line-clamp-3 text-sm text-neutral-700">{message}</p>
+            <p className="line-clamp-3 text-sm">{message}</p>
 
-            {reviewNote && (
-                <p className="text-xs text-neutral-500">
-                    Review note: {reviewNote}
-                </p>
-            )}
+            {reviewNote && <p className="text-xs">Review note: {reviewNote}</p>}
 
             {status === 'Pending' && (
                 <div className="mt-auto flex gap-2 pt-2">

@@ -1,17 +1,14 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useCurrentUser } from '../lib/auth.ts'
+import Loader from './Elements/Loader.tsx'
 
 const PublicOnlyRoute = ({ children }: { children: ReactNode }) => {
     const { data: currentUser, isPending } = useCurrentUser()
     const location = useLocation()
 
     if (isPending) {
-        return (
-            <p className="px-4 py-16 text-center text-sm text-neutral-500">
-                Loading…
-            </p>
-        )
+        return <Loader variant="block" />
     }
 
     if (currentUser) {

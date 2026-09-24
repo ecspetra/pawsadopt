@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Animal" ADD COLUMN     "isHouseTrained" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "isMicrochipped" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "isVaccinated" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "size" INTEGER NOT NULL DEFAULT 0;

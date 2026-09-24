@@ -13,7 +13,7 @@ const statusConfig: Record<
     { classes: string; icon: IconDefinition }
 > = {
     Available: {
-        classes: 'bg-primary/10 text-primary border-primary/20',
+        classes: 'bg-primary/10 text-secondary border-secondary/20',
         icon: faCircleCheck,
     },
     Pending: {

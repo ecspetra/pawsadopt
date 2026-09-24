@@ -1,15 +1,17 @@
-import { memo } from 'react'
-import { Link } from 'react-router'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { memo, type MouseEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHouse } from '@fortawesome/free-solid-svg-icons'
+import { faHeart } from '@fortawesome/free-solid-svg-icons'
+import {
+    faHeart as faHeartRegular,
+    faHouse,
+} from '@fortawesome/free-regular-svg-icons'
 import Button from './Elements/Button.tsx'
-import ButtonLink from './Elements/ButtonLink.tsx'
 import Title from './Elements/Title.tsx'
 import StatusBadge from './Elements/StatusBadge.tsx'
 import { formatAge } from '../lib/formatAge.ts'
-import { apiPost } from '../lib/api.ts'
 import type { Animal } from '../lib/types.ts'
+import { useFavorite } from '../lib/favorite.ts'
 
 interface AnimalCardProps {
     animal: Animal
@@ -17,74 +19,75 @@ interface AnimalCardProps {
 
 const AnimalCard = ({ animal }: AnimalCardProps) => {
     const animalPath = `/animals/${animal.id}`
-    const queryClient = useQueryClient()
-    const {
-        mutate: addFavorite,
-        isPending,
-        error,
-    } = useMutation({
-        mutationFn: () => apiPost('/favorite', { id: animal.id }),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ['favorite'] }),
-    })
+    const navigate = useNavigate()
+    const { mutate: toggleFavorite, isPending } = useFavorite(
+        animal.isInFavoriteListForCurrentUser,
+    )
+
+    const handleInnerClick =
+        (action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
+            e.preventDefault()
+            e.stopPropagation()
+            action()
+        }
 
     return (
-        <article className="flex h-full flex-col rounded-3xl overflow-hidden border border-neutral-200">
+        <Link
+            to={animalPath}
+            className="group flex h-full flex-col rounded-3xl overflow-hidden border border-neutral-200 bg-white"
+        >
             <div className="relative">
-                <Link to={animalPath} className="block">
-                    <img
-                        src={animal.imgSrc}
-                        alt={animal.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="aspect-square w-full object-cover"
-                    />
-                </Link>
-                <span className="absolute left-6 bottom-6 bg-white rounded-xl px-3 py-0.5">
+                <img
+                    src={animal.imgSrc}
+                    alt={animal.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-square w-full object-cover"
+                />
+                <span className="absolute left-3 bottom-3 bg-white rounded-xl px-3 py-0.5 text-xs font-medium">
                     {animal.type}
                 </span>
                 <Button
-                    onClick={() => addFavorite()}
+                    onClick={handleInnerClick(() => toggleFavorite(animal.id))}
                     isDisabled={isPending}
-                    className="absolute right-6 top-6"
+                    className="absolute right-3 top-3"
+                    variant="secondaryIcon"
+                    size="small"
                 >
-                    {animal.isInFavoriteListForCurrentUser
-                        ? 'Remove from Favorite'
-                        : 'Add to Favorite'}
+                    {animal.isInFavoriteListForCurrentUser ? (
+                        <FontAwesomeIcon icon={faHeart} className="text-red" />
+                    ) : (
+                        <FontAwesomeIcon icon={faHeartRegular} />
+                    )}
                 </Button>
             </div>
-            <div className="p-6 flex flex-col grow">
+            <div className="p-4 flex flex-col grow">
                 <div className="flex items-start justify-between">
-                    <Title titleVariant="h3">
-                        <Link to={animalPath} className="hover:underline">
-                            {animal.name}
-                        </Link>
+                    <Title titleVariant="h3" classNames="mb-2">
+                        {animal.name}
                     </Title>
-                    <span className="text-sm text-neutral-600 font-normal">
+                    <span className="text-sm font-normal mt-1 block">
                         {formatAge(animal.dateOfBirth)}
                     </span>
                 </div>
                 <StatusBadge status={animal.status} className="mb-4" />
-                <span className="border-t border-t-neutral-300 pt-3 text-sm text-mist-500 flex gap-1 items-center justify-start mb-4">
-                    <FontAwesomeIcon icon={faHouse} className="text-2xl" />
+                <span className="text-sm flex gap-1 items-center justify-start mb-4">
+                    <FontAwesomeIcon icon={faHouse} className="text-xs" />
                     {animal.location}
                 </span>
-                {error && (
-                    <p role="alert" className="mb-2 text-sm text-red-600">
-                        {error.message}
-                    </p>
-                )}
-                <ButtonLink
-                    to={`${animalPath}/apply-to-adopt`}
+                <Button
+                    onClick={handleInnerClick(() =>
+                        navigate(`${animalPath}/apply-to-adopt`),
+                    )}
                     className="mt-auto text-center"
                     isDisabled={animal.isInAdoptionListForCurrentUser}
                 >
                     {animal.isInAdoptionListForCurrentUser
                         ? 'Applied'
                         : 'Apply to Adopt'}
-                </ButtonLink>
+                </Button>
             </div>
-        </article>
+        </Link>
     )
 }
 

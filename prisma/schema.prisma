@@ -32,11 +32,15 @@ model Animal {
   location            String
   status              AdoptionStatus     @default(Available)
   price               Int                @default(0)
+  size                Int                @default(0)
   preferableFood      String[]           @default([])
   friendlyWithAnimals AnimalType[]       @default([])
   friendlyWithGroups  FriendlyGroup[]    @default([])
   description         String
   isNeuteredOrSprayed Boolean            @default(false)
+  isVaccinated        Boolean            @default(false)
+  isMicrochipped      Boolean            @default(false)
+  isHouseTrained      Boolean            @default(false)
   isPlayful           Boolean            @default(false)
   createdBy           String?
   createdAt           DateTime           @default(now())

@@ -1,21 +1,26 @@
+const plural = (count: number, word: string) =>
+    `${count} ${count === 1 ? word : `${word}s`}`
+
 export const formatAge = (dateOfBirth: string): string => {
     const birth = new Date(dateOfBirth)
     const now = new Date()
 
-    let years = now.getFullYear() - birth.getFullYear()
+    let months =
+        (now.getFullYear() - birth.getFullYear()) * 12 +
+        (now.getMonth() - birth.getMonth())
 
-    const hadBirthdayThisYear =
-        now.getMonth() > birth.getMonth() ||
-        (now.getMonth() === birth.getMonth() &&
-            now.getDate() >= birth.getDate())
-
-    if (!hadBirthdayThisYear) {
-        years -= 1
+    // The current month doesn't count until the birth day is reached
+    if (now.getDate() < birth.getDate()) {
+        months -= 1
     }
 
-    if (years <= 0) {
-        return 'Less than a year old'
+    if (months < 1) {
+        return 'Less than a month'
     }
 
-    return `${years} ${years === 1 ? 'year' : 'years'}`
+    if (months < 12) {
+        return plural(months, 'month')
+    }
+
+    return plural(Math.floor(months / 12), 'year')
 }

@@ -2,6 +2,7 @@ import { useModal } from '../lib/modal.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiDelete } from '../lib/api.ts'
 import Button from './Elements/Button.tsx'
+import Loader from './Elements/Loader.tsx'
 
 interface DeleteAdoptionRequestFormProps {
     adoptionRequestId: string
@@ -34,10 +35,10 @@ const DeleteAdoptionRequestForm = ({
                 Cancel
             </Button>
             <Button onClick={() => mutate()} isDisabled={isPending}>
-                {isPending ? 'Loading...' : 'Delete'}
+                {isPending ? <Loader /> : 'Delete'}
             </Button>
             {error && (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="text-sm">
                     {error.message}
                 </p>
             )}

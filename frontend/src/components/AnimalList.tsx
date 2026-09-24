@@ -7,7 +7,7 @@ interface AnimalListProps {
 }
 
 const AnimalList = ({ animals }: AnimalListProps) => (
-    <ul className="mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {animals.map((animal) => (
             <li key={animal.id}>
                 <AnimalCard animal={animal} />
