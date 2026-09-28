@@ -10,7 +10,7 @@ interface TopBannerProps {
 
 const TopBanner = ({ title, children, className = '' }: TopBannerProps) => (
     <div
-        className={`w-screen relative left-1/2 -translate-x-1/2 bg-primary/10 py-12 px-4 mb-12 ${className}`.trim()}
+        className={`w-screen relative left-1/2 -translate-x-1/2 bg-primary/10 py-12 px-4 -mt-12 mb-12 ${className}`.trim()}
     >
         <Container>
             <Title titleVariant="h1" classNames="mb-4">

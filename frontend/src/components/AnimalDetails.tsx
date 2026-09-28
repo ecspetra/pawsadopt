@@ -9,7 +9,7 @@ import {
     faHouse,
     faShareFromSquare,
 } from '@fortawesome/free-regular-svg-icons'
-import type { AdoptionStatus } from '@cat-shelter/shared'
+import type { AdoptionStatus } from '../lib/constants.ts'
 import ButtonLink from './Elements/ButtonLink.tsx'
 import Title from './Elements/Title.tsx'
 import { formatAge } from '../lib/formatAge.ts'
@@ -27,14 +27,6 @@ const statusLabels: Record<AdoptionStatus, string> = {
     Adopted: 'Adopted',
     Rejected: 'Not Available',
 }
-
-const adoptCardGradient = [
-    `radial-gradient(at 20% 70%, var(--color-light-gray) 0px, transparent 100%)`,
-    `radial-gradient(at 0% 0%, var(--color-light-gray) 0px, transparent 55%)`,
-    `radial-gradient(at 100% 0%, var(--color-primary-light) 0px, transparent 55%)`,
-    `radial-gradient(at 100% 90%, var(--color-warm-blush) 0px, transparent 60%)`,
-    `radial-gradient(at 0% 100%, var(--color-pastel-lavender) 0px, transparent 55%)`,
-].join(', ')
 
 const formatDate = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {
@@ -63,12 +55,10 @@ const getTraits = (animal: Animal) => {
 type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'
 
 const shareAnimal = async (animal: Animal): Promise<ShareResult> => {
-    const url = window.location.href
-    const data = {
-        title: `${animal.name} is looking for a home`,
-        text: `Meet ${animal.name}, a ${animal.type.toLowerCase()} waiting for adoption.`,
-        url,
-    }
+    // Built from the id so query params or a hash never end up in the link
+    const url = `${window.location.origin}/animals/${animal.id}`
+    // No `text`: the share sheet's "Copy" would glue it onto the link
+    const data = { title: `${animal.name} is looking for a home`, url }
 
     if (navigator.share && navigator.canShare?.(data) !== false) {
         try {
@@ -132,6 +122,10 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
             value: formatAge(animal.dateOfBirth),
         },
         {
+            label: 'Sex',
+            value: animal.sex,
+        },
+        {
             label: 'Size',
             value: animal.size > 0 ? `${animal.size} lbs` : '—',
         },
@@ -147,7 +141,7 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
     const traits = getTraits(animal)
 
     return (
-        <div className="py-8">
+        <div>
             <div className="flex justify-between items-center gap-4 pb-4 border-b border-b-neutral-200 mb-12">
                 <Link
                     to="/animals"
@@ -161,27 +155,30 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                         onClick={() => toggleFavorite(animal.id)}
                         isDisabled={isPending}
                         variant="secondaryIcon"
-                    >
-                        {animal.isInFavoriteListForCurrentUser ? (
-                            <FontAwesomeIcon
-                                icon={faHeart}
-                                className="text-red"
-                            />
-                        ) : (
-                            <FontAwesomeIcon
-                                icon={faHeartRegular}
-                                className="text-xl"
-                            />
-                        )}
-                    </Button>
+                        icon={
+                            animal.isInFavoriteListForCurrentUser
+                                ? faHeart
+                                : faHeartRegular
+                        }
+                        iconClassName={
+                            animal.isInFavoriteListForCurrentUser
+                                ? 'text-red'
+                                : 'text-xl'
+                        }
+                        aria-label={
+                            animal.isInFavoriteListForCurrentUser
+                                ? `Remove ${animal.name} from favorites`
+                                : `Add ${animal.name} to favorites`
+                        }
+                        aria-pressed={animal.isInFavoriteListForCurrentUser}
+                    />
                     <div className="relative">
                         <Button
                             onClick={handleShare}
                             variant="secondaryIcon"
                             aria-label={`Share ${animal.name}`}
-                        >
-                            <FontAwesomeIcon icon={faShareFromSquare} />
-                        </Button>
+                            icon={faShareFromSquare}
+                        />
                         {shareMessage && (
                             <span
                                 role="status"
@@ -199,11 +196,8 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                         src={animal.imgSrc}
                         alt={animal.name}
                         decoding="async"
-                        className="aspect-[3/2] w-full object-cover"
+                        className="w-full object-cover"
                     />
-                    <span className="absolute bottom-4 left-4 rounded-full bg-primary px-4 py-2 text-sm font-medium uppercase">
-                        {statusLabels[animal.status]}
-                    </span>
                 </div>
                 <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                     <div>
@@ -214,7 +208,7 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                             </span>
                         </div>
                         <Title titleVariant="h3-light">
-                            <FontAwesomeIcon icon={faHouse} />
+                            <FontAwesomeIcon icon={faHouse} className="mr-1" />
                             {animal.location}
                         </Title>
                     </div>
@@ -237,10 +231,7 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                             </li>
                         ))}
                     </ul>
-                    <div
-                        className="rounded-2xl bg-white p-6"
-                        style={{ backgroundImage: adoptCardGradient }}
-                    >
+                    <div className="rounded-2xl bg-adopt-gradient p-6">
                         <Title titleVariant="h3" classNames="mb-2">
                             Take {animal.name} Home
                         </Title>
@@ -250,7 +241,7 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                         </p>
                         <ButtonLink
                             to={`/animals/${animal.id}/apply-to-adopt`}
-                            className="w-full text-base"
+                            classNames="w-full text-base"
                         >
                             Apply to Adopt
                         </ButtonLink>
@@ -262,7 +253,7 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                 </div>
                 <div className="flex flex-col gap-8">
                     <div>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-6">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 mb-6">
                             {facts.map((fact) => (
                                 <FactCard key={fact.label} {...fact} />
                             ))}
@@ -275,7 +266,7 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                                 {traits.map((trait) => (
                                     <li
                                         key={trait}
-                                        className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium"
+                                        className="rounded-full bg-neutral-200 px-3 py-1 font-normal text-sm"
                                     >
                                         {trait}
                                     </li>
@@ -283,6 +274,27 @@ const AnimalDetails = ({ animal }: AnimalDetailsProps) => {
                             </ul>
                         )}
                     </div>
+                    {animal.preferableFood.length > 0 && (
+                        <div aria-labelledby="preferable-food-title">
+                            <Title
+                                titleVariant="h3"
+                                id="preferable-food-title"
+                                classNames="mb-3"
+                            >
+                                Favorite food
+                            </Title>
+                            <ul className="flex flex-wrap gap-2">
+                                {animal.preferableFood.map((food) => (
+                                    <li
+                                        key={food}
+                                        className="rounded-full border border-neutral-200 px-3 py-1 text-sm font-normal first-letter:uppercase"
+                                    >
+                                        {food}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

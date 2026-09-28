@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { connectDB, disconnectDB } from './config/db.ts'
 import routes from './routes/routes.ts'
+import { cleanupTmpUploads } from './utils/uploads.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const frontendDist = path.join(__dirname, '../frontend/dist')
@@ -21,6 +22,11 @@ app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
 
 app.use('/api', routes)
+
+// Unknown API routes get a JSON 404 instead of falling through to index.html below
+app.use('/api', (req, res) => {
+    res.status(404).json({ error: 'Not found' })
+})
 
 app.use('/uploads', express.static(uploadsDir))
 
@@ -52,6 +58,23 @@ const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
 })
 
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000
+
+const runTmpCleanup = async () => {
+    try {
+        const deletedCount = await cleanupTmpUploads()
+        if (deletedCount > 0) {
+            console.log(`Removed ${deletedCount} unused uploaded file(s)`)
+        }
+    } catch (error) {
+        console.error('Tmp uploads cleanup failed:', error)
+    }
+}
+
+// Run once on start to clear what's left from the previous run, then every hour
+runTmpCleanup()
+const cleanupTimer = setInterval(runTmpCleanup, CLEANUP_INTERVAL_MS)
+
 process.on('unhandledRejection', (error) => {
     console.error('Unhandled Rejection:', error)
     server.close(async () => {
@@ -68,6 +91,7 @@ process.on('uncaughtException', async (error) => {
 
 process.on('SIGINT', async () => {
     console.error('SIGINT signal received, shutting down')
+    clearInterval(cleanupTimer)
     server.close(async () => {
         await disconnectDB()
         process.exit(0)

@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { LoginInput, SignupInput } from '@cat-shelter/shared'
-import { apiPost } from './api.ts'
+import type { LoginInput, SignupInput } from './validation.ts'
+import { apiDelete, apiPost } from './api.ts'
 import { currentUserQueryOptions } from './queries/authQueries.ts'
 
 export const useCurrentUser = () => useQuery(currentUserQueryOptions)
 
-const useRefreshCurrentUser = () => {
+export const useRefreshCurrentUser = () => {
     const queryClient = useQueryClient()
 
     return () =>
@@ -37,6 +37,20 @@ export const useLogout = () => {
 
     return useMutation({
         mutationFn: () => apiPost('/auth/logout', {}),
+        onSuccess: () => {
+            queryClient.removeQueries({
+                predicate: (query) => query.queryKey[0] !== 'auth',
+            })
+            queryClient.setQueryData(currentUserQueryOptions.queryKey, null)
+        },
+    })
+}
+
+export const useDeleteAccount = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: () => apiDelete('/auth/me'),
         onSuccess: () => {
             queryClient.removeQueries({
                 predicate: (query) => query.queryKey[0] !== 'auth',

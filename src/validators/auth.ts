@@ -1,0 +1,31 @@
+import { z } from 'zod'
+import { email, password, required } from './helpers.ts'
+
+export const loginSchema = z.object({
+    email,
+    password: z.string().min(1, 'Required'),
+})
+
+export const signupSchema = z.object({
+    firstName: required,
+    lastName: required,
+    email,
+    password: password,
+})
+
+export const updateUserSchema = signupSchema.partial()
+
+export const updatePasswordSchema = z.object({
+    currentPassword: z.string().min(1, 'Required'),
+    newPassword: password,
+})
+
+export const updateProfileImageSchema = z.object({
+    imgSrc: z.string().startsWith('/uploads/tmp/'),
+})
+
+export type LoginInput = z.infer<typeof loginSchema>
+export type SignupInput = z.infer<typeof signupSchema>
+export type UpdateUserInput = z.infer<typeof updateUserSchema>
+export type UpdatePasswordSchema = z.infer<typeof updatePasswordSchema>
+export type UpdateProfileImageSchema = z.infer<typeof updateProfileImageSchema>

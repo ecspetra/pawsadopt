@@ -5,8 +5,17 @@ import type { Request, Response } from 'express'
 import type {
     LoginInput,
     SignupInput,
+    UpdatePasswordSchema,
+    UpdateProfileImageSchema,
     UpdateUserInput,
-} from '@cat-shelter/shared'
+} from '../validators/auth.ts'
+import {
+    moveToUsers,
+    removeFile,
+    resolveTmpFile,
+    USERS_DIR,
+} from '../utils/uploads.ts'
+import path from 'node:path'
 
 const signup = async (req: Request, res: Response) => {
     const { firstName, lastName, email, password } = res.locals
@@ -19,7 +28,12 @@ const signup = async (req: Request, res: Response) => {
     })
 
     if (isExistingUser) {
-        return res.status(400).json({ error: 'User already exists' })
+        return res.status(400).json({
+            error: 'User already exists',
+            issues: [
+                { path: 'email', message: 'This email is already registered' },
+            ],
+        })
     }
 
     const salt = await bcrypt.genSalt(10)
@@ -103,6 +117,8 @@ const me = async (req: Request, res: Response) => {
             lastName: true,
             email: true,
             isAdmin: true,
+            imgSrc: true,
+            createdAt: true,
         },
     })
 
@@ -156,12 +172,130 @@ const updateUser = async (req: Request, res: Response) => {
     })
 }
 
+const updatePassword = async (req: Request, res: Response) => {
+    const body = res.locals.body as UpdatePasswordSchema
+    const userId = req.user!.id
+
+    const { currentPassword, newPassword } = body
+
+    if (currentPassword === newPassword) {
+        return res.status(400).json({
+            error: 'Validation failed',
+            issues: [
+                {
+                    path: 'newPassword',
+                    message:
+                        'New password must be different from the current one',
+                },
+            ],
+        })
+    }
+
+    const user = await prisma.user.findUnique({
+        where: {
+            id: userId,
+        },
+    })
+
+    if (!user) {
+        return res.status(401).json({
+            error: 'Not authenticated',
+        })
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password)
+
+    if (!isMatch) {
+        return res.status(400).json({
+            error: 'Validation failed',
+            issues: [
+                {
+                    path: 'currentPassword',
+                    message: 'Current password is incorrect',
+                },
+            ],
+        })
+    }
+
+    const salt = await bcrypt.genSalt(10)
+    const password = await bcrypt.hash(newPassword, salt)
+
+    const updatedUser = await prisma.user.update({
+        where: {
+            id: userId,
+        },
+        data: {
+            password,
+        },
+    })
+
+    return res.status(200).json({
+        status: 'success',
+        data: {
+            user: {
+                firstName: updatedUser.firstName,
+                lastName: updatedUser.lastName,
+                email: updatedUser.email,
+            },
+        },
+    })
+}
+
+const updateProfileImage = async (req: Request, res: Response) => {
+    const { imgSrc } = res.locals.body as UpdateProfileImageSchema
+    const userId = req.user!.id
+
+    const tmpPath = await resolveTmpFile(userId, imgSrc)
+
+    if (!tmpPath) {
+        return res.status(400).json({
+            error: 'Image not found',
+            issues: [
+                { path: 'imgSrc', message: 'Upload the photo again, please' },
+            ],
+        })
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId } })
+
+    if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' })
+    }
+
+    const newImgSrc = await moveToUsers(tmpPath)
+
+    const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: { imgSrc: newImgSrc },
+    })
+
+    if (user.imgSrc) {
+        await removeFile(path.join(USERS_DIR, path.basename(user.imgSrc)))
+    }
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            user: {
+                id: userId,
+                imgSrc: updatedUser.imgSrc,
+            },
+        },
+    })
+}
+
 const deleteUser = async (req: Request, res: Response) => {
     const userId = req.user!.id
 
     const deletedUser = await prisma.user.delete({
         where: { id: userId },
     })
+
+    if (deletedUser.imgSrc) {
+        await removeFile(
+            path.join(USERS_DIR, path.basename(deletedUser.imgSrc)),
+        )
+    }
 
     res.cookie('token', '', { httpOnly: true, expires: new Date(0) })
 
@@ -179,4 +313,13 @@ const deleteUser = async (req: Request, res: Response) => {
     })
 }
 
-export { signup, login, logout, me, updateUser, deleteUser }
+export {
+    signup,
+    login,
+    logout,
+    me,
+    updateUser,
+    updatePassword,
+    updateProfileImage,
+    deleteUser,
+}

@@ -9,15 +9,14 @@ import {
     updateAnimal,
 } from '../controllers/animalController.ts'
 import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
-import upload from '../middleware/upload.ts'
-import { parseMultipartFields } from '../middleware/multipart.ts'
 import { validateBody, validateQuery } from '../middleware/validate.ts'
-import { getAllAnimalsQuery, getAnimalsCountQuery } from '../schemas/animal.ts'
 import {
     addAnimalSchema,
-    adoptionRequestSchema,
+    getAllAnimalsQuery,
+    getAnimalsCountQuery,
     updateAnimalSchema,
-} from '@cat-shelter/shared'
+} from '../validators/animals.ts'
+import { adoptionRequestSchema } from '../validators/adoptionRequests.ts'
 
 const router = express.Router()
 
@@ -27,21 +26,7 @@ router.get(
     validateQuery(getAllAnimalsQuery),
     getAllAnimals,
 )
-router.post(
-    '/animals',
-    requireAuth,
-    upload.single('image'),
-    parseMultipartFields({
-        price: 'number',
-        preferableFood: 'json',
-        friendlyWithAnimals: 'json',
-        friendlyWithGroups: 'json',
-        isNeuteredOrSprayed: 'boolean',
-        isPlayful: 'boolean',
-    }),
-    validateBody(addAnimalSchema),
-    addAnimal,
-)
+router.post('/animals', requireAuth, validateBody(addAnimalSchema), addAnimal)
 router.get(
     '/animals/count',
     requireAuth,

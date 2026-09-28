@@ -1,5 +1,4 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import Title from './Title.tsx'
 import Button from './Button.tsx'
@@ -42,9 +41,8 @@ const Modal = ({ open, onClose, title, children }: ModalProps) => {
                         variant="icon"
                         onClick={onClose}
                         aria-label="Close"
-                    >
-                        <FontAwesomeIcon icon={faXmark} />
-                    </Button>
+                        icon={faXmark}
+                    />
                 </div>
                 {children}
             </div>

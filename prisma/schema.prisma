@@ -16,6 +16,7 @@ model User {
   isAdmin           Boolean            @default(false)
   createdAt         DateTime           @default(now())
   favoriteList      FavoriteListItem[]
+  imgSrc            String             @default("")
   animals           Animal[]           @relation("AnimalCreator")
   adoptionListItems AdoptionListItem[] @relation("AdoptionApplicant")
   reviewedAdoptions AdoptionListItem[] @relation("AdoptionReviewer")
@@ -25,6 +26,7 @@ model Animal {
   id                  String             @id @default(uuid())
   imgSrc              String             @default("")
   name                String
+  sex                 AnimalSex
   dateOfBirth         DateTime
   dateOfIntake        DateTime
   type                AnimalType
@@ -96,6 +98,11 @@ enum AnimalType {
   Bird
   Fish
   Reptile
+}
+
+enum AnimalSex {
+  Male
+  Female
 }
 
 enum FriendlyGroup {

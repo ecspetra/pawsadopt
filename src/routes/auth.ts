@@ -5,13 +5,17 @@ import {
     logout,
     me,
     signup,
+    updatePassword,
+    updateProfileImage,
     updateUser,
 } from '../controllers/authController.ts'
 import {
     loginSchema,
     signupSchema,
+    updatePasswordSchema,
+    updateProfileImageSchema,
     updateUserSchema,
-} from '@cat-shelter/shared'
+} from '../validators/auth.ts'
 import { requireAuth } from '../middleware/authMiddleware.ts'
 import { validateBody } from '../middleware/validate.ts'
 
@@ -26,6 +30,18 @@ router.patch(
     requireAuth,
     validateBody(updateUserSchema),
     updateUser,
+)
+router.patch(
+    '/auth/me/password',
+    requireAuth,
+    validateBody(updatePasswordSchema),
+    updatePassword,
+)
+router.patch(
+    '/auth/me/profileImage',
+    requireAuth,
+    validateBody(updateProfileImageSchema),
+    updateProfileImage,
 )
 router.delete('/auth/me', requireAuth, deleteUser)
 

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiDelete } from '../lib/api.ts'
 import Button from './Elements/Button.tsx'
 import Loader from './Elements/Loader.tsx'
+import { FormError } from './Elements/FormField.tsx'
 
 interface DeleteAdoptionRequestFormProps {
     adoptionRequestId: string
@@ -15,8 +16,8 @@ const DeleteAdoptionRequestForm = ({
     const { closeModal } = useModal()
 
     const { mutate, isPending, error } = useMutation({
-        mutationFn: () =>
-            apiDelete(`/adoptionRequests/me/${adoptionRequestId}`),
+        mutationFn: async () =>
+            await apiDelete(`/adoptionRequests/me/${adoptionRequestId}`),
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['adoptionRequests', 'me'],
@@ -30,19 +31,15 @@ const DeleteAdoptionRequestForm = ({
     })
 
     return (
-        <>
+        <div className="flex justify-end items-center gap-2">
             <Button variant="secondary" onClick={closeModal}>
                 Cancel
             </Button>
             <Button onClick={() => mutate()} isDisabled={isPending}>
                 {isPending ? <Loader /> : 'Delete'}
             </Button>
-            {error && (
-                <p role="alert" className="text-sm">
-                    {error.message}
-                </p>
-            )}
-        </>
+            <FormError message={error?.message} />
+        </div>
     )
 }
 

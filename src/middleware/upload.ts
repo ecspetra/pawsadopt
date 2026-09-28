@@ -1,16 +1,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import multer from 'multer'
+import { getUserTmpDir } from '../utils/uploads.ts'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const uploadDir = path.join(__dirname, '../../uploads/animals')
-
-fs.mkdirSync(uploadDir, { recursive: true })
-
+// Files land in the user's tmp folder; POST /animals moves them to uploads/animals
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, uploadDir)
+        // requireAuth runs before upload, so req.user is set
+        const dir = getUserTmpDir(req.user!.id)
+        fs.mkdirSync(dir, { recursive: true })
+        cb(null, dir)
     },
     filename: (req, file, cb) => {
         const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`

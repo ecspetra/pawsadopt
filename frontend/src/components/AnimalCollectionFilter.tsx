@@ -7,14 +7,17 @@ import {
     ADOPTION_LOCATIONS,
     ADOPTION_STATUS,
     AGE_GROUPS,
+    ANIMAL_SEXES,
     ANIMAL_SORT_OPTIONS,
     ANIMAL_TYPES,
-    type AnimalSearchInput,
-    animalSearchSchema,
     type AnimalSortOption,
     FRIENDLY_GROUPS,
     SIZE_GROUPS,
-} from '@cat-shelter/shared'
+} from '../lib/constants.ts'
+import {
+    type AnimalSearchInput,
+    animalSearchSchema,
+} from '../lib/validation.ts'
 import Button from './Elements/Button.tsx'
 import Modal from './Elements/Modal.tsx'
 import FilterPill from './Elements/FilterPill.tsx'
@@ -30,6 +33,7 @@ interface AnimalCollectionFilterProps {
 const defaultValues: AnimalSearchInput = {
     status: [],
     type: [],
+    sex: [],
     location: [],
     friendlyWithGroups: [],
     age: [],
@@ -47,6 +51,7 @@ const SORT_LABELS: Record<AnimalSortOption, string> = {
 const LIST_FILTERS = [
     { key: 'status', label: 'Status', options: ADOPTION_STATUS },
     { key: 'type', label: 'Type', options: ANIMAL_TYPES },
+    { key: 'sex', label: 'Sex', options: ANIMAL_SEXES },
     { key: 'location', label: 'Location', options: ADOPTION_LOCATIONS },
     {
         key: 'friendlyWithGroups',
@@ -107,11 +112,17 @@ const AnimalCollectionFilter = ({
     onChange,
 }: AnimalCollectionFilterProps) => {
     const [isOpen, setIsOpen] = useState(false)
-    const { register, handleSubmit, reset, watch, getValues } =
-        useForm<AnimalSearchInput>({
-            resolver: zodResolver(animalSearchSchema),
-            defaultValues,
-        })
+    const {
+        register,
+        handleSubmit,
+        reset,
+        watch,
+        getValues,
+        formState: { errors },
+    } = useForm<AnimalSearchInput>({
+        resolver: zodResolver(animalSearchSchema),
+        defaultValues,
+    })
 
     const apply = (values: AnimalSearchInput) => {
         onChange(values)
@@ -147,9 +158,13 @@ const AnimalCollectionFilter = ({
             className="mb-8 border-b border-b-neutral-200 pb-6"
         >
             <div className="flex flex-wrap justify-between items-end gap-4">
-                <FormField classNames="flex-auto lg:flex-[40%] grow-0">
+                <FormField
+                    classNames="flex-auto lg:flex-[40%] grow-0"
+                    error={errors.name?.message}
+                >
                     <input
                         type="search"
+                        aria-invalid={!!errors.name}
                         placeholder="Search by name..."
                         aria-label="Search by name"
                         className={searchInputClassName}
@@ -162,8 +177,8 @@ const AnimalCollectionFilter = ({
                         variant="tertiary"
                         onClick={() => setIsOpen(true)}
                         aria-haspopup="dialog"
+                        icon={faSliders}
                     >
-                        <FontAwesomeIcon icon={faSliders} />
                         Filters
                         {chips.length > 0 && (
                             <span className="rounded-full bg-primary text-xs font-semibold flex justify-center items-center flex-none size-6">
@@ -200,7 +215,7 @@ const AnimalCollectionFilter = ({
                                 onClick={() => removeFilter(chip.without)}
                                 aria-label={`Remove filter ${chip.description}`}
                                 title={chip.description}
-                                className="flex cursor-pointer items-center gap-2 rounded-full bg-neutral-100 px-3 py-1 text-sm font-normal duration-300 hover:bg-neutral-200"
+                                classNames="flex cursor-pointer items-center gap-2 rounded-full bg-neutral-100 px-3 py-1 text-sm font-normal duration-300 hover:bg-neutral-200"
                             >
                                 {chip.label}
                                 <FontAwesomeIcon

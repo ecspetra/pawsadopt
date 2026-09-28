@@ -3,9 +3,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
     type AnswerAdoptionRequestInput,
     answerAdoptionRequestSchema,
-} from '@cat-shelter/shared'
+} from '../lib/validation.ts'
 import Button from './Elements/Button.tsx'
-import FormField, { inputClassName } from './Elements/FormField.tsx'
+import FormField, {
+    FormError,
+    inputClassName,
+} from './Elements/FormField.tsx'
+import { setServerErrors } from '../lib/formErrors.ts'
 import Select from './Elements/Select.tsx'
 import { useModal } from '../lib/modal.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -17,6 +21,8 @@ interface AnswerAdoptionRequestFormProps {
     initialStatus: AnswerAdoptionRequestInput['status']
 }
 
+const fields = Object.keys(answerAdoptionRequestSchema.shape)
+
 const AnswerAdoptionRequestForm = ({
     adoptionRequestId,
     initialStatus,
@@ -26,15 +32,17 @@ const AnswerAdoptionRequestForm = ({
     const {
         register,
         handleSubmit,
+        setError,
         formState: { errors },
     } = useForm<AnswerAdoptionRequestInput>({
         resolver: zodResolver(answerAdoptionRequestSchema),
         defaultValues: { status: initialStatus, reviewNote: '' },
     })
 
-    const { mutate, isPending, error } = useMutation({
+    const { mutate, isPending } = useMutation({
         mutationFn: (values: AnswerAdoptionRequestInput) =>
             apiPatch(`/admin/adoptionRequests/${adoptionRequestId}`, values),
+        onError: (error) => setServerErrors(error, setError, fields),
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['admin', 'adoptionRequests'],
@@ -69,15 +77,11 @@ const AnswerAdoptionRequestForm = ({
                 <Button variant="secondary" onClick={closeModal}>
                     Cancel
                 </Button>
-                <Button type="submit">
+                <Button type="submit" isDisabled={isPending}>
                     {isPending ? <Loader /> : 'Submit'}
                 </Button>
             </div>
-            {error && (
-                <p role="alert" className="text-sm">
-                    {error.message}
-                </p>
-            )}
+            <FormError errors={errors} />
         </form>
     )
 }

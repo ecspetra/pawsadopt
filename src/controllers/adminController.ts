@@ -1,7 +1,7 @@
 import { prisma } from '../config/db.ts'
 import type { Request, Response } from 'express'
 import { AdoptionRequestStatus, AnimalType } from '../generated/prisma/enums.ts'
-import type { GetAllAdoptionRequestsQuery } from '../schemas/adoptionRequests.ts'
+import type { GetAllAdoptionRequestsQuery } from '../validators/adoptionRequests.ts'
 import { findAdoptionRequests } from './adoptionRequestsService.ts'
 
 const getAllUsers = async (req: Request, res: Response) => {

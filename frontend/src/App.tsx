@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Header from './components/Header.tsx'
 import Footer from './components/Footer.tsx'
+import ScrollToTop from './components/ScrollToTop.tsx'
 import ProtectedRoute from './components/ProtectedRoute.tsx'
 import PublicOnlyRoute from './components/PublicOnlyRoute.tsx'
 import Home from './pages/Home.tsx'
@@ -17,14 +18,16 @@ import AdminRoute from './components/AdminRoute.tsx'
 import Container from './components/Container.tsx'
 import ActionStatus from './pages/ActionStatus.tsx'
 import ModalProvider from './components/ModalProvider.tsx'
+import NotFound from './components/NotFound.tsx'
 
 const App = () => {
     return (
         <BrowserRouter>
+            <ScrollToTop />
             <ModalProvider>
                 <div className="flex min-h-screen flex-col bg-white">
                     <Header />
-                    <main className="flex-1">
+                    <main className="flex flex-col justify-center items-start flex-1 py-12">
                         <Container>
                             <Routes>
                                 <Route path="/" element={<Home />} />
@@ -108,6 +111,7 @@ const App = () => {
                                         </ProtectedRoute>
                                     }
                                 />
+                                <Route path="*" element={<NotFound />} />
                             </Routes>
                         </Container>
                     </main>

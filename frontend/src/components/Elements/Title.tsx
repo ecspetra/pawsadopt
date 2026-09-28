@@ -10,10 +10,10 @@ const variantTags = {
 } as const satisfies Record<TitleVariant, string>
 
 const variantStyles: Record<TitleVariant, string> = {
-    h1: 'text-4xl font-semibold flex justify-start items-center gap-1',
-    h2: 'text-2xl font-semibold flex justify-start items-center gap-1',
-    h3: 'text-xl font-medium flex justify-start items-center gap-1',
-    'h3-light': 'text-xl font-light flex justify-start items-center gap-1',
+    h1: 'text-4xl font-semibold gap-1',
+    h2: 'text-2xl font-semibold gap-1',
+    h3: 'text-xl font-medium gap-1',
+    'h3-light': 'text-xl font-light gap-1',
 }
 
 interface TitleProps extends ComponentPropsWithoutRef<'h1'> {

@@ -1,8 +1,9 @@
 import type {
     AdoptionRequestStatus,
     AdoptionStatus,
+    AnimalSex,
     AnimalType,
-} from '@cat-shelter/shared'
+} from './constants.ts'
 import type { ReactNode } from 'react'
 
 export interface AuthUser {
@@ -11,6 +12,8 @@ export interface AuthUser {
     lastName: string
     email: string
     isAdmin: boolean
+    imgSrc: string
+    createdAt: string
 }
 
 export interface User {
@@ -32,6 +35,7 @@ export interface Animal {
     dateOfBirth: string
     dateOfIntake: string
     type: AnimalType
+    sex: AnimalSex
     color: string
     location: string
     price: number
@@ -96,3 +100,5 @@ export interface Pagination {
     total: number
     totalPages: number
 }
+
+export type UploadImageResponse = { data: { imgSrc: string } }

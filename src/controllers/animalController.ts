@@ -1,23 +1,21 @@
 import { prisma } from '../config/db.ts'
 import type { Prisma } from '../generated/prisma/client.ts'
 import type { Request, Response } from 'express'
+import type { AdoptionRequestInput } from '../validators/adoptionRequests.ts'
+import type { AgeGroup, AnimalSortOption, SizeGroup } from '../constants.ts'
 import type {
     AddAnimalInput,
-    AdoptionRequestInput,
-    AgeGroup,
-    AnimalSortOption,
-    SizeGroup,
-    UpdateAnimalInput,
-} from '@cat-shelter/shared'
-import type {
     GetAllAnimalsQuery,
     GetAnimalsCountQuery,
-} from '../schemas/animal.ts'
+    UpdateAnimalInput,
+} from '../validators/animals.ts'
+import { moveToAnimals, resolveTmpFile } from '../utils/uploads.ts'
 
+// Weight in lbs, the same unit the add-animal form asks for
 const SIZE_RANGES: Record<SizeGroup, { gte: number; lt?: number }> = {
-    Small: { gte: 1, lt: 100 },
-    Medium: { gte: 100, lt: 200 },
-    Large: { gte: 200 },
+    Small: { gte: 1, lt: 20 },
+    Medium: { gte: 20, lt: 50 },
+    Large: { gte: 50 },
 }
 
 const AGE_RANGES: Record<AgeGroup, { minYears: number; maxYears?: number }> = {
@@ -57,6 +55,7 @@ const getAllAnimals = async (req: Request, res: Response) => {
         name,
         status,
         type,
+        sex,
         location,
         price,
         friendlyWithAnimals,
@@ -79,6 +78,7 @@ const getAllAnimals = async (req: Request, res: Response) => {
         ...(name && { name: { contains: name, mode: 'insensitive' } }),
         ...(status && { status: { in: status } }),
         ...(type && { type: { in: type } }),
+        ...(sex && { sex: { in: sex } }),
         ...(location && { location: { in: location } }),
         ...(price && { price: { in: price } }),
         ...(friendlyWithAnimals && {
@@ -144,41 +144,42 @@ const getAllAnimals = async (req: Request, res: Response) => {
 }
 
 const addAnimal = async (req: Request, res: Response) => {
-    const body = res.locals.body as AddAnimalInput
+    const { imgSrc, ...data } = res.locals.body as AddAnimalInput
 
-    const animal = await prisma.animal.create({
+    const tmpPath = imgSrc ? await resolveTmpFile(req.user!.id, imgSrc) : null
+
+    if (imgSrc && !tmpPath) {
+        return res.status(400).json({
+            error: 'Image not found',
+            issues: [
+                { path: 'imgSrc', message: 'Upload the photo again, please' },
+            ],
+        })
+    }
+
+    let animal = await prisma.animal.create({
         data: {
-            ...body,
-            dateOfBirth: new Date(body.dateOfBirth),
-            dateOfIntake: new Date(body.dateOfIntake),
-            imgSrc: req.file
-                ? `/uploads/animals/${req.file.filename}`
-                : undefined,
+            ...data,
+            dateOfBirth: new Date(data.dateOfBirth),
+            dateOfIntake: new Date(data.dateOfIntake),
             createdBy: req.user!.id,
         },
     })
 
-    res.status(200).json({
+    if (tmpPath) {
+        try {
+            animal = await prisma.animal.update({
+                where: { id: animal.id },
+                data: { imgSrc: await moveToAnimals(tmpPath) },
+            })
+        } catch (error) {
+            console.error('Failed to attach image to animal', animal.id, error)
+        }
+    }
+
+    res.status(201).json({
         status: 'success',
-        data: {
-            animal: {
-                imgSrc: animal.imgSrc,
-                name: animal.name,
-                dateOfBirth: animal.dateOfBirth,
-                dateOfIntake: animal.dateOfIntake,
-                type: animal.type,
-                color: animal.color,
-                location: animal.location,
-                price: animal.price,
-                preferableFood: animal.preferableFood,
-                friendlyWithAnimals: animal.friendlyWithAnimals,
-                friendlyWithGroups: animal.friendlyWithGroups,
-                description: animal.description,
-                isNeuteredOrSprayed: animal.isNeuteredOrSprayed,
-                isPlayful: animal.isPlayful,
-                createdBy: animal.createdBy,
-            },
-        },
+        data: { animal },
     })
 }
 
@@ -195,13 +196,13 @@ const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
     })
 
     if (!animalItem) {
-        res.status(404).json({ error: 'Animal not found' })
+        return res.status(404).json({ error: 'Animal not found' })
     }
 
     const animal = {
         ...animalItem,
-        isInFavoriteListForCurrentUser: animalItem!.favoriteList.length > 0,
-        isInAdoptionListForCurrentUser: animalItem!.adoptionList.length > 0,
+        isInFavoriteListForCurrentUser: animalItem.favoriteList.length > 0,
+        isInAdoptionListForCurrentUser: animalItem.adoptionList.length > 0,
     }
 
     res.status(200).json({

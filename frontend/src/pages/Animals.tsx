@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { AnimalSearchInput } from '@cat-shelter/shared'
+import type { AnimalSearchInput } from '../lib/validation.ts'
 import AnimalCollection from '../components/AnimalCollection.tsx'
 import { getAllAnimalsQueryOptions } from '../lib/queries/animalQueries.ts'
 import TopBanner from '../components/TopBanner.tsx'

@@ -4,23 +4,29 @@ import {
     type ButtonVariant,
     getButtonClassName,
 } from './buttonStyles.ts'
+import ButtonContent, { type ButtonIconProps } from './ButtonContent.tsx'
 
 type ButtonType = 'button' | 'submit'
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps
+    extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonIconProps {
     variant?: ButtonVariant
     type?: ButtonType
     size?: ButtonSize
     isDisabled?: boolean
+    classNames?: string
 }
 
 const Button = ({
     variant = 'primary',
-    className = '',
+    classNames = '',
     type = 'button',
     size = 'large',
     onClick = () => {},
     isDisabled = false,
+    icon,
+    iconClassName,
+    iconPosition,
     children,
     ...props
 }: ButtonProps) => {
@@ -30,9 +36,17 @@ const Button = ({
             onClick={onClick}
             disabled={isDisabled}
             {...props}
-            className={getButtonClassName(variant, size, className)}
+            className={getButtonClassName(variant, size, classNames)}
         >
-            {children}
+            <ButtonContent
+                icon={icon}
+                iconClassName={iconClassName}
+                iconPosition={iconPosition}
+                variant={variant}
+                size={size}
+            >
+                {children}
+            </ButtonContent>
         </button>
     )
 }

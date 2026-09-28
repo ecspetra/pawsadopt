@@ -4,19 +4,25 @@ import {
     type ButtonVariant,
     getButtonClassName,
 } from './buttonStyles.ts'
+import ButtonContent, { type ButtonIconProps } from './ButtonContent.tsx'
 
-interface ButtonLinkProps extends LinkProps {
+interface ButtonLinkProps extends LinkProps, ButtonIconProps {
     variant?: ButtonVariant
     size?: ButtonSize
     isDisabled?: boolean
+    classNames?: string
 }
 
 const ButtonLink = ({
     variant = 'primary',
     size = 'large',
-    className = '',
+    classNames = '',
     isDisabled = false,
     onClick,
+    icon,
+    iconClassName,
+    iconPosition,
+    children,
     ...props
 }: ButtonLinkProps) => (
     <Link
@@ -29,9 +35,19 @@ const ButtonLink = ({
             }
             onClick?.(e)
         }}
-        className={getButtonClassName(variant, size, className)}
+        className={getButtonClassName(variant, size, classNames)}
         {...props}
-    />
+    >
+        <ButtonContent
+            icon={icon}
+            iconClassName={iconClassName}
+            iconPosition={iconPosition}
+            variant={variant}
+            size={size}
+        >
+            {children}
+        </ButtonContent>
+    </Link>
 )
 
 export default ButtonLink

@@ -3,7 +3,7 @@ import type { Request, Response } from 'express'
 import type {
     AdoptionRequestInput,
     AnswerAdoptionRequestInput,
-} from '@cat-shelter/shared'
+} from '../validators/adoptionRequests.ts'
 
 const answerAdoptionRequest = async (
     req: Request<{ requestId: string }>,

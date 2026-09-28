@@ -1,141 +1,92 @@
 import { Link, useNavigate, useParams } from 'react-router'
-import { useMutation } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-    type AdoptionRequestInput,
-    adoptionRequestSchema,
-} from '@cat-shelter/shared'
-import Button from '../components/Elements/Button.tsx'
+import { useQuery } from '@tanstack/react-query'
 import Title from '../components/Elements/Title.tsx'
-import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
+import AdoptionRequestForm from '../components/AdoptionRequestForm.tsx'
 import { apiPost } from '../lib/api.ts'
 import type { ActionStatusState } from '../lib/actionStatus.ts'
 import Loader from '../components/Elements/Loader.tsx'
+import NotFound from '../components/NotFound.tsx'
+import { isNotFoundError } from '../lib/isNotFound.ts'
+import { animalPageQueryOptions } from '../lib/queries/animalQueries.ts'
+import { formatAge } from '../lib/formatAge.ts'
+import { faHouse } from '@fortawesome/free-regular-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faHandsClapping } from '@fortawesome/free-solid-svg-icons'
 
 const ApplyToAdopt = () => {
-    const { id } = useParams<{ id: string }>()
-    const navigate = useNavigate()
+    const { id } = useParams() as { id: string }
     const {
-        register,
-        handleSubmit,
-        formState: { errors },
-    } = useForm<AdoptionRequestInput>({
-        resolver: zodResolver(adoptionRequestSchema),
-        defaultValues: { hasOtherPets: false },
-    })
+        data: animal,
+        isPending: isAnimalPending,
+        error: animalError,
+    } = useQuery(animalPageQueryOptions(id))
+    const navigate = useNavigate()
 
-    const { mutate, isPending, error } = useMutation({
-        mutationFn: (body: AdoptionRequestInput) =>
-            apiPost(`/animals/${id}/adoptionRequests`, body),
-        onSuccess: () =>
-            navigate('/action-status', {
-                replace: true,
-                state: {
-                    status: 'success',
-                    title: 'Application sent',
-                    description: 'We will review it and contact you soon.',
-                    action: { label: 'Back to animals', to: '/animals' },
-                } satisfies ActionStatusState,
-            }),
-    })
+    const handleSuccess = () =>
+        navigate('/action-status', {
+            replace: true,
+            state: {
+                status: 'success',
+                icon: faHandsClapping,
+                title: 'Application sent',
+                description:
+                    'We’ll review your application and get back to you soon.',
+                action: { label: 'Back to animals', to: '/animals' },
+            } satisfies ActionStatusState,
+        })
+
+    if (isAnimalPending) return <Loader variant="block" />
+    if (isNotFoundError(animalError)) {
+        return (
+            <NotFound
+                title="Animal not found"
+                description="You can’t apply for this animal: it may have already found a home or been removed from the shelter."
+                action={{ label: 'Browse animals', to: '/animals' }}
+            />
+        )
+    }
+    if (animalError) return <p role="alert">Could not load this animal.</p>
 
     return (
         <div className="mx-auto max-w-xl">
             <Link
                 to={`/animals/${id}`}
-                className="mb-4 inline-block text-sm font-medium"
+                className="mb-12 inline-block text-sm font-medium"
             >
                 ← Back to animal
             </Link>
             <Title titleVariant="h1" classNames="mb-6">
-                Apply to adopt
+                Apply to adopt&nbsp;
+                <span className="text-primary">{animal.name}</span>
             </Title>
-            <form
-                onSubmit={handleSubmit((values) => mutate(values))}
-                noValidate
-                className="flex flex-col gap-4"
-            >
-                <FormField
-                    label="First name"
-                    error={errors.userFirstName?.message}
-                >
-                    <input
-                        type="text"
-                        autoComplete="given-name"
-                        aria-invalid={!!errors.userFirstName}
-                        className={inputClassName}
-                        {...register('userFirstName')}
-                    />
-                </FormField>
-                <FormField
-                    label="Last name"
-                    error={errors.userLastName?.message}
-                >
-                    <input
-                        type="text"
-                        autoComplete="family-name"
-                        aria-invalid={!!errors.userLastName}
-                        className={inputClassName}
-                        {...register('userLastName')}
-                    />
-                </FormField>
-                <FormField label="Email" error={errors.userEmail?.message}>
-                    <input
-                        type="email"
-                        autoComplete="email"
-                        aria-invalid={!!errors.userEmail}
-                        className={inputClassName}
-                        {...register('userEmail')}
-                    />
-                </FormField>
-                <FormField label="Phone" error={errors.userPhone?.message}>
-                    <input
-                        type="tel"
-                        autoComplete="tel"
-                        aria-invalid={!!errors.userPhone}
-                        className={inputClassName}
-                        {...register('userPhone')}
-                    />
-                </FormField>
-                <FormField
-                    label="Home address"
-                    error={errors.userAddress?.message}
-                >
-                    <input
-                        type="text"
-                        autoComplete="street-address"
-                        aria-invalid={!!errors.userAddress}
-                        className={inputClassName}
-                        {...register('userAddress')}
-                    />
-                </FormField>
-                <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" {...register('hasOtherPets')} />I
-                    have other pets
-                </label>
-                <FormField label="Message" error={errors.message?.message}>
-                    <textarea
-                        rows={5}
-                        placeholder="Tell us a little about yourself and why you want to adopt"
-                        aria-invalid={!!errors.message}
-                        className={inputClassName}
-                        {...register('message')}
-                    />
-                </FormField>
-                <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="self-start"
-                >
-                    {isPending ? <Loader /> : 'Send application'}
-                </Button>
-                {error && (
-                    <p role="alert" className="text-sm">
-                        {error.message}
+            <div className="flex items-center justify-start p-4 bg-adopt-gradient animated-border rounded-3xl gap-4 mb-4">
+                <img
+                    src={animal.imgSrc}
+                    alt={animal.name}
+                    className="size-22 flex-none rounded-2xl object-cover"
+                />
+                <div>
+                    <Title titleVariant="h3" classNames="mb-1">
+                        {animal.name}
+                    </Title>
+                    <ul className="flex flex-wrap items-center gap-2 text-sm font-normal text-neutral-600 mb-3 [&>li+li]:before:mr-2 [&>li+li]:before:content-['·']">
+                        <li>{animal.type}</li>
+                        <li>{animal.sex}</li>
+                        <li>{formatAge(animal.dateOfBirth)}</li>
+                    </ul>
+                    <p className="flex items-center gap-1 text-sm text-neutral-500">
+                        <FontAwesomeIcon icon={faHouse} className="text-xs" />
+                        <span className="truncate">{animal.location}</span>
                     </p>
-                )}
-            </form>
+                </div>
+            </div>
+            <AdoptionRequestForm
+                submitLabel="Send application"
+                mutationFn={(values) =>
+                    apiPost(`/animals/${id}/adoptionRequests`, values)
+                }
+                onSuccess={handleSuccess}
+            />
         </div>
     )
 }

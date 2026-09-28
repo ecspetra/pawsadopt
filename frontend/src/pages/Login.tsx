@@ -1,25 +1,42 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { loginSchema, type LoginInput } from '@cat-shelter/shared'
+import { type LoginInput, loginSchema } from '../lib/validation.ts'
 import { useLogin } from '../lib/auth.ts'
-import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
+import FormField, {
+    FormError,
+    inputClassName,
+} from '../components/Elements/FormField.tsx'
+import { setServerErrors } from '../lib/formErrors.ts'
 import Loader from '../components/Elements/Loader.tsx'
+import Button from '../components/Elements/Button.tsx'
+import Title from '../components/Elements/Title.tsx'
+import ButtonLink from '../components/Elements/ButtonLink.tsx'
+
+const fields = Object.keys(loginSchema.shape)
 
 const Login = () => {
-    const { mutate, isPending, error } = useLogin()
+    const { mutate, isPending } = useLogin()
     const {
         register,
         handleSubmit,
+        setError,
         formState: { errors },
     } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) })
 
     return (
-        <div className="mx-auto max-w-sm px-4 py-16">
-            <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+        <div className="mx-auto max-w-md px-4 py-16">
+            <Title titleVariant="h1" classNames="mb-6 text-center">
+                Log in
+            </Title>
             <form
-                onSubmit={handleSubmit((values) => mutate(values))}
+                onSubmit={handleSubmit((values) =>
+                    mutate(values, {
+                        onError: (error) =>
+                            setServerErrors(error, setError, fields),
+                    }),
+                )}
                 noValidate
-                className="flex flex-col gap-4"
+                className="flex flex-col gap-4 mb-6"
             >
                 <FormField label="Email" error={errors.email?.message}>
                     <input
@@ -39,19 +56,21 @@ const Login = () => {
                         {...register('password')}
                     />
                 </FormField>
-                <button
-                    type="submit"
-                    disabled={isPending}
-                    className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium disabled:opacity-50"
-                >
+                <Button type="submit" disabled={isPending} classNames="mt-4">
                     {isPending ? <Loader /> : 'Log in'}
-                </button>
-                {error && (
-                    <p role="alert" className="text-sm">
-                        {error.message}
-                    </p>
-                )}
+                </Button>
+                <FormError errors={errors} />
             </form>
+            <p className="text-center">
+                Don't have an account?{' '}
+                <ButtonLink
+                    to={'/signup'}
+                    variant="text"
+                    classNames="inline-flex text-secondary"
+                >
+                    Sign up
+                </ButtonLink>
+            </p>
         </div>
     )
 }

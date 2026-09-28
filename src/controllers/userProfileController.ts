@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import type { GetCurrentUserAdoptionRequestsQuery } from '../schemas/adoptionRequests.ts'
+import type { GetCurrentUserAdoptionRequestsQuery } from '../validators/adoptionRequests.ts'
 import { findAdoptionRequests } from './adoptionRequestsService.ts'
 
 const getCurrentUserAdoptionRequests = async (req: Request, res: Response) => {

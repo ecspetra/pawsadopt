@@ -46,7 +46,7 @@ const Pagination = ({
                 variant="tertiary"
                 onClick={() => onChange(page - 1)}
                 isDisabled={page === 1}
-                className="mr-2"
+                classNames="mr-2"
             >
                 Previous
             </Button>
@@ -67,7 +67,7 @@ const Pagination = ({
                         onClick={() => onChange(item)}
                         aria-label={`Page ${item}`}
                         aria-current={item === page ? 'page' : undefined}
-                        className={`size-12 rounded-xl px-0! ${
+                        classNames={`size-12 rounded-xl px-0! ${
                             item === page
                                 ? 'bg-primary'
                                 : 'hover:bg-neutral-100'
@@ -82,7 +82,7 @@ const Pagination = ({
                 variant="tertiary"
                 onClick={() => onChange(page + 1)}
                 isDisabled={isNextDisabled || page >= totalPages}
-                className="ml-2"
+                classNames="ml-2"
             >
                 Next
             </Button>

@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiGet } from '../api.ts'
-import type { AnimalSearchInput } from '@cat-shelter/shared'
+import type { AnimalSearchInput } from '../validation.ts'
 import type { Animal, FavoriteListItem, Pagination } from '../types.ts'
 
 const ANIMALS_PER_PAGE = 12

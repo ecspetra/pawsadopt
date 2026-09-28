@@ -13,6 +13,31 @@
     --color-pastel-lavender: rgb(247 240 255);
 }
 
+@utility bg-adopt-gradient {
+    background-color: white;
+    background-image: radial-gradient(
+            at 20% 70%,
+            var(--color-light-gray) 0px,
+            transparent 100%
+    ),
+    radial-gradient(at 0% 0%, var(--color-light-gray) 0px, transparent 55%),
+    radial-gradient(
+            at 100% 0%,
+            var(--color-primary-light) 0px,
+            transparent 55%
+    ),
+    radial-gradient(
+            at 100% 90%,
+            var(--color-warm-blush) 0px,
+            transparent 60%
+    ),
+    radial-gradient(
+            at 0% 100%,
+            var(--color-pastel-lavender) 0px,
+            transparent 55%
+    );
+}
+
 body {
     font-family: 'Outfit', sans-serif;
     font-optical-sizing: auto;
@@ -26,8 +51,6 @@ body:has(dialog[open]) {
     overflow: hidden;
 }
 
-/* Custom checkbox: rounded box in the brand colours with a drawn check mark.
-   In the base layer so Tailwind classes can still override it per checkbox */
 @layer base {
     input[type='checkbox'] {
         appearance: none;
@@ -42,9 +65,8 @@ body:has(dialog[open]) {
         background-repeat: no-repeat;
         background-size: 0.875rem;
         cursor: pointer;
-        transition:
-            background-color 0.2s,
-            border-color 0.2s;
+        transition: background-color 0.2s,
+        border-color 0.2s;
     }
 
     input[type='checkbox']:hover {
@@ -65,5 +87,48 @@ body:has(dialog[open]) {
     input[type='checkbox']:disabled {
         cursor: not-allowed;
         opacity: 0.5;
+    }
+}
+
+@property --border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes border-spin {
+    to {
+        --border-angle: 360deg;
+    }
+}
+
+@utility animated-border {
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        padding: 2px;
+        border-radius: inherit;
+        background: conic-gradient(
+                from var(--border-angle),
+                var(--color-primary),
+                white,
+                var(--color-secondary),
+                white,
+                var(--color-primary)
+        );
+        mask: linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        animation: border-spin 6s linear infinite;
+        pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::before {
+            animation: none;
+        }
     }
 }

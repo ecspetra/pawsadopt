@@ -1,75 +1,95 @@
 import { useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { type AddAnimalInput, addAnimalSchema } from '../lib/validation.ts'
 import {
-    addAnimalSchema,
     ADOPTION_LOCATIONS,
+    ANIMAL_SEXES,
     ANIMAL_TYPES,
     FRIENDLY_GROUPS,
-} from '@cat-shelter/shared'
-import { apiPostForm } from '../lib/api.ts'
-import FormField, { inputClassName } from '../components/Elements/FormField.tsx'
+} from '../lib/constants.ts'
+import { apiDelete, ApiError, apiPost, apiPostForm } from '../lib/api.ts'
+import FormField, {
+    CheckboxField,
+    FormError,
+    FormFieldset,
+    inputClassName,
+} from '../components/Elements/FormField.tsx'
+import { setServerErrors } from '../lib/formErrors.ts'
 import Select from '../components/Elements/Select.tsx'
 import Loader from '../components/Elements/Loader.tsx'
+import type { UploadImageResponse } from '../lib/types.ts'
 
-const formSchema = addAnimalSchema.extend({
-    preferableFood: z.string(),
-    image: z
-        .instanceof(FileList)
-        .refine(
-            (files) => files.length === 0 || files[0].type.startsWith('image/'),
-            'Select an image file',
-        ),
+const toAnimalPayload = ({
+    imgSrc: _files,
+    preferableFood,
+    ...values
+}: AddAnimalInput) => ({
+    ...values,
+    preferableFood: preferableFood
+        .split(',')
+        .map((food) => food.trim())
+        .filter(Boolean),
 })
 
-type AddAnimalFormValues = z.infer<typeof formSchema>
+const addAnimal = async (values: AddAnimalInput) => {
+    const file = values.imgSrc[0]
+    let imgSrc: string | undefined
 
-const toFormData = ({ image, ...values }: AddAnimalFormValues) => {
-    const formData = new FormData()
-    formData.append('name', values.name)
-    formData.append('dateOfBirth', values.dateOfBirth)
-    formData.append('dateOfIntake', values.dateOfIntake)
-    formData.append('type', values.type)
-    formData.append('color', values.color)
-    formData.append('location', values.location)
-    formData.append('price', String(values.price))
-    formData.append(
-        'preferableFood',
-        JSON.stringify(
-            values.preferableFood
-                .split(',')
-                .map((food) => food.trim())
-                .filter(Boolean),
-        ),
-    )
-    formData.append(
-        'friendlyWithAnimals',
-        JSON.stringify(values.friendlyWithAnimals),
-    )
-    formData.append(
-        'friendlyWithGroups',
-        JSON.stringify(values.friendlyWithGroups),
-    )
-    formData.append('description', values.description)
-    formData.append('isNeuteredOrSprayed', String(values.isNeuteredOrSprayed))
-    formData.append('isPlayful', String(values.isPlayful))
-    if (image[0]) {
-        formData.append('image', image[0])
+    if (file) {
+        const formData = new FormData()
+        formData.append('imgSrc', file)
+
+        try {
+            const res = await apiPostForm<UploadImageResponse>(
+                '/uploads',
+                formData,
+            )
+            imgSrc = res.data.imgSrc
+        } catch (error) {
+            // multer errors (not an image, too big) have no field, but they are about the photo
+            if (error instanceof ApiError && error.issues.length === 0) {
+                throw new ApiError(error.message, error.status, [
+                    { path: 'imgSrc', message: error.message },
+                ])
+            }
+            throw error
+        }
     }
-    return formData
+
+    try {
+        return await apiPost('/animals', { ...toAnimalPayload(values), imgSrc })
+    } catch (error) {
+        if (imgSrc) {
+            const fileName = imgSrc.split('/').pop()
+
+            if (fileName) {
+                try {
+                    await apiDelete(`/uploads/${fileName}`)
+                } catch {
+                    // Not critical: the server's hourly cleanup removes it anyway,
+                    // and the user should see the original error, not this one
+                }
+            }
+        }
+        throw error
+    }
 }
+
+const fields = Object.keys(addAnimalSchema.shape)
 
 const AddAnimal = () => {
     const {
         register,
         handleSubmit,
         reset,
+        setError,
         formState: { errors },
-    } = useForm<AddAnimalFormValues>({
-        resolver: zodResolver(formSchema),
+    } = useForm<AddAnimalInput>({
+        resolver: zodResolver(addAnimalSchema),
         defaultValues: {
             type: 'Cat',
+            sex: 'Female',
             location: ADOPTION_LOCATIONS[0],
             price: 0,
             preferableFood: '',
@@ -77,12 +97,15 @@ const AddAnimal = () => {
             friendlyWithGroups: [],
             isNeuteredOrSprayed: false,
             isPlayful: false,
+            isVaccinated: false,
+            isMicrochipped: false,
+            isHouseTrained: false,
         },
     })
 
-    const { mutate, isPending, isSuccess, error } = useMutation({
-        mutationFn: (values: AddAnimalFormValues) =>
-            apiPostForm('/animals', toFormData(values)),
+    const { mutate, isPending, isSuccess } = useMutation({
+        mutationFn: addAnimal,
+        onError: (error) => setServerErrors(error, setError, fields),
         onSuccess: () => reset(),
     })
 
@@ -103,13 +126,13 @@ const AddAnimal = () => {
                     />
                 </FormField>
 
-                <FormField label="Photo" error={errors.image?.message}>
+                <FormField label="Photo" error={errors.imgSrc?.message}>
                     <input
                         type="file"
                         accept="image/*"
-                        aria-invalid={!!errors.image}
+                        aria-invalid={!!errors.imgSrc}
                         className={inputClassName}
-                        {...register('image')}
+                        {...register('imgSrc')}
                     />
                 </FormField>
 
@@ -138,10 +161,20 @@ const AddAnimal = () => {
                 </FormField>
 
                 <FormField label="Type" error={errors.type?.message}>
-                    <Select {...register('type')}>
+                    <Select aria-invalid={!!errors.type} {...register('type')}>
                         {ANIMAL_TYPES.map((type) => (
                             <option key={type} value={type}>
                                 {type}
+                            </option>
+                        ))}
+                    </Select>
+                </FormField>
+
+                <FormField label="Sex" error={errors.sex?.message}>
+                    <Select aria-invalid={!!errors.sex} {...register('sex')}>
+                        {ANIMAL_SEXES.map((sex) => (
+                            <option key={sex} value={sex}>
+                                {sex}
                             </option>
                         ))}
                     </Select>
@@ -157,7 +190,10 @@ const AddAnimal = () => {
                 </FormField>
 
                 <FormField label="Location" error={errors.location?.message}>
-                    <Select {...register('location')}>
+                    <Select
+                        aria-invalid={!!errors.location}
+                        {...register('location')}
+                    >
                         {ADOPTION_LOCATIONS.map((location) => (
                             <option key={location} value={location}>
                                 {location}
@@ -181,13 +217,16 @@ const AddAnimal = () => {
                 >
                     <input
                         type="text"
+                        aria-invalid={!!errors.preferableFood}
                         className={inputClassName}
                         {...register('preferableFood')}
                     />
                 </FormField>
 
-                <fieldset className="flex flex-col gap-2">
-                    <legend className="text-sm">Friendly with (animals)</legend>
+                <FormFieldset
+                    legend="Friendly with (animals)"
+                    error={errors.friendlyWithAnimals?.message}
+                >
                     <div className="flex flex-wrap gap-3">
                         {ANIMAL_TYPES.map((type) => (
                             <label
@@ -203,10 +242,12 @@ const AddAnimal = () => {
                             </label>
                         ))}
                     </div>
-                </fieldset>
+                </FormFieldset>
 
-                <fieldset className="flex flex-col gap-2">
-                    <legend className="text-sm">Friendly with (groups)</legend>
+                <FormFieldset
+                    legend="Friendly with (groups)"
+                    error={errors.friendlyWithGroups?.message}
+                >
                     <div className="flex flex-wrap gap-3">
                         {FRIENDLY_GROUPS.map((group) => (
                             <label
@@ -222,7 +263,7 @@ const AddAnimal = () => {
                             </label>
                         ))}
                     </div>
-                </fieldset>
+                </FormFieldset>
 
                 <FormField
                     label="Description"
@@ -236,18 +277,69 @@ const AddAnimal = () => {
                     />
                 </FormField>
 
-                <label className="flex items-center gap-1.5 text-sm">
+                <CheckboxField
+                    label="Neutered / spayed"
+                    error={errors.isNeuteredOrSprayed?.message}
+                >
                     <input
                         type="checkbox"
+                        aria-invalid={!!errors.isNeuteredOrSprayed}
                         {...register('isNeuteredOrSprayed')}
                     />
-                    Neutered / spayed
-                </label>
+                </CheckboxField>
 
-                <label className="flex items-center gap-1.5 text-sm">
-                    <input type="checkbox" {...register('isPlayful')} />
-                    Playful
-                </label>
+                <CheckboxField
+                    label="Playful"
+                    error={errors.isPlayful?.message}
+                >
+                    <input
+                        type="checkbox"
+                        aria-invalid={!!errors.isPlayful}
+                        {...register('isPlayful')}
+                    />
+                </CheckboxField>
+
+                <CheckboxField
+                    label="Vaccinated"
+                    error={errors.isVaccinated?.message}
+                >
+                    <input
+                        type="checkbox"
+                        aria-invalid={!!errors.isVaccinated}
+                        {...register('isVaccinated')}
+                    />
+                </CheckboxField>
+
+                <CheckboxField
+                    label="Microchipped"
+                    error={errors.isMicrochipped?.message}
+                >
+                    <input
+                        type="checkbox"
+                        aria-invalid={!!errors.isMicrochipped}
+                        {...register('isMicrochipped')}
+                    />
+                </CheckboxField>
+
+                <CheckboxField
+                    label="House Trained"
+                    error={errors.isHouseTrained?.message}
+                >
+                    <input
+                        type="checkbox"
+                        aria-invalid={!!errors.isHouseTrained}
+                        {...register('isHouseTrained')}
+                    />
+                </CheckboxField>
+
+                <FormField label="Size (lbs)" error={errors.size?.message}>
+                    <input
+                        type="number"
+                        aria-invalid={!!errors.size}
+                        className={inputClassName}
+                        {...register('size', { valueAsNumber: true })}
+                    />
+                </FormField>
 
                 <button
                     type="submit"
@@ -256,11 +348,7 @@ const AddAnimal = () => {
                 >
                     {isPending ? <Loader /> : 'Add animal'}
                 </button>
-                {error && (
-                    <p role="alert" className="text-sm">
-                        {error.message}
-                    </p>
-                )}
+                <FormError errors={errors} />
                 {isSuccess && (
                     <p role="status" className="text-sm">
                         Animal added successfully.

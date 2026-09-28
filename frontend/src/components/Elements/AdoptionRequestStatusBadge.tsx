@@ -5,7 +5,7 @@ import {
     faCircleXmark,
     faClock,
 } from '@fortawesome/free-regular-svg-icons'
-import type { AdoptionRequestStatus } from '@cat-shelter/shared'
+import type { AdoptionRequestStatus } from '../../lib/constants.ts'
 
 const statusConfig: Record<
     AdoptionRequestStatus,
@@ -16,7 +16,7 @@ const statusConfig: Record<
         icon: faClock,
     },
     Approved: {
-        classes: 'bg-primary/10 text-primary border-primary/20',
+        classes: 'bg-primary/10 text-blue border-blue/20',
         icon: faCircleCheck,
     },
     Rejected: {

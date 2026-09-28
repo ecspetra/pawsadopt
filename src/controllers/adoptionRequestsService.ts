@@ -1,5 +1,5 @@
 import { prisma } from '../config/db.ts'
-import type { AdoptionRequestStatus } from '@cat-shelter/shared'
+import type { AdoptionRequestStatus } from '../constants.ts'
 
 type FindAdoptionRequestsParams = {
     status?: AdoptionRequestStatus[]

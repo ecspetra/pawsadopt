@@ -6,8 +6,10 @@ import {
     getAllUsers,
 } from '../controllers/adminController.ts'
 import { validateBody, validateQuery } from '../middleware/validate.ts'
-import { getAllAdoptionRequestsQuery } from '../schemas/adoptionRequests.ts'
-import { answerAdoptionRequestSchema } from '@cat-shelter/shared'
+import {
+    answerAdoptionRequestSchema,
+    getAllAdoptionRequestsQuery,
+} from '../validators/adoptionRequests.ts'
 import { answerAdoptionRequest } from '../controllers/adoptionRequestsController.ts'
 
 const router = express.Router()

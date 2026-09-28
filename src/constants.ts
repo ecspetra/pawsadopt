@@ -31,6 +31,10 @@ export const ANIMAL_TYPES = [
 
 export type AnimalType = (typeof ANIMAL_TYPES)[number]
 
+export const ANIMAL_SEXES = ['Male', 'Female'] as const
+
+export type AnimalSex = (typeof ANIMAL_SEXES)[number]
+
 export const FRIENDLY_GROUPS = ['People', 'Children'] as const
 
 export type FriendlyGroup = (typeof FRIENDLY_GROUPS)[number]

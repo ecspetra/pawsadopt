@@ -50,16 +50,26 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
                 <Button
                     onClick={handleInnerClick(() => toggleFavorite(animal.id))}
                     isDisabled={isPending}
-                    className="absolute right-3 top-3"
+                    classNames="absolute right-3 top-3"
                     variant="secondaryIcon"
                     size="small"
-                >
-                    {animal.isInFavoriteListForCurrentUser ? (
-                        <FontAwesomeIcon icon={faHeart} className="text-red" />
-                    ) : (
-                        <FontAwesomeIcon icon={faHeartRegular} />
-                    )}
-                </Button>
+                    icon={
+                        animal.isInFavoriteListForCurrentUser
+                            ? faHeart
+                            : faHeartRegular
+                    }
+                    iconClassName={
+                        animal.isInFavoriteListForCurrentUser
+                            ? 'text-red'
+                            : undefined
+                    }
+                    aria-label={
+                        animal.isInFavoriteListForCurrentUser
+                            ? `Remove ${animal.name} from favorites`
+                            : `Add ${animal.name} to favorites`
+                    }
+                    aria-pressed={animal.isInFavoriteListForCurrentUser}
+                />
             </div>
             <div className="p-4 flex flex-col grow">
                 <div className="flex items-start justify-between">
@@ -79,7 +89,7 @@ const AnimalCard = ({ animal }: AnimalCardProps) => {
                     onClick={handleInnerClick(() =>
                         navigate(`${animalPath}/apply-to-adopt`),
                     )}
-                    className="mt-auto text-center"
+                    classNames="mt-auto text-center"
                     isDisabled={animal.isInAdoptionListForCurrentUser}
                 >
                     {animal.isInAdoptionListForCurrentUser

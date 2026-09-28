@@ -33,8 +33,14 @@ export const sizeStyles: Record<ButtonVariant, Record<ButtonSize, string>> = {
     secondary: { large: 'px-6 h-12 text-base', small: 'px-4 py-1 text-sm' },
     secondaryIcon: { large: 'size-12 text-xl', small: 'size-10 text-xl' },
     tertiary: { large: 'px-6 h-12 text-base', small: 'px-4 py-1 text-sm' },
-    text: { large: 'px-6 text-base', small: 'px-4 text-sm' },
+    text: { large: 'text-base', small: 'text-sm' },
     icon: { large: 'size-8 text-xl', small: 'size-8 text-base' },
+}
+
+export const iconSizeStyles: Partial<
+    Record<ButtonVariant, Partial<Record<ButtonSize, string>>>
+> = {
+    secondary: { large: 'text-lg' },
 }
 
 export const getButtonClassName = (
