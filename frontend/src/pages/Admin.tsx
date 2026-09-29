@@ -7,7 +7,6 @@ import {
 import AdminStatistics from '../components/AdminStatistics.tsx'
 import AnimalsTable from '../components/AnimalsTable.tsx'
 import { useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
     faCampground,
     faCat,
@@ -16,6 +15,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import AdoptionRequestsCollection from '../components/AdoptionRequestsCollection.tsx'
 import Loader from '../components/Elements/Loader.tsx'
+import Tabs, { type Tab } from '../components/Elements/Tabs.tsx'
+import { useSearchParams } from 'react-router'
 
 const StatisticsSection = () => {
     const { data } = useQuery(adminStatisticsOptions())
@@ -24,26 +25,26 @@ const StatisticsSection = () => {
         {
             name: 'Active Residents',
             count: data?.allAnimalsCount ?? 0,
-            icon: <FontAwesomeIcon icon={faCampground} className="text-xl" />,
+            icon: faCampground,
             description: 'Total animals currently in care',
         },
         {
             name: 'Cats',
             count: data?.catsCount ?? 0,
-            icon: <FontAwesomeIcon icon={faCat} className="text-xl" />,
-            description: 'Total animals currently in care',
+            icon: faCat,
+            description: `${data?.catsAdoptionRequestsCount ?? 0} awaiting adoption processing`,
         },
         {
             name: 'Dogs',
             count: data?.dogsCount ?? 0,
-            icon: <FontAwesomeIcon icon={faDog} className="text-xl" />,
-            description: 'Total animals currently in care',
+            icon: faDog,
+            description: `${data?.dogsAdoptionRequestsCount ?? 0} awaiting adoption processing`,
         },
         {
             name: 'Pending Adoptions',
             count: data?.pendingAdoptionRequestsCount ?? 0,
-            icon: <FontAwesomeIcon icon={faFolderOpen} className="text-xl" />,
-            description: 'Total animals currently in care',
+            icon: faFolderOpen,
+            description: 'Awaiting adoption processing',
         },
     ]
 
@@ -85,6 +86,7 @@ const AdoptionRequestsSection = () => {
         <>
             <div>
                 <AdoptionRequestsCollection
+                    isGridLayout
                     adoptionRequests={adoptionRequests}
                     isPending={isPending}
                     error={error}
@@ -114,12 +116,35 @@ const AdoptionRequestsSection = () => {
     )
 }
 
-const Admin = () => (
-    <div>
-        <AdoptionRequestsSection />
-        <StatisticsSection />
-        <AnimalsSection />
-    </div>
-)
+type AdminTab = 'animals' | 'requests'
+
+const tabs: Tab<AdminTab>[] = [
+    { id: 'animals', label: 'Animals', content: <AnimalsSection /> },
+    {
+        id: 'requests',
+        label: 'Adoption requests',
+        content: <AdoptionRequestsSection />,
+    },
+]
+
+const Admin = () => {
+    const [searchParams, setSearchParams] = useSearchParams()
+    const tab: AdminTab =
+        searchParams.get('tab') === 'requests' ? 'requests' : 'animals'
+
+    return (
+        <div className="flex flex-col gap-12">
+            <StatisticsSection />
+            <Tabs
+                label="Admin sections"
+                tabs={tabs}
+                value={tab}
+                onChange={(id) =>
+                    setSearchParams({ tab: id }, { replace: true })
+                }
+            />
+        </div>
+    )
+}
 
 export default Admin

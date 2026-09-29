@@ -4,7 +4,7 @@ import type {
     AnimalSex,
     AnimalType,
 } from './constants.ts'
-import type { ReactNode } from 'react'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
 export interface AuthUser {
     id: string
@@ -90,7 +90,7 @@ export interface AdoptionListItem {
 export interface StatisticsItem {
     name: string
     count: number
-    icon: ReactNode
+    icon: IconDefinition
     description: string
 }
 

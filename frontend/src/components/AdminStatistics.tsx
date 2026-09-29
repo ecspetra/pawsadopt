@@ -9,7 +9,7 @@ const AdminStatistics = ({ statistics }: AdminStatisticsProps) => {
     return (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {statistics.map((card) => (
-                <AdminStatisticsCard card={card} />
+                <AdminStatisticsCard key={card.name} card={card} />
             ))}
         </div>
     )

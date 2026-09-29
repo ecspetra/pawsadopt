@@ -48,7 +48,7 @@ const ApplyToAdopt = () => {
     if (animalError) return <p role="alert">Could not load this animal.</p>
 
     return (
-        <div className="mx-auto max-w-xl">
+        <div className="mx-auto max-w-xl w-full">
             <Link
                 to={`/animals/${id}`}
                 className="mb-12 inline-block text-sm font-medium"

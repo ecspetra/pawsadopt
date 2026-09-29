@@ -8,6 +8,8 @@ import {
     ANIMAL_SORT_OPTIONS,
     ANIMAL_TYPES,
     FRIENDLY_GROUPS,
+    IMAGE_MIME_TYPES,
+    MAX_IMAGE_SIZE,
     SIZE_GROUPS,
 } from './constants.ts'
 
@@ -122,8 +124,13 @@ export const addAnimalSchema = z.object({
     imgSrc: z
         .instanceof(FileList)
         .refine(
-            (files) => files.length === 0 || files[0].type.startsWith('image/'),
-            'Select an image file',
+            (files) =>
+                files.length === 0 || IMAGE_MIME_TYPES.includes(files[0].type),
+            'Select a JPG, PNG or WebP image',
+        )
+        .refine(
+            (files) => files.length === 0 || files[0].size <= MAX_IMAGE_SIZE,
+            'The photo must be 5 MB or smaller',
         ),
 })
 

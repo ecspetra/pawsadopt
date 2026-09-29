@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { connectDB, disconnectDB } from './config/db.ts'
 import routes from './routes/routes.ts'
 import { cleanupTmpUploads } from './utils/uploads.ts'
+import { IMAGE_TYPE_ERROR } from './constants.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const frontendDist = path.join(__dirname, '../frontend/dist')
@@ -40,7 +41,7 @@ app.use((req, res, next) => {
 app.use(
     '/api',
     (error: Error, req: Request, res: Response, next: NextFunction) => {
-        if (error instanceof multer.MulterError || error.message === 'Only image files are allowed') {
+        if (error instanceof multer.MulterError || error.message === IMAGE_TYPE_ERROR) {
             return res.status(400).json({ error: error.message })
         }
         console.error(error)

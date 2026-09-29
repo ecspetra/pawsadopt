@@ -14,7 +14,7 @@ const ActionStatus = () => {
     return (
         <div
             role={status === 'error' ? 'alert' : 'status'}
-            className="mx-auto max-w-md text-center"
+            className="mx-auto max-w-md text-center h-full flex-1 flex flex-col items-center justify-center"
         >
             {icon && <FontAwesomeIcon icon={icon} className="mb-4 text-5xl" />}
             <Title titleVariant="h1" classNames="mb-4 text-center">

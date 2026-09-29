@@ -5,7 +5,11 @@ interface ContainerProps {
 }
 
 const Container: FC<ContainerProps> = ({ children }) => {
-    return <div className="max-w-6xl w-full mx-auto px-4">{children}</div>
+    return (
+        <div className="max-w-6xl w-full h-full flex-1 flex flex-col mx-auto px-4">
+            {children}
+        </div>
+    )
 }
 
 export default Container

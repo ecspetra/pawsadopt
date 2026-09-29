@@ -4,19 +4,13 @@ import AdoptionRequestCard from './AdoptionRequestCard.tsx'
 
 interface AdoptionRequestsListProps {
     adoptionRequests: AdoptionListItem[]
-    isGridLayout?: boolean
 }
 
 const AdoptionRequestsList = ({
     adoptionRequests,
-    isGridLayout = false,
 }: AdoptionRequestsListProps) => {
-    const listClassNames = isGridLayout
-        ? 'grid grid-cols-1 gap-3 sm:grid-cols-2'
-        : 'flex flex-col gap-4'
-
     return (
-        <ul className={listClassNames}>
+        <ul className="flex flex-col gap-4">
             {adoptionRequests.map((adoptionRequest) => (
                 <li key={adoptionRequest.id}>
                     <AdoptionRequestCard adoptionRequest={adoptionRequest} />

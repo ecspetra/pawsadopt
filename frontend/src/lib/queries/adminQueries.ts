@@ -20,7 +20,9 @@ export const adminStatisticsOptions = () =>
                     statistics: {
                         allAnimalsCount: number
                         catsCount: number
+                        catsAdoptionRequestsCount: number
                         dogsCount: number
+                        dogsAdoptionRequestsCount: number
                         pendingAdoptionRequestsCount: number
                     }
                 }

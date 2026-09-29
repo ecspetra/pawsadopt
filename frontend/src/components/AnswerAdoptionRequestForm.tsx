@@ -5,10 +5,7 @@ import {
     answerAdoptionRequestSchema,
 } from '../lib/validation.ts'
 import Button from './Elements/Button.tsx'
-import FormField, {
-    FormError,
-    inputClassName,
-} from './Elements/FormField.tsx'
+import FormField, { FormError, inputClassName } from './Elements/FormField.tsx'
 import { setServerErrors } from '../lib/formErrors.ts'
 import Select from './Elements/Select.tsx'
 import { useModal } from '../lib/modal.ts'
@@ -69,7 +66,7 @@ const AnswerAdoptionRequestForm = ({
                     rows={4}
                     placeholder="Explain your decision to the applicant"
                     aria-invalid={!!errors.reviewNote}
-                    className={inputClassName}
+                    className={`${inputClassName} h-[150px] resize-none`}
                     {...register('reviewNote')}
                 />
             </FormField>

@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type AddAnimalInput, addAnimalSchema } from '../lib/validation.ts'
@@ -7,18 +7,24 @@ import {
     ANIMAL_SEXES,
     ANIMAL_TYPES,
     FRIENDLY_GROUPS,
+    IMAGE_MIME_TYPES,
 } from '../lib/constants.ts'
 import { apiDelete, ApiError, apiPost, apiPostForm } from '../lib/api.ts'
+import type { ReactNode } from 'react'
 import FormField, {
-    CheckboxField,
     FormError,
     FormFieldset,
     inputClassName,
 } from '../components/Elements/FormField.tsx'
+import FilterPill from '../components/Elements/FilterPill.tsx'
 import { setServerErrors } from '../lib/formErrors.ts'
 import Select from '../components/Elements/Select.tsx'
 import Loader from '../components/Elements/Loader.tsx'
 import type { UploadImageResponse } from '../lib/types.ts'
+import Title from '../components/Elements/Title.tsx'
+import Button from '../components/Elements/Button.tsx'
+import FileDropzone from '../components/Elements/FileDropzone.tsx'
+import DateInput from '../components/Elements/DateInput.tsx'
 
 const toAnimalPayload = ({
     imgSrc: _files,
@@ -78,12 +84,39 @@ const addAnimal = async (values: AddAnimalInput) => {
 
 const fields = Object.keys(addAnimalSchema.shape)
 
+const careFlags = [
+    { name: 'isVaccinated', label: 'Vaccinated' },
+    { name: 'isNeuteredOrSprayed', label: 'Neutered / spayed' },
+    { name: 'isMicrochipped', label: 'Microchipped' },
+    { name: 'isHouseTrained', label: 'House trained' },
+    { name: 'isPlayful', label: 'Playful' },
+] as const
+
+interface FormSectionProps {
+    title: string
+    description?: string
+    children: ReactNode
+}
+
+const FormSection = ({ title, description, children }: FormSectionProps) => (
+    <section className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6">
+        <div className="flex flex-col gap-1">
+            <Title titleVariant="h3">{title}</Title>
+            {description && (
+                <p className="text-sm text-neutral-500">{description}</p>
+            )}
+        </div>
+        {children}
+    </section>
+)
+
 const AddAnimal = () => {
     const {
         register,
         handleSubmit,
         reset,
         setError,
+        control,
         formState: { errors },
     } = useForm<AddAnimalInput>({
         resolver: zodResolver(addAnimalSchema),
@@ -103,6 +136,8 @@ const AddAnimal = () => {
         },
     })
 
+    const photo = useWatch({ control, name: 'imgSrc' })?.[0]
+
     const { mutate, isPending, isSuccess } = useMutation({
         mutationFn: addAnimal,
         onError: (error) => setServerErrors(error, setError, fields),
@@ -110,250 +145,243 @@ const AddAnimal = () => {
     })
 
     return (
-        <div className="mx-auto max-w-lg px-4 py-16">
-            <h1 className="mb-6 text-2xl font-semibold">Add an animal</h1>
+        <div className="mx-auto flex max-w-3xl flex-col gap-8">
+            <div className="flex flex-col gap-2">
+                <Title titleVariant="h1">Add an animal</Title>
+                <p className="text-neutral-500">
+                    Fill in the details to list a new animal for adoption.
+                </p>
+            </div>
             <form
                 onSubmit={handleSubmit((values) => mutate(values))}
                 noValidate
-                className="flex flex-col gap-4"
+                className="flex flex-col gap-6"
             >
-                <FormField label="Name" error={errors.name?.message}>
-                    <input
-                        type="text"
-                        aria-invalid={!!errors.name}
-                        className={inputClassName}
-                        {...register('name')}
-                    />
-                </FormField>
-
-                <FormField label="Photo" error={errors.imgSrc?.message}>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        aria-invalid={!!errors.imgSrc}
-                        className={inputClassName}
-                        {...register('imgSrc')}
-                    />
-                </FormField>
-
-                <FormField
-                    label="Date of birth"
-                    error={errors.dateOfBirth?.message}
+                <FormSection
+                    title="Photo"
+                    description="A clear, friendly photo helps the animal find a home faster."
                 >
-                    <input
-                        type="date"
-                        aria-invalid={!!errors.dateOfBirth}
-                        className={inputClassName}
-                        {...register('dateOfBirth')}
-                    />
-                </FormField>
+                    <FormField error={errors.imgSrc?.message}>
+                        <FileDropzone
+                            accept={IMAGE_MIME_TYPES.join(',')}
+                            aria-invalid={!!errors.imgSrc}
+                            aria-label="Photo"
+                            file={photo}
+                            {...register('imgSrc')}
+                        />
+                    </FormField>
+                </FormSection>
 
-                <FormField
-                    label="Date of intake"
-                    error={errors.dateOfIntake?.message}
+                <FormSection title="Basic information">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FormField
+                            label="Name"
+                            error={errors.name?.message}
+                            classNames="sm:col-span-2"
+                        >
+                            <input
+                                type="text"
+                                aria-invalid={!!errors.name}
+                                className={inputClassName}
+                                {...register('name')}
+                            />
+                        </FormField>
+                        <FormField label="Type" error={errors.type?.message}>
+                            <Select
+                                aria-invalid={!!errors.type}
+                                {...register('type')}
+                            >
+                                {ANIMAL_TYPES.map((type) => (
+                                    <option key={type} value={type}>
+                                        {type}
+                                    </option>
+                                ))}
+                            </Select>
+                        </FormField>
+                        <FormField label="Sex" error={errors.sex?.message}>
+                            <Select
+                                aria-invalid={!!errors.sex}
+                                {...register('sex')}
+                            >
+                                {ANIMAL_SEXES.map((sex) => (
+                                    <option key={sex} value={sex}>
+                                        {sex}
+                                    </option>
+                                ))}
+                            </Select>
+                        </FormField>
+                        <FormField
+                            label="Date of birth"
+                            error={errors.dateOfBirth?.message}
+                        >
+                            <DateInput
+                                aria-invalid={!!errors.dateOfBirth}
+                                {...register('dateOfBirth')}
+                            />
+                        </FormField>
+                        <FormField
+                            label="Date of intake"
+                            error={errors.dateOfIntake?.message}
+                        >
+                            <DateInput
+                                aria-invalid={!!errors.dateOfIntake}
+                                {...register('dateOfIntake')}
+                            />
+                        </FormField>
+                        <FormField label="Color" error={errors.color?.message}>
+                            <input
+                                type="text"
+                                placeholder="e.g. Ginger tabby"
+                                aria-invalid={!!errors.color}
+                                className={inputClassName}
+                                {...register('color')}
+                            />
+                        </FormField>
+                        <FormField
+                            label="Size (lbs)"
+                            error={errors.size?.message}
+                        >
+                            <input
+                                type="number"
+                                min={1}
+                                aria-invalid={!!errors.size}
+                                className={inputClassName}
+                                {...register('size', { valueAsNumber: true })}
+                            />
+                        </FormField>
+                    </div>
+                </FormSection>
+
+                <FormSection title="Adoption">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FormField
+                            label="Location"
+                            error={errors.location?.message}
+                        >
+                            <Select
+                                aria-invalid={!!errors.location}
+                                {...register('location')}
+                            >
+                                {ADOPTION_LOCATIONS.map((location) => (
+                                    <option key={location} value={location}>
+                                        {location}
+                                    </option>
+                                ))}
+                            </Select>
+                        </FormField>
+                        <FormField
+                            label="Adoption fee ($)"
+                            error={errors.price?.message}
+                        >
+                            <input
+                                type="number"
+                                min={0}
+                                aria-invalid={!!errors.price}
+                                className={inputClassName}
+                                {...register('price', { valueAsNumber: true })}
+                            />
+                        </FormField>
+                    </div>
+                </FormSection>
+
+                <FormSection
+                    title="Health & personality"
+                    description="Select everything that applies."
                 >
-                    <input
-                        type="date"
-                        aria-invalid={!!errors.dateOfIntake}
-                        className={inputClassName}
-                        {...register('dateOfIntake')}
-                    />
-                </FormField>
-
-                <FormField label="Type" error={errors.type?.message}>
-                    <Select aria-invalid={!!errors.type} {...register('type')}>
-                        {ANIMAL_TYPES.map((type) => (
-                            <option key={type} value={type}>
-                                {type}
-                            </option>
-                        ))}
-                    </Select>
-                </FormField>
-
-                <FormField label="Sex" error={errors.sex?.message}>
-                    <Select aria-invalid={!!errors.sex} {...register('sex')}>
-                        {ANIMAL_SEXES.map((sex) => (
-                            <option key={sex} value={sex}>
-                                {sex}
-                            </option>
-                        ))}
-                    </Select>
-                </FormField>
-
-                <FormField label="Color" error={errors.color?.message}>
-                    <input
-                        type="text"
-                        aria-invalid={!!errors.color}
-                        className={inputClassName}
-                        {...register('color')}
-                    />
-                </FormField>
-
-                <FormField label="Location" error={errors.location?.message}>
-                    <Select
-                        aria-invalid={!!errors.location}
-                        {...register('location')}
+                    <FormFieldset legend="Health & behavior">
+                        <div className="flex flex-wrap gap-2">
+                            {careFlags.map(({ name, label }) => (
+                                <FilterPill
+                                    key={name}
+                                    label={label}
+                                    inputProps={register(name)}
+                                />
+                            ))}
+                        </div>
+                    </FormFieldset>
+                    <FormFieldset
+                        legend="Friendly with animals"
+                        error={errors.friendlyWithAnimals?.message}
                     >
-                        {ADOPTION_LOCATIONS.map((location) => (
-                            <option key={location} value={location}>
-                                {location}
-                            </option>
-                        ))}
-                    </Select>
-                </FormField>
-
-                <FormField label="Price" error={errors.price?.message}>
-                    <input
-                        type="number"
-                        aria-invalid={!!errors.price}
-                        className={inputClassName}
-                        {...register('price', { valueAsNumber: true })}
-                    />
-                </FormField>
-
-                <FormField
-                    label="Preferable food (comma separated)"
-                    error={errors.preferableFood?.message}
-                >
-                    <input
-                        type="text"
-                        aria-invalid={!!errors.preferableFood}
-                        className={inputClassName}
-                        {...register('preferableFood')}
-                    />
-                </FormField>
-
-                <FormFieldset
-                    legend="Friendly with (animals)"
-                    error={errors.friendlyWithAnimals?.message}
-                >
-                    <div className="flex flex-wrap gap-3">
-                        {ANIMAL_TYPES.map((type) => (
-                            <label
-                                key={type}
-                                className="flex items-center gap-1.5 text-sm"
-                            >
-                                <input
-                                    type="checkbox"
-                                    value={type}
-                                    {...register('friendlyWithAnimals')}
+                        <div className="flex flex-wrap gap-2">
+                            {ANIMAL_TYPES.map((type) => (
+                                <FilterPill
+                                    key={type}
+                                    label={type}
+                                    inputProps={{
+                                        value: type,
+                                        ...register('friendlyWithAnimals'),
+                                    }}
                                 />
-                                {type}
-                            </label>
-                        ))}
-                    </div>
-                </FormFieldset>
-
-                <FormFieldset
-                    legend="Friendly with (groups)"
-                    error={errors.friendlyWithGroups?.message}
-                >
-                    <div className="flex flex-wrap gap-3">
-                        {FRIENDLY_GROUPS.map((group) => (
-                            <label
-                                key={group}
-                                className="flex items-center gap-1.5 text-sm"
-                            >
-                                <input
-                                    type="checkbox"
-                                    value={group}
-                                    {...register('friendlyWithGroups')}
+                            ))}
+                        </div>
+                    </FormFieldset>
+                    <FormFieldset
+                        legend="Friendly with people"
+                        error={errors.friendlyWithGroups?.message}
+                    >
+                        <div className="flex flex-wrap gap-2">
+                            {FRIENDLY_GROUPS.map((group) => (
+                                <FilterPill
+                                    key={group}
+                                    label={group}
+                                    inputProps={{
+                                        value: group,
+                                        ...register('friendlyWithGroups'),
+                                    }}
                                 />
-                                {group}
-                            </label>
-                        ))}
+                            ))}
+                        </div>
+                    </FormFieldset>
+                    <FormField
+                        label="Preferable food"
+                        error={errors.preferableFood?.message}
+                    >
+                        <input
+                            type="text"
+                            placeholder="Separate with commas, e.g. Chicken, Tuna"
+                            aria-invalid={!!errors.preferableFood}
+                            className={inputClassName}
+                            {...register('preferableFood')}
+                        />
+                    </FormField>
+                </FormSection>
+
+                <FormSection
+                    title="Description"
+                    description="Tell adopters about their story, habits and what kind of home would suit them."
+                >
+                    <FormField error={errors.description?.message}>
+                        <textarea
+                            rows={6}
+                            aria-label="Description"
+                            aria-invalid={!!errors.description}
+                            className={`${inputClassName} h-auto resize-y`}
+                            {...register('description')}
+                        />
+                    </FormField>
+                </FormSection>
+
+                <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between">
+                    <Button
+                        type="submit"
+                        isDisabled={isPending}
+                        classNames="sm:min-w-48"
+                    >
+                        {isPending ? <Loader /> : 'Add animal'}
+                    </Button>
+                    <div>
+                        <FormError errors={errors} />
+                        {isSuccess && (
+                            <p
+                                role="status"
+                                className="rounded-xl bg-primary-light px-4 py-3 text-sm"
+                            >
+                                Animal added successfully.
+                            </p>
+                        )}
                     </div>
-                </FormFieldset>
-
-                <FormField
-                    label="Description"
-                    error={errors.description?.message}
-                >
-                    <textarea
-                        rows={4}
-                        aria-invalid={!!errors.description}
-                        className={inputClassName}
-                        {...register('description')}
-                    />
-                </FormField>
-
-                <CheckboxField
-                    label="Neutered / spayed"
-                    error={errors.isNeuteredOrSprayed?.message}
-                >
-                    <input
-                        type="checkbox"
-                        aria-invalid={!!errors.isNeuteredOrSprayed}
-                        {...register('isNeuteredOrSprayed')}
-                    />
-                </CheckboxField>
-
-                <CheckboxField
-                    label="Playful"
-                    error={errors.isPlayful?.message}
-                >
-                    <input
-                        type="checkbox"
-                        aria-invalid={!!errors.isPlayful}
-                        {...register('isPlayful')}
-                    />
-                </CheckboxField>
-
-                <CheckboxField
-                    label="Vaccinated"
-                    error={errors.isVaccinated?.message}
-                >
-                    <input
-                        type="checkbox"
-                        aria-invalid={!!errors.isVaccinated}
-                        {...register('isVaccinated')}
-                    />
-                </CheckboxField>
-
-                <CheckboxField
-                    label="Microchipped"
-                    error={errors.isMicrochipped?.message}
-                >
-                    <input
-                        type="checkbox"
-                        aria-invalid={!!errors.isMicrochipped}
-                        {...register('isMicrochipped')}
-                    />
-                </CheckboxField>
-
-                <CheckboxField
-                    label="House Trained"
-                    error={errors.isHouseTrained?.message}
-                >
-                    <input
-                        type="checkbox"
-                        aria-invalid={!!errors.isHouseTrained}
-                        {...register('isHouseTrained')}
-                    />
-                </CheckboxField>
-
-                <FormField label="Size (lbs)" error={errors.size?.message}>
-                    <input
-                        type="number"
-                        aria-invalid={!!errors.size}
-                        className={inputClassName}
-                        {...register('size', { valueAsNumber: true })}
-                    />
-                </FormField>
-
-                <button
-                    type="submit"
-                    disabled={isPending}
-                    className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium disabled:opacity-50"
-                >
-                    {isPending ? <Loader /> : 'Add animal'}
-                </button>
-                <FormError errors={errors} />
-                {isSuccess && (
-                    <p role="status" className="text-sm">
-                        Animal added successfully.
-                    </p>
-                )}
+                </div>
             </form>
         </div>
     )

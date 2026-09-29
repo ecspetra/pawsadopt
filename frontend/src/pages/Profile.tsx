@@ -3,15 +3,12 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
+    faCamera,
     faEnvelope,
     faPenToSquare,
     faUser,
 } from '@fortawesome/free-regular-svg-icons'
-import {
-    useCurrentUser,
-    useLogout,
-    useRefreshCurrentUser,
-} from '../lib/auth.ts'
+import { useCurrentUser, useRefreshCurrentUser } from '../lib/auth.ts'
 import type { AuthUser, UploadImageResponse } from '../lib/types.ts'
 import { currentUserAdoptionRequestsQueryOptions } from '../lib/queries/userProfileQueries.ts'
 import AdoptionRequestsCollection from '../components/AdoptionRequestsCollection.tsx'
@@ -24,6 +21,7 @@ import { useModal } from '../lib/modal.ts'
 import DeleteAccountForm from '../components/DeleteAccountForm.tsx'
 import { apiPatch, apiPostForm } from '../lib/api.ts'
 import { FormError } from '../components/Elements/FormField.tsx'
+import UserProfileIcon from '../components/Elements/UserProfileIcon.tsx'
 
 const formatMemberSince = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {
@@ -59,7 +57,6 @@ const ProfileSummary = ({
     const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`
 
     const { openModal } = useModal()
-    const { mutate: logout } = useLogout()
     const refreshCurrentUser = useRefreshCurrentUser()
 
     const { mutate, isPending, error } = useMutation({
@@ -90,35 +87,34 @@ const ProfileSummary = ({
             className="flex flex-col items-center justify-center text-center w-full"
         >
             <div className="flex flex-col gap-6 items-center justify-center text-center w-full rounded-3xl border border-neutral-200 bg-white p-8 mb-6">
-                <span
-                    aria-hidden="true"
-                    className="flex size-32 items-center justify-center rounded-full bg-primary-light text-4xl font-medium tracking-wide"
-                >
-                    {user.imgSrc ? (
-                        <img src={user.imgSrc} alt={initials.toUpperCase()} />
-                    ) : (
-                        initials.toUpperCase()
-                    )}
-                </span>
-                <label
-                    htmlFor="userProfileImageUpload"
-                    className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-neutral-200"
-                >
-                    <FontAwesomeIcon icon={faPenToSquare} />
-                    <span className="sr-only">Change photo</span>
-                </label>
-                <input
-                    type="file"
-                    id="userProfileImageUpload"
-                    accept="image/*"
-                    disabled={isPending}
-                    className="sr-only size-10 bg-neutral-200 rounded-full cursor-pointer object-cover"
-                    onChange={(event) => {
-                        const file = event.target.files?.[0]
-                        if (file) mutate(file)
-                        event.target.value = ''
-                    }}
-                />
+                <div className="relative">
+                    <UserProfileIcon isLargeSize />
+                    <div className="absolute right-0 bottom-0">
+                        <label
+                            htmlFor="userProfileImageUpload"
+                            className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-neutral-200 hover:bg-neutral-300 duration-300"
+                        >
+                            <FontAwesomeIcon
+                                icon={faCamera}
+                                className="text-lg"
+                            />
+                            <span className="sr-only">Change photo</span>
+                        </label>
+                        <input
+                            type="file"
+                            id="userProfileImageUpload"
+                            accept="image/*"
+                            disabled={isPending}
+                            className="sr-only"
+                            onChange={(event) => {
+                                const file = event.target.files?.[0]
+                                if (file) mutate(file)
+                                event.target.value = ''
+                            }}
+                        />
+                    </div>
+                </div>
+
                 <FormError message={error?.message} />
                 <div>
                     <Title titleVariant="h2">
@@ -144,11 +140,9 @@ const ProfileSummary = ({
                     <Button
                         variant="secondary"
                         onClick={openDeleteAccountModal}
+                        classNames="text-red"
                     >
                         Delete Account
-                    </Button>
-                    <Button variant="secondary" onClick={() => logout()}>
-                        Logout
                     </Button>
                 </div>
             </div>

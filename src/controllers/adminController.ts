@@ -28,8 +28,20 @@ const getAdminStatistics = async (req: Request, res: Response) => {
         where: { type: AnimalType.Cat },
     })
 
+    const catsAdoptionRequestsCount = await prisma.adoptionListItem.count({
+        where: {
+            animal: { type: AnimalType.Cat },
+        },
+    })
+
     const dogsCount = await prisma.animal.count({
         where: { type: AnimalType.Dog },
+    })
+
+    const dogsAdoptionRequestsCount = await prisma.adoptionListItem.count({
+        where: {
+            animal: { type: AnimalType.Dog },
+        },
     })
 
     const pendingAdoptionRequestsCount = await prisma.adoptionListItem.count({
@@ -42,7 +54,9 @@ const getAdminStatistics = async (req: Request, res: Response) => {
             statistics: {
                 allAnimalsCount,
                 catsCount,
+                catsAdoptionRequestsCount,
                 dogsCount,
+                dogsAdoptionRequestsCount,
                 pendingAdoptionRequestsCount,
             },
         },

@@ -27,7 +27,7 @@ const App = () => {
             <ModalProvider>
                 <div className="flex min-h-screen flex-col bg-white">
                     <Header />
-                    <main className="flex flex-col justify-center items-start flex-1 py-12">
+                    <main className="flex flex-col justify-start items-start flex-1 py-12">
                         <Container>
                             <Routes>
                                 <Route path="/" element={<Home />} />

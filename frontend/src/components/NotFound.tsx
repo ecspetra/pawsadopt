@@ -14,7 +14,7 @@ const NotFound = ({
     description = 'The page you are looking for doesn’t exist or has been moved.',
     action = { label: 'Back to home', to: '/' },
 }: NotFoundProps) => (
-    <div className="mx-auto max-w-md text-center">
+    <div className="mx-auto max-w-md text-center h-full flex-1 flex flex-col items-center justify-center">
         <p
             aria-hidden="true"
             className="mb-4 flex items-center justify-center gap-1 text-7xl font-semibold text-primary"
