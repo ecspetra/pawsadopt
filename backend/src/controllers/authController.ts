@@ -127,7 +127,7 @@ const forgotPassword = async (req: Request, res: Response) => {
             email: email,
         },
     })
-    console.log(user)
+
     if (user) {
         const token = crypto.randomBytes(32).toString('hex')
 
