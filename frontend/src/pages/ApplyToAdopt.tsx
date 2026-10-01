@@ -1,42 +1,33 @@
-import { Link, useNavigate, useParams } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
-import Title from '../components/Elements/Title.tsx'
-import AdoptionRequestForm from '../components/AdoptionRequestForm.tsx'
+import { Link, useNavigate } from 'react-router'
+import { faHandsClapping } from '@fortawesome/free-solid-svg-icons'
 import { apiPost } from '../lib/api.ts'
 import type { ActionStatusState } from '../lib/actionStatus.ts'
-import Loader from '../components/Elements/Loader.tsx'
-import NotFound from '../components/NotFound.tsx'
 import { isNotFoundError } from '../lib/isNotFound.ts'
-import { animalPageQueryOptions } from '../lib/queries/animalQueries.ts'
-import { formatAge } from '../lib/formatAge.ts'
-import { faHouse } from '@fortawesome/free-regular-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHandsClapping } from '@fortawesome/free-solid-svg-icons'
+import type { AdoptionRequestInput } from '../lib/validation.ts'
+import Title from '../components/ui/Title.tsx'
+import Loader from '../components/ui/Loader.tsx'
+import NotFound from '../components/ui/NotFound.tsx'
+import AnimalSummary from '../features/animals/AnimalSummary.tsx'
+import { useAnimal } from '../features/animals/useAnimal.ts'
+import { useInvalidateAdoptionRequests } from '../lib/adoptionRequests.ts'
+import AdoptionRequestForm from '../features/adoptionRequests/AdoptionRequestForm.tsx'
+
+const successState: ActionStatusState = {
+    status: 'success',
+    icon: faHandsClapping,
+    title: 'Application sent',
+    description: 'We’ll review your application and get back to you soon.',
+    action: { label: 'Back to animals', to: '/animals' },
+}
 
 const ApplyToAdopt = () => {
-    const { id } = useParams() as { id: string }
-    const {
-        data: animal,
-        isPending: isAnimalPending,
-        error: animalError,
-    } = useQuery(animalPageQueryOptions(id))
+    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
+    const { data: animal, isPending, error } = useAnimal()
     const navigate = useNavigate()
 
-    const handleSuccess = () =>
-        navigate('/action-status', {
-            replace: true,
-            state: {
-                status: 'success',
-                icon: faHandsClapping,
-                title: 'Application sent',
-                description:
-                    'We’ll review your application and get back to you soon.',
-                action: { label: 'Back to animals', to: '/animals' },
-            } satisfies ActionStatusState,
-        })
+    if (isPending) return <Loader variant="block" />
 
-    if (isAnimalPending) return <Loader variant="block" />
-    if (isNotFoundError(animalError)) {
+    if (isNotFoundError(error)) {
         return (
             <NotFound
                 title="Animal not found"
@@ -45,46 +36,36 @@ const ApplyToAdopt = () => {
             />
         )
     }
-    if (animalError) return <p role="alert">Could not load this animal.</p>
+
+    if (error) return <p role="alert">Could not load this animal.</p>
+
+    const sendApplication = (values: AdoptionRequestInput) =>
+        apiPost(`/animals/${animal.id}/adoptionRequests`, values)
+
+    const handleSuccess = () => {
+        navigate('/action-status', {
+            replace: true,
+            state: successState,
+        })
+        invalidateAdoptionRequests()
+    }
 
     return (
-        <div className="mx-auto max-w-xl w-full">
+        <div className="mx-auto w-full max-w-xl">
             <Link
-                to={`/animals/${id}`}
+                to={`/animals/${animal.id}`}
                 className="mb-12 inline-block text-sm font-medium"
             >
                 ← Back to animal
             </Link>
             <Title titleVariant="h1" classNames="mb-6">
-                Apply to adopt&nbsp;
+                Apply to adopt{' '}
                 <span className="text-primary">{animal.name}</span>
             </Title>
-            <div className="flex items-center justify-start p-4 bg-adopt-gradient animated-border rounded-3xl gap-4 mb-4">
-                <img
-                    src={animal.imgSrc}
-                    alt={animal.name}
-                    className="size-22 flex-none rounded-2xl object-cover"
-                />
-                <div>
-                    <Title titleVariant="h3" classNames="mb-1">
-                        {animal.name}
-                    </Title>
-                    <ul className="flex flex-wrap items-center gap-2 text-sm font-normal text-neutral-600 mb-3 [&>li+li]:before:mr-2 [&>li+li]:before:content-['·']">
-                        <li>{animal.type}</li>
-                        <li>{animal.sex}</li>
-                        <li>{formatAge(animal.dateOfBirth)}</li>
-                    </ul>
-                    <p className="flex items-center gap-1 text-sm text-neutral-500">
-                        <FontAwesomeIcon icon={faHouse} className="text-xs" />
-                        <span className="truncate">{animal.location}</span>
-                    </p>
-                </div>
-            </div>
+            <AnimalSummary animal={animal} />
             <AdoptionRequestForm
                 submitLabel="Send application"
-                mutationFn={(values) =>
-                    apiPost(`/animals/${id}/adoptionRequests`, values)
-                }
+                mutationFn={sendApplication}
                 onSuccess={handleSuccess}
             />
         </div>

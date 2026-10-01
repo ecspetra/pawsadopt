@@ -2,7 +2,7 @@ node_modules
 # Keep environment variables out of version control
 .env
 
-/src/generated/prisma
+/backend/src/generated/prisma
 
 # JetBrains IDE settings
 .idea
@@ -14,10 +14,11 @@ node_modules
 /frontend/dist
 
 # Uploaded animal images
-/uploads
+/backend/uploads
 
 # macOS
 .DS_Store
 
 # TypeScript incremental build cache
   *.tsbuildinfo
+backend/sendgrid.env

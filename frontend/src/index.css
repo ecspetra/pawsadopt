@@ -15,27 +15,28 @@
 
 @utility bg-adopt-gradient {
     background-color: white;
-    background-image: radial-gradient(
+    background-image:
+        radial-gradient(
             at 20% 70%,
             var(--color-light-gray) 0px,
             transparent 100%
-    ),
-    radial-gradient(at 0% 0%, var(--color-light-gray) 0px, transparent 55%),
-    radial-gradient(
+        ),
+        radial-gradient(at 0% 0%, var(--color-light-gray) 0px, transparent 55%),
+        radial-gradient(
             at 100% 0%,
             var(--color-primary-light) 0px,
             transparent 55%
-    ),
-    radial-gradient(
+        ),
+        radial-gradient(
             at 100% 90%,
             var(--color-warm-blush) 0px,
             transparent 60%
-    ),
-    radial-gradient(
+        ),
+        radial-gradient(
             at 0% 100%,
             var(--color-pastel-lavender) 0px,
             transparent 55%
-    );
+        );
 }
 
 body {
@@ -45,6 +46,14 @@ body {
     font-style: normal;
     font-size: 1rem;
     color: var(--color-text-primary);
+    background-color: white;
+}
+
+/* App shell: header, main stretching to fill the screen, footer */
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 body:has(dialog[open]) {
@@ -65,8 +74,9 @@ body:has(dialog[open]) {
         background-repeat: no-repeat;
         background-size: 0.875rem;
         cursor: pointer;
-        transition: background-color 0.2s,
-        border-color 0.2s;
+        transition:
+            background-color 0.2s,
+            border-color 0.2s;
     }
 
     input[type='checkbox']:hover {
@@ -112,15 +122,16 @@ body:has(dialog[open]) {
         padding: 2px;
         border-radius: inherit;
         background: conic-gradient(
-                from var(--border-angle),
-                var(--color-primary),
-                white,
-                var(--color-secondary),
-                white,
-                var(--color-primary)
+            from var(--border-angle),
+            var(--color-primary),
+            white,
+            var(--color-secondary),
+            white,
+            var(--color-primary)
         );
-        mask: linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
+        mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
         mask-composite: exclude;
         animation: border-spin 6s linear infinite;
         pointer-events: none;
@@ -131,4 +142,15 @@ body:has(dialog[open]) {
             animation: none;
         }
     }
+}
+
+/* Side padding that lines full-width content up with the centered page container (max-w-6xl + px-4).
+   Percentages resolve against the parent, so this is for elements whose parent spans the viewport */
+@utility px-page {
+    padding-inline: max(1rem, calc((100% - 70rem) / 2));
+}
+
+/* Same for a w-screen element breaking out of a narrower parent */
+@utility px-page-bleed {
+    padding-inline: max(1rem, calc((100vw - 70rem) / 2));
 }

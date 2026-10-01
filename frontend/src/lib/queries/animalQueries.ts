@@ -1,20 +1,18 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { apiGet } from '../api.ts'
-import type { AnimalSearchInput } from '../validation.ts'
+import type { AnimalSearchInput, AnimalSortByInput } from '../validation.ts'
 import type { Animal, FavoriteListItem, Pagination } from '../types.ts'
-
-const ANIMALS_PER_PAGE = 12
 
 export const getAllAnimalsQueryOptions = (
     filters: AnimalSearchInput = {},
     page = 1,
+    limit: number,
+    sort?: AnimalSortByInput,
 ) =>
     queryOptions({
-        queryKey: ['animals', filters, page],
+        queryKey: ['animals', filters, page, limit, sort],
         queryFn: async ({ signal }) => {
             const params = new URLSearchParams()
-
-            if (!filters.status?.length) params.set('status', 'Available')
 
             Object.entries(filters).forEach(([key, value]) => {
                 if (Array.isArray(value)) {
@@ -25,7 +23,11 @@ export const getAllAnimalsQueryOptions = (
             })
 
             params.set('page', String(page))
-            params.set('limit', String(ANIMALS_PER_PAGE))
+            params.set('limit', String(limit))
+            if (sort) {
+                params.set('sortBy', sort.sortBy)
+                params.set('order', sort.order)
+            }
 
             const res = await apiGet<{
                 data: { result: Animal[]; pagination: Pagination }

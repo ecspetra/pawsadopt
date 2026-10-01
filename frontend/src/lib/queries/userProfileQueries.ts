@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions } from '@tanstack/react-query'
 import { apiGet } from '../api.ts'
 import type { AdoptionListItem, Pagination } from '../types.ts'
 import type { AdoptionRequestStatus } from '../constants.ts'
@@ -21,14 +21,23 @@ const getCurrentUserAdoptionRequestsUrl = (params: {
 
 export const currentUserAdoptionRequestsQueryOptions = (
     status?: AdoptionRequestStatus,
-    page = 1,
+    limit?: number,
 ) =>
-    queryOptions({
-        queryKey: ['adoptionRequests', 'me', status ?? 'allStatuses', page],
-        queryFn: async () => {
+    infiniteQueryOptions({
+        queryKey: ['adoptionRequests', 'me', status ?? 'allStatuses', limit],
+        queryFn: async ({ pageParam }) => {
             const res = await apiGet<getCurrentUserAdoptionRequestsResponse>(
-                getCurrentUserAdoptionRequestsUrl({ status, page }),
+                getCurrentUserAdoptionRequestsUrl({
+                    status,
+                    page: pageParam,
+                    limit,
+                }),
             )
             return res.data
         },
+        initialPageParam: 1,
+        getNextPageParam: ({ pagination }) =>
+            pagination.page < pagination.totalPages
+                ? pagination.page + 1
+                : undefined,
     })

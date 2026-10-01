@@ -4,7 +4,6 @@ import type {
     AnimalSex,
     AnimalType,
 } from './constants.ts'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
 export interface AuthUser {
     id: string
@@ -85,13 +84,6 @@ export interface AdoptionListItem {
         email: string
     }
     animal: Animal
-}
-
-export interface StatisticsItem {
-    name: string
-    count: number
-    icon: IconDefinition
-    description: string
 }
 
 export interface Pagination {

@@ -1,15 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiGet } from '../api.ts'
-import type { AdoptionListItem, Animal, Pagination } from '../types.ts'
-import type { AdoptionRequestStatus } from '../constants.ts'
-
-export const animalsQueryOptions = queryOptions({
-    queryKey: ['animals'],
-    queryFn: async () => {
-        const res = await apiGet<{ data: { result: Animal[] } }>('/animals')
-        return res.data.result
-    },
-})
+import type { AdoptionListItem, Pagination } from '../types.ts'
+import type { AdoptionRequestsSearchInput } from '../validation.ts'
 
 export const adminStatisticsOptions = () =>
     queryOptions({
@@ -36,35 +28,35 @@ type getAllAdoptionRequestsResponse = {
 }
 
 const getAllAdoptionRequestsUrl = (params: {
-    status?: AdoptionRequestStatus
-    userId?: string
+    filters?: AdoptionRequestsSearchInput
     page?: number
     limit?: number
 }) => {
     const search = new URLSearchParams()
-    if (params.status) search.set('status', params.status)
-    if (params.userId) search.set('userId', params.userId)
+    if (params.filters) {
+        Object.entries(params.filters).forEach(([key, value]) => {
+            if (Array.isArray(value)) {
+                value.forEach((item) => search.append(key, item))
+            } else if (value) {
+                search.set(key, String(value))
+            }
+        })
+    }
     if (params.page) search.set('page', String(params.page))
     if (params.limit) search.set('limit', String(params.limit))
     return `/admin/adoptionRequests?${search}`
 }
 
 export const getAllAdoptionRequestsQueryOptions = (
-    status?: AdoptionRequestStatus,
-    userId?: string,
+    filters?: AdoptionRequestsSearchInput,
     page = 1,
+    limit?: number,
 ) =>
     queryOptions({
-        queryKey: [
-            'admin',
-            'adoptionRequests',
-            status ?? 'allStatuses',
-            userId ?? 'allUsers',
-            page,
-        ],
+        queryKey: ['admin', 'adoptionRequests', filters, page, limit],
         queryFn: async () => {
             const res = await apiGet<getAllAdoptionRequestsResponse>(
-                getAllAdoptionRequestsUrl({ status, userId, page }),
+                getAllAdoptionRequestsUrl({ filters, page, limit }),
             )
             return res.data
         },

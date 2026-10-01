@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
     ADOPTION_LOCATIONS,
     ADOPTION_REQUEST_STATUS,
+    ADOPTION_REQUESTS_SORT_OPTIONS,
     ADOPTION_STATUS,
     AGE_GROUPS,
     ANIMAL_SEXES,
@@ -33,6 +34,20 @@ export const signupSchema = z.object({
     password: z.string().min(8, 'Password must be at least 8 characters'),
 })
 
+export const forgotPasswordSchema = loginSchema.pick({ email: true })
+
+export const resetPasswordSchema = z
+    .object({
+        newPassword: z
+            .string()
+            .min(8, 'Password must be at least 8 characters'),
+        confirmPassword: z.string().min(1, 'Required'),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+        path: ['confirmPassword'],
+        message: 'Passwords do not match',
+    })
+
 export const editProfileSchema = signupSchema.pick({
     firstName: true,
     lastName: true,
@@ -45,17 +60,16 @@ export const updatePasswordSchema = z
         newPassword: signupSchema.shape.password,
         confirmPassword: z.string().min(1, 'Required'),
     })
-    .refine((values) => values.newPassword === values.confirmPassword, {
-        message: 'Passwords don’t match',
+    .refine((data) => data.newPassword === data.confirmPassword, {
         path: ['confirmPassword'],
+        message: 'Passwords do not match',
     })
     .refine(
-        (values) =>
-            !values.currentPassword ||
-            values.newPassword !== values.currentPassword,
+        (data) =>
+            !data.currentPassword || data.newPassword !== data.currentPassword,
         {
-            message: 'New password must be different from the current one',
             path: ['newPassword'],
+            message: 'New password must be different from the current one',
         },
     )
 
@@ -69,6 +83,11 @@ export const animalSearchSchema = z.object({
     type: z.array(z.enum(ANIMAL_TYPES)).optional(),
     sex: z.array(z.enum(ANIMAL_SEXES)).optional(),
     location: z.array(z.enum(ADOPTION_LOCATIONS)).optional(),
+    price: z
+        .number({ error: 'Enter a price' })
+        .int('Must be a whole number')
+        .min(0, 'Cannot be negative')
+        .optional(),
     friendlyWithGroups: z.array(z.enum(FRIENDLY_GROUPS)).optional(),
     isPlayful: z.boolean().optional(),
     isVaccinated: z.boolean().optional(),
@@ -78,6 +97,30 @@ export const animalSearchSchema = z.object({
     age: z.array(z.enum(AGE_GROUPS)).optional(),
     size: z.array(z.enum(SIZE_GROUPS)).optional(),
     sort: z.enum(ANIMAL_SORT_OPTIONS).optional(),
+})
+
+export const adoptionRequestsSearchSchema = z.object({
+    name: z
+        .string()
+        .trim()
+        .transform((v) => v || undefined)
+        .optional(),
+    status: z.array(z.enum(ADOPTION_REQUEST_STATUS)).optional(),
+    type: z.array(z.enum(ANIMAL_TYPES)).optional(),
+    location: z.array(z.enum(ADOPTION_LOCATIONS)).optional(),
+    sort: z.enum(ADOPTION_REQUESTS_SORT_OPTIONS).optional(),
+})
+
+export const animalSortBySchema = z.object({
+    sortBy: z.enum([
+        'name',
+        'type',
+        'status',
+        'price',
+        'dateOfIntake',
+        'location',
+    ]),
+    order: z.enum(['asc', 'desc']),
 })
 
 export const adoptionRequestSchema = z.object({
@@ -140,7 +183,13 @@ export const answerAdoptionRequestSchema = z.object({
 })
 
 export type LoginInput = z.infer<typeof loginSchema>
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
 export type AnimalSearchInput = z.infer<typeof animalSearchSchema>
+export type AdoptionRequestsSearchInput = z.infer<
+    typeof adoptionRequestsSearchSchema
+>
+export type AnimalSortByInput = z.infer<typeof animalSortBySchema>
 export type SignupInput = z.infer<typeof signupSchema>
 export type EditProfileInput = z.infer<typeof editProfileSchema>
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>

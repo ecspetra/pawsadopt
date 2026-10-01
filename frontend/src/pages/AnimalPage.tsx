@@ -1,22 +1,13 @@
-import { useParams } from 'react-router'
-import AnimalDetails from '../components/AnimalDetails.tsx'
-import { useQuery } from '@tanstack/react-query'
-import { animalPageQueryOptions } from '../lib/queries/animalQueries.ts'
-import Loader from '../components/Elements/Loader.tsx'
-import NotFound from '../components/NotFound.tsx'
 import { isNotFoundError } from '../lib/isNotFound.ts'
+import Loader from '../components/ui/Loader.tsx'
+import NotFound from '../components/ui/NotFound.tsx'
+import AnimalDetails from '../features/animals/details/AnimalDetails.tsx'
+import { useAnimal } from '../features/animals/useAnimal.ts'
 
 const AnimalPage = () => {
-    const { id } = useParams() as { id: string }
-    const {
-        data: animal,
-        isPending,
-        error,
-    } = useQuery(animalPageQueryOptions(id))
+    const { data: animal, isPending, error } = useAnimal()
 
-    if (isPending) {
-        return <Loader variant="block" />
-    }
+    if (isPending) return <Loader variant="block" />
 
     if (isNotFoundError(error)) {
         return (

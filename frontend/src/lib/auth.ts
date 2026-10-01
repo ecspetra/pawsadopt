@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { LoginInput, SignupInput } from './validation.ts'
+import type {
+    ForgotPasswordInput,
+    LoginInput,
+    ResetPasswordInput,
+    SignupInput,
+} from './validation.ts'
 import { apiDelete, apiPost } from './api.ts'
 import { currentUserQueryOptions } from './queries/authQueries.ts'
 
@@ -29,6 +34,20 @@ export const useSignup = () => {
     return useMutation({
         mutationFn: (values: SignupInput) => apiPost('/auth/signup', values),
         onSuccess: refreshCurrentUser,
+    })
+}
+
+export const useForgotPassword = () => {
+    return useMutation({
+        mutationFn: (values: ForgotPasswordInput) =>
+            apiPost('/auth/forgotPassword', values),
+    })
+}
+
+export const useResetPassword = () => {
+    return useMutation({
+        mutationFn: (values: ResetPasswordInput & { token: string }) =>
+            apiPost('/auth/resetPassword', values),
     })
 }
 

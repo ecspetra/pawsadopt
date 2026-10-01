@@ -69,6 +69,10 @@ export type AgeGroup = (typeof AGE_GROUPS)[number]
 export type SizeGroup = (typeof SIZE_GROUPS)[number]
 export type AnimalSortOption = (typeof ANIMAL_SORT_OPTIONS)[number]
 
+export const ADOPTION_REQUESTS_SORT_OPTIONS = ['newest', 'oldest'] as const
+export type AdoptionRequestsSortOption =
+    (typeof ADOPTION_REQUESTS_SORT_OPTIONS)[number]
+
 // Keep in sync with the backend's src/constants.ts
 export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024

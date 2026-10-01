@@ -1,47 +1,23 @@
 {
     "name": "cat-shelter",
+    "private": true,
     "version": "1.0.0",
-    "description": "",
-    "main": "index.js",
-    "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
-        "dev": "nodemon --ext ts,json --exec node src/server.ts",
-        "build": "npm install && npm run build --workspace=frontend",
-        "start": "node src/server.ts",
-        "typecheck": "tsc --noEmit",
-        "format": "prettier --write .",
-        "seed:animals": "node prisma/seed.ts"
-    },
-    "keywords": [],
-    "author": "",
-    "license": "ISC",
     "type": "module",
     "workspaces": [
+        "backend",
         "frontend"
     ],
-    "dependencies": {
-        "@prisma/adapter-pg": "^7.10.0",
-        "@prisma/client": "7.10.0",
-        "bcryptjs": "^3.0.3",
-        "cookie-parser": "^1.4.7",
-        "dotenv": "^17.4.2",
-        "express": "^5.2.1",
-        "file-type": "^22.1.1",
-        "jsonwebtoken": "^9.0.3",
-        "multer": "^2.4.0",
-        "pg": "^8.23.0",
-        "zod": "^4.6.5"
+    "scripts": {
+        "dev": "npm run dev --workspace=backend",
+        "dev:frontend": "npm run dev --workspace=frontend",
+        "build": "npm install && npm run build --workspace=frontend",
+        "start": "npm run start --workspace=backend",
+        "typecheck": "npm run typecheck --workspace=backend && tsc -b frontend",
+        "format": "prettier --write .",
+        "seed:animals": "npm run seed:animals --workspace=backend"
     },
     "devDependencies": {
-        "@types/cookie-parser": "^1.4.10",
-        "@types/express": "^5.0.6",
-        "@types/jsonwebtoken": "^9.0.10",
-        "@types/multer": "^2.2.0",
-        "@types/node": "^26.6.1",
-        "nodemon": "^3.1.14",
-        "prettier": "^3.9.7",
-        "prisma": "7.10.0",
-        "typescript": "^7.0.2"
+        "prettier": "^3.9.7"
     },
     "allowScripts": {
         "prisma@7.10.0": true,
