@@ -42,7 +42,7 @@ const AnimalsTable: FC<AnimalsTableProps> = ({
                             <th
                                 key={header.id}
                                 onClick={header.column.getToggleSortingHandler()}
-                                className="p-3 font-medium cursor-pointer select-none"
+                                className="px-6 py-3 font-medium cursor-pointer select-none"
                             >
                                 {flexRender(
                                     header.column.columnDef.header,
@@ -71,10 +71,10 @@ const AnimalsTable: FC<AnimalsTableProps> = ({
                 {table.getRowModel().rows.map((row) => (
                     <tr
                         key={row.id}
-                        className="border-t text-base border-neutral-100"
+                        className="border-t text-sm border-neutral-100"
                     >
                         {row.getVisibleCells().map((cell) => (
-                            <td key={cell.id} className="p-4">
+                            <td key={cell.id} className="px-6 py-3">
                                 {flexRender(
                                     cell.column.columnDef.cell,
                                     cell.getContext(),

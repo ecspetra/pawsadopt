@@ -1,15 +1,28 @@
-import { Link } from 'react-router'
 import { legacyCreateColumnHelper } from '@tanstack/react-table/legacy'
 import type { Animal } from '../../lib/types.ts'
 import { formatAge } from '../../lib/formatAge.ts'
 import { formatDate } from '../../lib/formatDate.ts'
 import Title from '../../components/ui/Title.tsx'
 import AnimalStatusBadge from '../animals/AnimalStatusBadge.tsx'
+import CopyButton from '../../components/ui/CopyButton.tsx'
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
+import ButtonLink from '../../components/ui/ButtonLink.tsx'
 
 const columnHelper = legacyCreateColumnHelper<Animal>()
 
 export const animalsTableColumns = columnHelper.columns([
-    columnHelper.accessor('id', { header: 'Id', enableSorting: false }),
+    columnHelper.accessor('id', {
+        header: 'Id',
+        cell: ({ row }) => (
+            <div className="flex items-center gap-1">
+                <div className="text-xs max-w-[100px] truncate">
+                    {row.original.id}
+                </div>
+                <CopyButton value={row.original.id} label="Copy animal id" />
+            </div>
+        ),
+        enableSorting: false,
+    }),
     columnHelper.accessor('name', {
         header: 'Animal',
         cell: ({ row }) => (
@@ -41,12 +54,14 @@ export const animalsTableColumns = columnHelper.columns([
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
-            <Link
+            <ButtonLink
                 to={`/animals/${row.original.id}`}
-                className="text-sm font-medium hover:underline"
+                variant="text"
+                size="small"
+                icon={faArrowUpRightFromSquare}
             >
                 View
-            </Link>
+            </ButtonLink>
         ),
         enableSorting: false,
     }),

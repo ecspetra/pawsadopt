@@ -80,3 +80,5 @@ export const ANIMALS_PER_PAGE = 12
 export const ADOPTION_REQUESTS_PER_PAGE = 6
 
 export const DEFAULT_ANIMAL_STATUS_FILTER: AdoptionStatus[] = ['Available']
+
+export const COPY_FEEDBACK_DURATION = 2000

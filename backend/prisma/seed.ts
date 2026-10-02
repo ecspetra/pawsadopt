@@ -490,7 +490,7 @@ const animals: SeedAnimal[] = [
         createdBy: userId,
     },
     {
-        imgSrc: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=800&q=80',
+        imgSrc: 'https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?auto=format&fit=crop&w=800&q=80',
         name: 'Pepper',
         dateOfBirth: new Date('2022-06-25'),
         dateOfIntake: new Date('2023-01-07'),
