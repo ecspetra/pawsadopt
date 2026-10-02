@@ -1,8 +1,6 @@
 import type { FieldErrors } from 'react-hook-form'
 import { getFormErrorMessage } from '../../lib/formErrors.ts'
 
-// Form-level message: a request error, or a hint that some fields need fixing.
-// Pass `message` instead of `errors` for forms without fields (e.g. a delete confirmation)
 interface FormErrorProps {
     errors?: FieldErrors
     message?: string

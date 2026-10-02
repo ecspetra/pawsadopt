@@ -6,19 +6,21 @@ import Pagination from '../../components/ui/Pagination.tsx'
 import AdoptionRequestList from '../adoptionRequests/AdoptionRequestList.tsx'
 import type { AdoptionRequestsSearchInput } from '../../lib/validation.ts'
 import AdoptionRequestFilters from '../adoptionRequests/filters/AdoptionRequestFilters.tsx'
-
-const REQUESTS_PER_PAGE = 6
+import { ADOPTION_REQUESTS_PER_PAGE } from '../../lib/constants.ts'
 
 const AdminRequestsPanel = () => {
     const [page, setPage] = useState(1)
     const [filters, setFilters] = useState<AdoptionRequestsSearchInput>({})
     const { data, isPending, error, isPlaceholderData } = useQuery({
-        ...getAllAdoptionRequestsQueryOptions(filters, page, REQUESTS_PER_PAGE),
+        ...getAllAdoptionRequestsQueryOptions(
+            filters,
+            page,
+            ADOPTION_REQUESTS_PER_PAGE,
+        ),
         placeholderData: keepPreviousData,
     })
     const totalPages = data?.pagination.totalPages ?? 0
 
-    // New filters change the result set, so start from its first page
     const handleFiltersChange = (next: AdoptionRequestsSearchInput) => {
         setFilters(next)
         setPage(1)

@@ -15,7 +15,6 @@ interface StatusScreenProps {
     role?: 'status' | 'alert'
 }
 
-// Centered full-page message: 404s, "application sent" and the like
 const StatusScreen = ({
     visual,
     title,

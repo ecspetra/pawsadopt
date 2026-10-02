@@ -7,7 +7,6 @@ import MyAdoptionRequests from '../features/profile/MyAdoptionRequests.tsx'
 const Profile = () => {
     const { data: currentUser } = useCurrentUser()
 
-    // ProtectedRoute renders this page only once the user is loaded
     if (!currentUser) return null
 
     return (

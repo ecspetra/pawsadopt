@@ -2,7 +2,6 @@ import type { Animal } from '../../../lib/types.ts'
 import Title from '../../../components/ui/Title.tsx'
 import ButtonLink from '../../../components/ui/ButtonLink.tsx'
 
-// Call to action box leading to the adoption application
 const AdoptCallout = ({ animal }: { animal: Animal }) => (
     <div className="flex flex-col gap-2 rounded-2xl bg-adopt-gradient p-6">
         <Title titleVariant="h3">Take {animal.name} Home</Title>

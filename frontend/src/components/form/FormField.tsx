@@ -9,7 +9,6 @@ interface FormFieldProps {
     classNames?: string
 }
 
-// Label, control and error in one <label>, so clicking the label focuses the control
 const FormField = ({ label, error, children, classNames }: FormFieldProps) => (
     <label className={cn('flex flex-col gap-1 text-sm', classNames)}>
         {label && <span className="text-neutral-500">{label}</span>}

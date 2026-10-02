@@ -4,7 +4,6 @@ import ButtonLink from '../../components/ui/ButtonLink.tsx'
 
 interface AuthCardProps {
     title: string
-    // "Don't have an account? Sign up" under the form
     switchPrompt: string
     switchLink: { label: string; to: string }
     children: ReactNode

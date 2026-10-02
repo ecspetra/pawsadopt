@@ -2,7 +2,6 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { useCurrentUser } from '../lib/auth.ts'
 import Loader from '../components/ui/Loader.tsx'
 
-// Layout route: renders the nested routes only for a logged-in user
 const ProtectedRoute = () => {
     const { data: currentUser, isPending, isError } = useCurrentUser()
     const location = useLocation()

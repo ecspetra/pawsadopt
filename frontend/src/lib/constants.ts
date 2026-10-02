@@ -73,6 +73,10 @@ export const ADOPTION_REQUESTS_SORT_OPTIONS = ['newest', 'oldest'] as const
 export type AdoptionRequestsSortOption =
     (typeof ADOPTION_REQUESTS_SORT_OPTIONS)[number]
 
-// Keep in sync with the backend's src/constants.ts
 export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
+export const ANIMALS_PER_PAGE = 12
+export const ADOPTION_REQUESTS_PER_PAGE = 6
+
+export const DEFAULT_ANIMAL_STATUS_FILTER: AdoptionStatus[] = ['Available']

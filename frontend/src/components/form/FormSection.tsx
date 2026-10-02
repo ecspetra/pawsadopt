@@ -7,7 +7,6 @@ interface FormSectionProps {
     children: ReactNode
 }
 
-// Card that groups related fields of a long form under a heading
 const FormSection = ({ title, description, children }: FormSectionProps) => (
     <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6">
         <Title titleVariant="h3">{title}</Title>

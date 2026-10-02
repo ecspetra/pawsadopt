@@ -1,11 +1,5 @@
 import { cn } from '../../lib/cn.ts'
-
-type AvatarSize = 'small' | 'large'
-
-const sizeStyles: Record<AvatarSize, string> = {
-    small: 'size-10 text-base',
-    large: 'size-28 text-3xl',
-}
+import { type AvatarSize, avatarSizeStyles } from './avatarStyles.ts'
 
 interface AvatarProps {
     firstName: string
@@ -14,7 +8,6 @@ interface AvatarProps {
     size?: AvatarSize
 }
 
-// Photo when there is one, otherwise the initials
 const Avatar = ({
     firstName,
     lastName,
@@ -22,7 +15,7 @@ const Avatar = ({
     size = 'small',
 }: AvatarProps) => {
     const name = `${firstName} ${lastName}`
-    const className = cn('flex-none rounded-full', sizeStyles[size])
+    const className = cn('flex-none rounded-full', avatarSizeStyles[size])
 
     if (imgSrc) {
         return (

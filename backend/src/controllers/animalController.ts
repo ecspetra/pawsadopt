@@ -11,7 +11,6 @@ import type {
 } from '../validators/animals.ts'
 import { moveToAnimals, resolveTmpFile } from '../utils/uploads.ts'
 
-// Weight in lbs, the same unit the add-animal form asks for
 const SIZE_RANGES: Record<SizeGroup, { gte: number; lt?: number }> = {
     Small: { gte: 1, lt: 20 },
     Medium: { gte: 20, lt: 50 },
@@ -111,8 +110,6 @@ const getAllAnimals = async (req: Request, res: Response) => {
         ],
     }
 
-    // A table column (sortBy + order) wins over the catalog's preset sort.
-    // id breaks ties so equal values don't shuffle between pages
     const orderBy: Prisma.AnimalOrderByWithRelationInput = sortBy
         ? { [sortBy]: order ?? 'asc' }
         : SORT_ORDER[sort ?? 'oldest']

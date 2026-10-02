@@ -5,14 +5,7 @@ import FormSection from '../../../components/form/FormSection.tsx'
 import FormFieldset from '../../../components/form/FormFieldset.tsx'
 import FilterPill from '../../../components/form/FilterPill.tsx'
 import TextField from '../../../components/form/TextField.tsx'
-
-const CARE_FLAGS = [
-    { name: 'isVaccinated', label: 'Vaccinated' },
-    { name: 'isNeuteredOrSprayed', label: 'Neutered / spayed' },
-    { name: 'isMicrochipped', label: 'Microchipped' },
-    { name: 'isHouseTrained', label: 'House trained' },
-    { name: 'isPlayful', label: 'Playful' },
-] as const
+import { CARE_FLAGS } from './addAnimalFormConfig.ts'
 
 const HealthSection = () => {
     const {

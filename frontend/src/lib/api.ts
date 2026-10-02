@@ -1,4 +1,3 @@
-// One entry per invalid field, as sent by validate.ts on the server
 export interface ApiIssue {
     path: string
     message: string
@@ -17,7 +16,6 @@ export class ApiError extends Error {
 }
 
 const parseResponse = async <T>(res: Response): Promise<T> => {
-    // 204 has no body, and a proxy error page isn't JSON — don't let res.json() throw on them
     const data =
         res.status === 204 ? undefined : await res.json().catch(() => undefined)
 

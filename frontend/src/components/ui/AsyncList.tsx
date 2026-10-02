@@ -9,7 +9,6 @@ interface AsyncListProps<T> {
     children: (items: T[]) => ReactNode
 }
 
-// Loading, error and empty states of a fetched list; renders the list only when there is one
 const AsyncList = <T,>({
     items,
     isPending,

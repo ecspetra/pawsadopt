@@ -27,7 +27,6 @@ export const SORT_OPTIONS = [
     { value: 'priceDesc', label: 'Price: high to low' },
 ]
 
-// Multi-choice filters; locations are too many for pills, so they get a dropdown
 export const LIST_FILTERS = [
     { key: 'status', label: 'Status', options: ADOPTION_STATUS },
     { key: 'type', label: 'Type', options: ANIMAL_TYPES },
@@ -51,7 +50,6 @@ export interface FilterChip<T = AnimalSearchInput> {
     id: string
     label: string
     description: string
-    // The applied filters with just this one removed
     without: T
 }
 
@@ -60,8 +58,6 @@ interface ListFilter<T> {
     label: string
 }
 
-// One removable chip per selected value of every multi-choice filter.
-// Shared with the adoption request filters
 export const getListFilterChips = <T extends object>(
     applied: T,
     filters: readonly ListFilter<T>[],
@@ -80,7 +76,6 @@ export const getListFilterChips = <T extends object>(
         }))
     })
 
-// One removable chip per applied value
 export const getFilterChips = (applied: AnimalSearchInput): FilterChip[] => {
     const chips = getListFilterChips(applied, LIST_FILTERS)
 

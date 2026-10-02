@@ -6,7 +6,6 @@ interface AnimalMetaProps {
     className?: string
 }
 
-// "Cat · Female · 2 years"
 const AnimalMeta = ({ animal, className }: AnimalMetaProps) => (
     <p className={className}>
         {[animal.type, animal.sex, formatAge(animal.dateOfBirth)].join(' · ')}

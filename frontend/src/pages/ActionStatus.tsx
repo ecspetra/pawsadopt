@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ActionStatusState } from '../lib/actionStatus.ts'
 import StatusScreen from '../components/ui/StatusScreen.tsx'
 
-// Result screen after an action; its content comes in the navigation state
 const ActionStatus = () => {
     const state = useLocation().state as ActionStatusState | null
 

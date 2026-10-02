@@ -73,7 +73,6 @@ export const ADOPTION_REQUESTS_SORT_OPTIONS = ['newest', 'oldest'] as const
 export type AdoptionRequestsSortOption =
     (typeof ADOPTION_REQUESTS_SORT_OPTIONS)[number]
 
-// Keep in sync with frontend/src/lib/constants.ts
 export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 export const IMAGE_TYPE_ERROR = 'Only JPG, PNG or WebP images are allowed'

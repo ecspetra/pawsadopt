@@ -21,7 +21,6 @@ type ApplicantDetailsProps = Pick<
     | 'message'
 >
 
-// Who applied and how to reach them, with their message to the shelter
 const ApplicantDetails = ({
     userFirstName,
     userLastName,

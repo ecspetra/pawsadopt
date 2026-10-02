@@ -1,12 +1,10 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
 import {
     type EditProfileInput,
     editProfileSchema,
 } from '../../lib/validation.ts'
-import { apiPatch } from '../../lib/api.ts'
-import { useRefreshCurrentUser } from '../../lib/auth.ts'
+import { useUpdateProfile } from '../../lib/auth.ts'
 import { useModal } from '../../lib/modal.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
 import TextField from '../../components/form/TextField.tsx'
@@ -14,15 +12,13 @@ import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
 
-const fields = Object.keys(editProfileSchema.shape)
-
 const EditProfileForm = ({
     defaultValues,
 }: {
     defaultValues: EditProfileInput
 }) => {
     const { closeModal } = useModal()
-    const refreshCurrentUser = useRefreshCurrentUser()
+    const { mutate, isPending } = useUpdateProfile()
     const {
         register,
         handleSubmit,
@@ -33,18 +29,16 @@ const EditProfileForm = ({
         defaultValues,
     })
 
-    const { mutate, isPending } = useMutation({
-        mutationFn: (values: EditProfileInput) => apiPatch('/auth/me', values),
-        onError: (error) => setServerErrors(error, setError, fields),
-        onSuccess: () => {
-            refreshCurrentUser()
-            closeModal()
-        },
-    })
+    const onSubmit = (values: EditProfileInput) =>
+        mutate(values, {
+            onError: (error) =>
+                setServerErrors(error, setError, editProfileSchema),
+            onSuccess: closeModal,
+        })
 
     return (
         <form
-            onSubmit={handleSubmit((values) => mutate(values))}
+            onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="flex flex-col gap-4"
         >

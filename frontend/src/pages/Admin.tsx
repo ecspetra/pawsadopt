@@ -1,21 +1,8 @@
 import { useSearchParams } from 'react-router'
-import Tabs, { type Tab } from '../components/ui/Tabs.tsx'
+import Tabs from '../components/ui/Tabs.tsx'
 import AdminStatistics from '../features/admin/AdminStatistics.tsx'
-import AdminAnimalsPanel from '../features/admin/AdminAnimalsPanel.tsx'
-import AdminRequestsPanel from '../features/admin/AdminRequestsPanel.tsx'
+import { type AdminTab, adminTabs } from '../features/admin/adminTabs.tsx'
 
-type AdminTab = 'animals' | 'requests'
-
-const tabs: Tab<AdminTab>[] = [
-    { id: 'animals', label: 'Animals', content: <AdminAnimalsPanel /> },
-    {
-        id: 'requests',
-        label: 'Adoption requests',
-        content: <AdminRequestsPanel />,
-    },
-]
-
-// Statistics always on top; the active tab lives in ?tab= so it survives a reload
 const Admin = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const tab: AdminTab =
@@ -26,7 +13,7 @@ const Admin = () => {
             <AdminStatistics />
             <Tabs
                 label="Admin sections"
-                tabs={tabs}
+                tabs={adminTabs}
                 value={tab}
                 onChange={(id) =>
                     setSearchParams({ tab: id }, { replace: true })

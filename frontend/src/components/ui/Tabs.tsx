@@ -13,7 +13,6 @@ interface TabsProps<T extends string> {
     label: string
 }
 
-// Only the active panel is rendered, so a tab's queries run when it is opened
 const Tabs = <T extends string>({
     tabs,
     value,
@@ -24,7 +23,6 @@ const Tabs = <T extends string>({
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
     const activeTab = tabs.find((tab) => tab.id === value) ?? tabs[0]
 
-    // Arrow keys move between tabs, as in the WAI-ARIA tabs pattern
     const handleKeyDown = (event: KeyboardEvent, index: number) => {
         const offset = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
         if (!offset) return

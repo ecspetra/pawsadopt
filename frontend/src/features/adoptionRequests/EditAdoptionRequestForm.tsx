@@ -1,7 +1,9 @@
 import type { AdoptionRequestInput } from '../../lib/validation.ts'
-import { apiPatch } from '../../lib/api.ts'
 import { useModal } from '../../lib/modal.ts'
-import { useInvalidateAdoptionRequests } from '../../lib/adoptionRequests.ts'
+import {
+    updateAdoptionRequest,
+    useInvalidateAdoptionRequests,
+} from '../../lib/adoptionRequests.ts'
 import AdoptionRequestForm from './AdoptionRequestForm.tsx'
 
 interface EditAdoptionRequestFormProps {
@@ -26,7 +28,7 @@ const EditAdoptionRequestForm = ({
             defaultValues={defaultValues}
             submitLabel="Save changes"
             mutationFn={(values) =>
-                apiPatch(`/adoptionRequests/me/${adoptionRequestId}`, values)
+                updateAdoptionRequest(adoptionRequestId, values)
             }
             onSuccess={handleSuccess}
             onCancel={closeModal}

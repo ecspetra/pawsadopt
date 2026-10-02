@@ -21,7 +21,6 @@ export const REQUEST_SORT_OPTIONS = [
     { value: 'oldest', label: 'Oldest first' },
 ]
 
-// Locations are too many for pills, so they get a dropdown
 export const REQUEST_LIST_FILTERS = [
     {
         key: 'status',

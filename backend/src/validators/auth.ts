@@ -24,7 +24,6 @@ export const updateUserSchema = signupSchema.partial()
 
 export const updatePasswordSchema = z
     .object({
-        // Optional for accounts without a password (e.g. Google sign-in)
         currentPassword: z.string().optional(),
         newPassword: password,
     })

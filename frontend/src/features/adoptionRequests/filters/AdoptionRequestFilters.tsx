@@ -23,8 +23,6 @@ interface AdoptionRequestFiltersProps {
     onChange: (filters: AdoptionRequestsSearchInput) => void
 }
 
-// Same flow as the animal filters: search, sort and the Filters modal share one form,
-// Enter in the search box or Apply in the modal submits all of them together
 const AdoptionRequestFilters = ({
     filters,
     onChange,
@@ -54,7 +52,6 @@ const AdoptionRequestFilters = ({
         apply(values)
     }
 
-    // Closing without Apply throws away the unapplied changes in the modal
     const handleClose = () => {
         reset({ ...defaultRequestFilters, ...filters, name: getValues('name') })
         setIsOpen(false)
@@ -74,7 +71,6 @@ const AdoptionRequestFilters = ({
             name: getValues('name'),
         })
 
-    // Clearing the search applies right away, like Enter does
     const handleSearchClear = () => {
         setValue('name', '')
         handleSubmit(apply)()

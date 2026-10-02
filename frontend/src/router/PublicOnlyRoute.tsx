@@ -6,7 +6,6 @@ interface LocationState {
     from?: { pathname: string }
 }
 
-// Layout route for login/signup: a logged-in user goes back where they came from
 const PublicOnlyRoute = () => {
     const { data: currentUser, isPending } = useCurrentUser()
     const location = useLocation()

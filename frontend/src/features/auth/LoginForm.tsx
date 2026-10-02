@@ -9,9 +9,6 @@ import Button from '../../components/ui/Button.tsx'
 import ButtonLink from '../../components/ui/ButtonLink.tsx'
 import GoogleButton from './GoogleButton.tsx'
 
-const fields = Object.keys(loginSchema.shape)
-
-// Redirect after login is handled by PublicOnlyRoute once the user is loaded
 const LoginForm = () => {
     const { mutate, isPending } = useLogin()
     const {
@@ -23,7 +20,7 @@ const LoginForm = () => {
 
     const onSubmit = (values: LoginInput) =>
         mutate(values, {
-            onError: (error) => setServerErrors(error, setError, fields),
+            onError: (error) => setServerErrors(error, setError, loginSchema),
         })
 
     return (

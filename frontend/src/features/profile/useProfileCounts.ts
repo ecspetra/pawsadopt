@@ -1,7 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { currentUserAdoptionRequestsQueryOptions } from '../../lib/queries/userProfileQueries.ts'
 
-// Totals come from the paginated lists; page 1 is shared with MyAdoptionRequests' cache
 export const useProfileCounts = () => {
     const { data: all } = useInfiniteQuery(
         currentUserAdoptionRequestsQueryOptions(),

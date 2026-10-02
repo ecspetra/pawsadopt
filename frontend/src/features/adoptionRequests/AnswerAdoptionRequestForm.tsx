@@ -1,26 +1,18 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
 import {
     type AnswerAdoptionRequestInput,
     answerAdoptionRequestSchema,
 } from '../../lib/validation.ts'
-import { apiPatch } from '../../lib/api.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
 import { useModal } from '../../lib/modal.ts'
-import { useInvalidateAdoptionRequests } from '../../lib/adoptionRequests.ts'
+import { useAnswerAdoptionRequest } from '../../lib/adoptionRequests.ts'
+import { DECISION_OPTIONS } from './adoptionRequestOptions.ts'
 import SelectField from '../../components/form/SelectField.tsx'
 import TextAreaField from '../../components/form/TextAreaField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
-
-const fields = Object.keys(answerAdoptionRequestSchema.shape)
-
-const DECISION_OPTIONS = [
-    { value: 'Approved', label: 'Approve' },
-    { value: 'Rejected', label: 'Reject' },
-]
 
 interface AnswerAdoptionRequestFormProps {
     adoptionRequestId: string
@@ -32,7 +24,7 @@ const AnswerAdoptionRequestForm = ({
     initialStatus,
 }: AnswerAdoptionRequestFormProps) => {
     const { closeModal } = useModal()
-    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
+    const { mutate, isPending } = useAnswerAdoptionRequest(adoptionRequestId)
     const {
         register,
         handleSubmit,
@@ -43,19 +35,16 @@ const AnswerAdoptionRequestForm = ({
         defaultValues: { status: initialStatus, reviewNote: '' },
     })
 
-    const { mutate, isPending } = useMutation({
-        mutationFn: (values: AnswerAdoptionRequestInput) =>
-            apiPatch(`/admin/adoptionRequests/${adoptionRequestId}`, values),
-        onError: (error) => setServerErrors(error, setError, fields),
-        onSuccess: () => {
-            invalidateAdoptionRequests()
-            closeModal()
-        },
-    })
+    const onSubmit = (values: AnswerAdoptionRequestInput) =>
+        mutate(values, {
+            onError: (error) =>
+                setServerErrors(error, setError, answerAdoptionRequestSchema),
+            onSuccess: closeModal,
+        })
 
     return (
         <form
-            onSubmit={handleSubmit((values) => mutate(values))}
+            onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="flex flex-col gap-4"
         >

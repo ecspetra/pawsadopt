@@ -8,7 +8,6 @@ import AnimalFacts from './AnimalFacts.tsx'
 import AdoptCallout from './AdoptCallout.tsx'
 import { getTraits } from './getTraits.ts'
 
-// Photo and story on the left, key info and the call to action in a sidebar on the right
 const AnimalDetails = ({ animal }: { animal: Animal }) => (
     <>
         <AnimalDetailsToolbar animal={animal} />

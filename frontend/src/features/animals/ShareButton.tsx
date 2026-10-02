@@ -1,23 +1,22 @@
 import { useEffect, useState } from 'react'
 import { faShareFromSquare } from '@fortawesome/free-regular-svg-icons'
-import { type ShareResult, shareAnimal } from '../../lib/shareAnimal.ts'
+import {
+    SHARE_MESSAGE_DURATION,
+    SHARE_MESSAGES,
+    shareAnimal,
+} from '../../lib/shareAnimal.ts'
 import type { Animal } from '../../lib/types.ts'
 import Button from '../../components/ui/Button.tsx'
 
-const SHARE_MESSAGES: Partial<Record<ShareResult, string>> = {
-    copied: 'Link copied',
-    failed: "Couldn't copy the link",
-}
-
-const MESSAGE_DURATION = 2000
-
-// Share button with a short-lived "Link copied" tooltip for the clipboard fallback
 const ShareButton = ({ animal }: { animal: Animal }) => {
     const [message, setMessage] = useState<string | null>(null)
 
     useEffect(() => {
         if (!message) return
-        const timeout = setTimeout(() => setMessage(null), MESSAGE_DURATION)
+        const timeout = setTimeout(
+            () => setMessage(null),
+            SHARE_MESSAGE_DURATION,
+        )
         return () => clearTimeout(timeout)
     }, [message])
 

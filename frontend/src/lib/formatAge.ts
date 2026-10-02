@@ -9,7 +9,6 @@ export const formatAge = (dateOfBirth: string): string => {
         (now.getFullYear() - birth.getFullYear()) * 12 +
         (now.getMonth() - birth.getMonth())
 
-    // The current month doesn't count until the birth day is reached
     if (now.getDate() < birth.getDate()) {
         months -= 1
     }

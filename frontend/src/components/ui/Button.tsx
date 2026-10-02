@@ -8,7 +8,6 @@ import ButtonContent, { type ButtonIconProps } from './ButtonContent.tsx'
 import Loader from './Loader.tsx'
 
 export interface ButtonProps
-    // Styles go through `variant` and `classNames`, state through `isDisabled` and `isLoading`
     extends
         Omit<
             ButtonHTMLAttributes<HTMLButtonElement>,
@@ -19,7 +18,6 @@ export interface ButtonProps
     type?: 'button' | 'submit'
     size?: ButtonSize
     isDisabled?: boolean
-    // Locks the button and replaces its content with a spinner
     isLoading?: boolean
     classNames?: string
 }

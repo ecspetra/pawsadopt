@@ -3,7 +3,6 @@ import { formatDate } from '../../../lib/formatDate.ts'
 import Title from '../../../components/ui/Title.tsx'
 import AnimalLocation from '../AnimalLocation.tsx'
 
-// Name, price, location and last update
 const AnimalHeading = ({ animal }: { animal: Animal }) => (
     <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-4">

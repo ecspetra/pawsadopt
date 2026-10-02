@@ -20,8 +20,6 @@ interface AnimalFiltersProps {
     isTableFilters?: boolean
 }
 
-// Search, sort and the Filters modal share one form: Enter in the search box
-// or Apply in the modal submits all of them together
 const AnimalFilters = ({
     filters,
     onChange,
@@ -52,7 +50,6 @@ const AnimalFilters = ({
         apply(values)
     }
 
-    // Closing without Apply throws away the unapplied changes in the modal
     const handleClose = () => {
         reset({ ...defaultFilters, ...filters, name: getValues('name') })
         setIsOpen(false)
@@ -72,7 +69,6 @@ const AnimalFilters = ({
             name: getValues('name'),
         })
 
-    // Clearing the search applies right away, like Enter does
     const handleSearchClear = () => {
         setValue('name', '')
         handleSubmit(apply)()

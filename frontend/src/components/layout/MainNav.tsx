@@ -1,7 +1,5 @@
 import { NavLink } from 'react-router'
-
-const navLinkClassName =
-    'flex items-center justify-center gap-2 text-sm font-medium duration-300'
+import { navLinkClassName } from './navStyles.ts'
 
 const MainNav = ({ isAdmin }: { isAdmin: boolean }) => (
     <nav aria-label="Main" className="flex items-center gap-6">

@@ -28,7 +28,6 @@ const RESET_TOKEN_TTL_MS = 30 * 60 * 1000
 const hashToken = (token: string) =>
     crypto.createHash('sha256').update(token).digest('hex')
 
-// 'postmessage' is the redirect URI used by the popup auth-code flow of @react-oauth/google
 const googleClient = new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
@@ -321,7 +320,6 @@ const updatePassword = async (req: Request, res: Response) => {
         })
     }
 
-    // Accounts without a password (e.g. Google sign-in) can set one directly
     if (user.password) {
         if (!currentPassword) {
             return res.status(400).json({

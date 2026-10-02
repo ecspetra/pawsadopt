@@ -1,7 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiDelete, apiPatch, apiPost } from './api.ts'
+import type {
+    AdoptionRequestInput,
+    AnswerAdoptionRequestInput,
+} from './validation.ts'
 
-// Any change to a request shows up in the owner's list, the admin list, the admin counters
-// and the animals' "Applied" flag
 export const useInvalidateAdoptionRequests = () => {
     const queryClient = useQueryClient()
 
@@ -19,4 +22,34 @@ export const useInvalidateAdoptionRequests = () => {
             queryClient.invalidateQueries({ queryKey: ['animals'] }),
             queryClient.invalidateQueries({ queryKey: ['animal'] }),
         ])
+}
+
+export const createAdoptionRequest = (
+    animalId: string,
+    values: AdoptionRequestInput,
+) => apiPost(`/animals/${animalId}/adoptionRequests`, values)
+
+export const updateAdoptionRequest = (
+    adoptionRequestId: string,
+    values: AdoptionRequestInput,
+) => apiPatch(`/adoptionRequests/me/${adoptionRequestId}`, values)
+
+export const useAnswerAdoptionRequest = (adoptionRequestId: string) => {
+    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
+
+    return useMutation({
+        mutationFn: (values: AnswerAdoptionRequestInput) =>
+            apiPatch(`/admin/adoptionRequests/${adoptionRequestId}`, values),
+        onSuccess: invalidateAdoptionRequests,
+    })
+}
+
+export const useDeleteAdoptionRequest = (adoptionRequestId: string) => {
+    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
+
+    return useMutation({
+        mutationFn: () =>
+            apiDelete(`/adoptionRequests/me/${adoptionRequestId}`),
+        onSuccess: invalidateAdoptionRequests,
+    })
 }

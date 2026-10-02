@@ -3,7 +3,6 @@ import Title from '../../components/ui/Title.tsx'
 import AnimalMeta from './AnimalMeta.tsx'
 import AnimalLocation from './AnimalLocation.tsx'
 
-// Compact animal preview with the animated border, shown above the adoption form
 const AnimalSummary = ({ animal }: { animal: Animal }) => (
     <div className="mb-4 flex items-center gap-4 rounded-3xl bg-adopt-gradient p-4 animated-border">
         <img

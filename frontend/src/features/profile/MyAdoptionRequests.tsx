@@ -4,8 +4,7 @@ import Title from '../../components/ui/Title.tsx'
 import AsyncList from '../../components/ui/AsyncList.tsx'
 import AdoptionRequestList from '../adoptionRequests/AdoptionRequestList.tsx'
 import Button from '../../components/ui/Button.tsx'
-
-const REQUESTS_PER_PAGE = 6
+import { ADOPTION_REQUESTS_PER_PAGE } from '../../lib/constants.ts'
 
 const MyAdoptionRequests = () => {
     const {
@@ -18,7 +17,7 @@ const MyAdoptionRequests = () => {
     } = useInfiniteQuery({
         ...currentUserAdoptionRequestsQueryOptions(
             undefined,
-            REQUESTS_PER_PAGE,
+            ADOPTION_REQUESTS_PER_PAGE,
         ),
         placeholderData: keepPreviousData,
     })

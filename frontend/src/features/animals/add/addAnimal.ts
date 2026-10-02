@@ -14,7 +14,6 @@ const toAnimalPayload = (
         .filter(Boolean),
 })
 
-// Uploads come without a field, but they are always about the photo
 const uploadPhoto = async (file: File) => {
     try {
         return await uploadImage(file)
@@ -34,13 +33,9 @@ const removeUpload = async (imgSrc: string) => {
 
     try {
         await apiDelete(`/uploads/${fileName}`)
-    } catch {
-        // Not critical: the server's hourly cleanup removes it anyway,
-        // and the user should see the original error, not this one
-    }
+    } catch {}
 }
 
-// Photo first, then the animal; a failed create doesn't leave the photo behind
 export const addAnimal = async (values: AddAnimalInput) => {
     const file = values.imgSrc[0]
     const imgSrc = file ? await uploadPhoto(file) : undefined

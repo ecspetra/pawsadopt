@@ -2,13 +2,6 @@ import { memo } from 'react'
 import { Link } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCalendar } from '@fortawesome/free-regular-svg-icons'
-import {
-    faEnvelope,
-    faLocationDot,
-    faPaw,
-    faPhone,
-} from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { AdoptionListItem } from '../../lib/types.ts'
 import { formatDate } from '../../lib/formatDate.ts'
 import Title from '../../components/ui/Title.tsx'
@@ -18,33 +11,8 @@ import AdoptionRequestStatusBadge from './AdoptionRequestStatusBadge.tsx'
 import ContactItem from './ContactItem.tsx'
 import RequestNote from './RequestNote.tsx'
 import AdminRequestActions from './AdminRequestActions.tsx'
+import { getContacts } from './applicantContacts.ts'
 
-interface Contact {
-    icon: IconDefinition
-    value: string
-    href?: string
-}
-
-// Email and phone are clickable, the rest is plain text
-const getContacts = (request: AdoptionListItem): Contact[] => [
-    {
-        icon: faEnvelope,
-        value: request.userEmail,
-        href: `mailto:${request.userEmail}`,
-    },
-    {
-        icon: faPhone,
-        value: request.userPhone,
-        href: `tel:${request.userPhone}`,
-    },
-    { icon: faLocationDot, value: request.userAddress },
-    {
-        icon: faPaw,
-        value: request.hasOtherPets ? 'Has other pets' : 'No other pets',
-    },
-]
-
-// Full-width row for the admin page: the animal on the left, the applicant and the decision on the right
 const AdminAdoptionRequestCard = ({
     request,
 }: {

@@ -12,8 +12,6 @@ import { faCamera } from '@fortawesome/free-regular-svg-icons'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import Button from '../ui/Button.tsx'
 
-// Drag-and-drop area around a native file input, so it still works with register().
-// Must be rendered inside a <label> (e.g. FormField) for click-to-browse to work
 interface FileDropzoneProps extends Omit<ComponentProps<'input'>, 'type'> {
     ref?: Ref<HTMLInputElement>
     file?: File
@@ -60,7 +58,6 @@ const FileDropzone = ({
         const dropped = event.dataTransfer.files[0]
         if (!input || !dropped) return
 
-        // Put the dropped file into the input and notify react-hook-form as if it was picked
         const dataTransfer = new DataTransfer()
         dataTransfer.items.add(dropped)
         input.files = dataTransfer.files
@@ -68,14 +65,11 @@ const FileDropzone = ({
     }
 
     const handleRemove = (event: MouseEvent) => {
-        // Don't let the surrounding <label> open the file picker
         event.preventDefault()
 
         const input = inputRef.current
         if (!input) return
 
-        // Not `input.value = ''`: that empties the same FileList object in place,
-        // so react-hook-form sees an unchanged reference and nothing re-renders
         input.files = new DataTransfer().files
         input.dispatchEvent(new Event('change', { bubbles: true }))
     }

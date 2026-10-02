@@ -1,7 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
-import { apiDelete } from '../../lib/api.ts'
 import { useModal } from '../../lib/modal.ts'
-import { useInvalidateAdoptionRequests } from '../../lib/adoptionRequests.ts'
+import { useDeleteAdoptionRequest } from '../../lib/adoptionRequests.ts'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
@@ -12,21 +10,16 @@ const DeleteAdoptionRequestForm = ({
     adoptionRequestId: string
 }) => {
     const { closeModal } = useModal()
-    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
-
-    const { mutate, isPending, error } = useMutation({
-        mutationFn: () =>
-            apiDelete(`/adoptionRequests/me/${adoptionRequestId}`),
-        onSuccess: () => {
-            invalidateAdoptionRequests()
-            closeModal()
-        },
-    })
+    const { mutate, isPending, error } =
+        useDeleteAdoptionRequest(adoptionRequestId)
 
     return (
         <>
             <FormActions onCancel={closeModal}>
-                <Button isLoading={isPending} onClick={() => mutate()}>
+                <Button
+                    isLoading={isPending}
+                    onClick={() => mutate(undefined, { onSuccess: closeModal })}
+                >
                     Delete
                 </Button>
             </FormActions>

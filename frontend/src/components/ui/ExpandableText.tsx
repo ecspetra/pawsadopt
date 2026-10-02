@@ -1,12 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-
-// Tailwind needs full class names in the source, so they can't be built as `line-clamp-${n}`
-const clampClasses = {
-    2: 'line-clamp-2',
-    3: 'line-clamp-3',
-    4: 'line-clamp-4',
-    5: 'line-clamp-5',
-} as const
+import { clampClasses } from './expandableTextStyles.ts'
 
 interface ExpandableTextProps {
     children: string
@@ -14,8 +7,6 @@ interface ExpandableTextProps {
     className?: string
 }
 
-// Clamps text to a few lines and shows "Show more" only when it really overflows.
-// Overflow depends on the card width, so it's measured, not guessed from the length.
 const ExpandableText = ({
     children,
     lines = 3,
@@ -28,14 +19,12 @@ const ExpandableText = ({
 
     useLayoutEffect(() => {
         const text = textRef.current
-        // While expanded nothing is clipped, so keep the last measurement
         if (!text || isExpanded) return
 
         const measure = () =>
             setIsOverflowing(text.scrollHeight > text.clientHeight + 1)
 
         measure()
-        // Re-measure when the card gets narrower or wider
         const observer = new ResizeObserver(measure)
         observer.observe(text)
         return () => observer.disconnect()

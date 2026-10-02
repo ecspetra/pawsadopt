@@ -8,7 +8,6 @@ interface ActiveFilterChipsProps<T> {
     onClear: () => void
 }
 
-// Generic over the filters shape, so animal and adoption request filters share it
 const ActiveFilterChips = <T,>({
     chips,
     onRemove,

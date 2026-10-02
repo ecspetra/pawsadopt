@@ -5,7 +5,6 @@ import Button from '../../components/ui/Button.tsx'
 import EditAdoptionRequestForm from './EditAdoptionRequestForm.tsx'
 import DeleteAdoptionRequestForm from './DeleteAdoptionRequestForm.tsx'
 
-// The applicant can change or withdraw a request until the shelter answers it
 const OwnerRequestActions = ({ request }: { request: AdoptionListItem }) => {
     const { openModal } = useModal()
     const { id, animal } = request

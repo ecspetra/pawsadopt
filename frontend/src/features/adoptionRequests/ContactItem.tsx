@@ -7,7 +7,6 @@ interface ContactItemProps {
     children: ReactNode
 }
 
-// Icon in a small circle followed by a value (text or link)
 const ContactItem = ({ icon, children }: ContactItemProps) => (
     <p className="flex items-center gap-2">
         <span className="flex size-7 flex-none items-center justify-center rounded-full bg-neutral-200">

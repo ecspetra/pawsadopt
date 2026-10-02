@@ -8,8 +8,6 @@ import FormError from '../../components/form/FormError.tsx'
 import Button from '../../components/ui/Button.tsx'
 import GoogleButton from './GoogleButton.tsx'
 
-const fields = Object.keys(signupSchema.shape)
-
 const SignupForm = () => {
     const { mutate, isPending } = useSignup()
     const {
@@ -21,7 +19,7 @@ const SignupForm = () => {
 
     const onSubmit = (values: SignupInput) =>
         mutate(values, {
-            onError: (error) => setServerErrors(error, setError, fields),
+            onError: (error) => setServerErrors(error, setError, signupSchema),
         })
 
     return (

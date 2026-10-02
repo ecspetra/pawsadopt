@@ -11,7 +11,6 @@ interface FavoriteButtonProps {
     classNames?: string
 }
 
-// Heart toggle that adds the animal to the favorite list or removes it
 const FavoriteButton = ({ animal, size, classNames }: FavoriteButtonProps) => {
     const isFavorite = !!animal.isInFavoriteListForCurrentUser
     const { mutate: toggleFavorite, isPending } = useFavorite(isFavorite)

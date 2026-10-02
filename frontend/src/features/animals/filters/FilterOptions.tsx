@@ -5,7 +5,6 @@ import FormFieldset from '../../../components/form/FormFieldset.tsx'
 import MultiSelect from '../../../components/form/MultiSelect.tsx'
 import { LIST_FILTERS, TOGGLE_FILTERS } from './filterConfig.ts'
 
-// Everything inside the Filters modal; reads the form from AnimalFilters' FormProvider
 const FilterOptions = () => {
     const { register, watch } = useFormContext<AnimalSearchInput>()
 

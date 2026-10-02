@@ -11,9 +11,6 @@ import FormError from '../../components/form/FormError.tsx'
 import Button from '../../components/ui/Button.tsx'
 import ButtonLink from '../../components/ui/ButtonLink.tsx'
 
-const fields = Object.keys(resetPasswordSchema.shape)
-
-// Redirect after login is handled by PublicOnlyRoute once the user is loaded
 const ResetPasswordForm = ({ token }: { token: string }) => {
     const { mutate, isPending, isSuccess } = useResetPassword()
     const {
@@ -29,7 +26,8 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         mutate(
             { ...values, token },
             {
-                onError: (error) => setServerErrors(error, setError, fields),
+                onError: (error) =>
+                    setServerErrors(error, setError, resetPasswordSchema),
             },
         )
 

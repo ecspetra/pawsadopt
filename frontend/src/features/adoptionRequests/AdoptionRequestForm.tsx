@@ -13,20 +13,14 @@ import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
 
-const fields = Object.keys(adoptionRequestSchema.shape)
-
 interface AdoptionRequestFormProps {
     defaultValues?: Partial<AdoptionRequestInput>
     submitLabel: string
-    // Where to send the values: POST for a new request, PATCH for an edit
     mutationFn: (values: AdoptionRequestInput) => Promise<unknown>
     onSuccess: () => void
-    // When passed, a Cancel button appears next to submit (used in the modal)
     onCancel?: () => void
 }
 
-// Fields, validation and server errors for an adoption request.
-// The mutation lives here because showing server errors under fields needs this form's setError
 const AdoptionRequestForm = ({
     defaultValues = { hasOtherPets: false },
     submitLabel,
@@ -46,7 +40,8 @@ const AdoptionRequestForm = ({
 
     const { mutate, isPending } = useMutation({
         mutationFn,
-        onError: (error) => setServerErrors(error, setError, fields),
+        onError: (error) =>
+            setServerErrors(error, setError, adoptionRequestSchema),
         onSuccess,
     })
 

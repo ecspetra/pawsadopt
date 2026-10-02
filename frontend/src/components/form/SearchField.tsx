@@ -8,12 +8,10 @@ import { searchInputClassName } from './inputStyles.ts'
 interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'type'> {
     error?: string
     classNames?: string
-    // Shows the clear button; the parent knows the value when the input is registered
     hasValue: boolean
     onClear: () => void
 }
 
-// Search input with the same ✕ as the modal's close button instead of the browser's own
 const SearchField = ({
     error,
     classNames,

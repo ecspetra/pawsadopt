@@ -1,6 +1,5 @@
 import type { Animal } from '../../../lib/types.ts'
 
-// Human-readable personality tags built from the animal's flags
 export const getTraits = (animal: Animal) => {
     const traits: string[] = []
 

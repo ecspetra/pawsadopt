@@ -16,8 +16,6 @@ const SORT_ORDER: Record<
     oldest: { createdAt: 'asc' },
 }
 
-// Shared by the admin list and the applicant's own list: filters, sort and pagination.
-// scope narrows the result, e.g. to one user's requests
 const findAdoptionRequests = async (
     {
         name,
@@ -67,7 +65,6 @@ const findAdoptionRequests = async (
                 },
                 animal: true,
             },
-            // id breaks ties so equal dates don't shuffle between pages
             orderBy: [SORT_ORDER[sort ?? 'newest'], { id: 'asc' }],
             skip: (page - 1) * limit,
             take: limit,
@@ -86,7 +83,6 @@ const findAdoptionRequests = async (
     }
 }
 
-// Admin: every request. Access is checked by requireAdmin on the route
 const getAllAdoptionRequests = async (_req: Request, res: Response) => {
     const data = await findAdoptionRequests(
         res.locals.query as GetAllAdoptionRequestsQuery,
@@ -95,7 +91,6 @@ const getAllAdoptionRequests = async (_req: Request, res: Response) => {
     res.status(200).json({ status: 'success', data })
 }
 
-// Applicant: only their own requests. The id comes from the session, not the query
 const getMyAdoptionRequests = async (req: Request, res: Response) => {
     const data = await findAdoptionRequests(
         res.locals.query as GetAllAdoptionRequestsQuery,

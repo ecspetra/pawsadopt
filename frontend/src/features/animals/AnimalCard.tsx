@@ -8,8 +8,6 @@ import AnimalStatusBadge from './AnimalStatusBadge.tsx'
 import AnimalLocation from './AnimalLocation.tsx'
 import FavoriteButton from './FavoriteButton.tsx'
 
-// The name link stretches over the whole card (after:inset-0), so the card is
-// clickable without nesting the buttons inside a link
 const AnimalCard = ({ animal }: { animal: Animal }) => {
     const animalPath = `/animals/${animal.id}`
     const hasApplied = !!animal.isInAdoptionListForCurrentUser

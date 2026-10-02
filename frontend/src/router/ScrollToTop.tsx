@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 
-// BrowserRouter keeps the scroll position between pages, so reset it on every path change
 const ScrollToTop = () => {
     const { pathname } = useLocation()
 

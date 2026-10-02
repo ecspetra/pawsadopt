@@ -5,8 +5,7 @@ import ButtonLink from '../ui/ButtonLink.tsx'
 import SiteLogo from './SiteLogo.tsx'
 import MainNav from './MainNav.tsx'
 import UserMenu from './UserMenu.tsx'
-
-const AUTH_PAGES = ['/login', '/signup']
+import { PATHS_WITHOUT_HEADER_BORDER } from '../../router/layoutPaths.ts'
 
 const Header = () => {
     const { data: currentUser, isPending } = useCurrentUser()
@@ -16,7 +15,8 @@ const Header = () => {
         <header
             className={cn(
                 'grid grid-cols-[1fr_auto_1fr] items-center gap-4 bg-white py-4 pl-4 pr-6',
-                !AUTH_PAGES.includes(pathname) && 'border-b border-neutral-200',
+                !PATHS_WITHOUT_HEADER_BORDER.includes(pathname) &&
+                    'border-b border-neutral-200',
             )}
         >
             <SiteLogo />

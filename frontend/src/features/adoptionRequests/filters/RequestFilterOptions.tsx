@@ -5,7 +5,6 @@ import FormFieldset from '../../../components/form/FormFieldset.tsx'
 import MultiSelect from '../../../components/form/MultiSelect.tsx'
 import { REQUEST_LIST_FILTERS } from './requestFilterConfig.ts'
 
-// Everything inside the Filters modal; reads the form from AdoptionRequestFilters' FormProvider
 const RequestFilterOptions = () => {
     const { register, watch } = useFormContext<AdoptionRequestsSearchInput>()
 

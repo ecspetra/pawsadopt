@@ -1,26 +1,13 @@
-import { useMutation } from '@tanstack/react-query'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCamera } from '@fortawesome/free-regular-svg-icons'
-import { apiPatch } from '../../lib/api.ts'
-import { useRefreshCurrentUser } from '../../lib/auth.ts'
+import { useUpdateProfileImage } from '../../lib/auth.ts'
 import { IMAGE_MIME_TYPES } from '../../lib/constants.ts'
-import { uploadImage } from '../../lib/uploadImage.ts'
 import type { AuthUser } from '../../lib/types.ts'
 import Avatar from '../../components/ui/Avatar.tsx'
 import FormError from '../../components/form/FormError.tsx'
 
-const updateProfileImage = async (file: File) => {
-    const imgSrc = await uploadImage(file)
-    await apiPatch('/auth/me/profileImage', { imgSrc })
-}
-
-// Large avatar with a camera button that uploads a new photo right after it's picked
 const AvatarUpload = ({ user }: { user: AuthUser }) => {
-    const refreshCurrentUser = useRefreshCurrentUser()
-    const { mutate, isPending, error } = useMutation({
-        mutationFn: updateProfileImage,
-        onSuccess: refreshCurrentUser,
-    })
+    const { mutate, isPending, error } = useUpdateProfileImage()
 
     return (
         <>
@@ -37,7 +24,6 @@ const AvatarUpload = ({ user }: { user: AuthUser }) => {
                         onChange={(event) => {
                             const file = event.target.files?.[0]
                             if (file) mutate(file)
-                            // Picking the same file again must fire change again
                             event.target.value = ''
                         }}
                     />

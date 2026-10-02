@@ -26,7 +26,6 @@ app.set('trust proxy', 1)
 
 app.use('/api', routes)
 
-// Unknown API routes get a JSON 404 instead of falling through to index.html below
 app.use('/api', (req, res) => {
     res.status(404).json({ error: 'Not found' })
 })
@@ -77,7 +76,6 @@ const runTmpCleanup = async () => {
     }
 }
 
-// Run once on start to clear what's left from the previous run, then every hour
 runTmpCleanup()
 const cleanupTimer = setInterval(runTmpCleanup, CLEANUP_INTERVAL_MS)
 

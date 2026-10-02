@@ -7,9 +7,10 @@ import AsyncList from '../components/ui/AsyncList.tsx'
 import Pagination from '../components/ui/Pagination.tsx'
 import AnimalFilters from '../features/animals/filters/AnimalFilters.tsx'
 import AnimalGrid from '../features/animals/AnimalGrid.tsx'
-
-const ANIMALS_PER_PAGE = 12
-const DEFAULT_STATUS: AnimalSearchInput['status'] = ['Available']
+import {
+    ANIMALS_PER_PAGE,
+    DEFAULT_ANIMAL_STATUS_FILTER,
+} from '../lib/constants.ts'
 
 const Animals = () => {
     const [filters, setFilters] = useState<AnimalSearchInput>({})
@@ -20,7 +21,7 @@ const Animals = () => {
                 ...filters,
                 status: filters.status?.length
                     ? filters.status
-                    : DEFAULT_STATUS,
+                    : DEFAULT_ANIMAL_STATUS_FILTER,
             },
             page,
             ANIMALS_PER_PAGE,
@@ -29,7 +30,6 @@ const Animals = () => {
     })
     const totalPages = data?.pagination.totalPages ?? 1
 
-    // New filters change the result set, so start from its first page
     const handleFiltersChange = (next: AnimalSearchInput) => {
         setFilters(next)
         setPage(1)

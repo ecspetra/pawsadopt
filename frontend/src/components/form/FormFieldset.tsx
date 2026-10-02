@@ -7,7 +7,6 @@ interface FormFieldsetProps {
     children: ReactNode
 }
 
-// A group of checkboxes (or radios) that shares one legend and one error
 const FormFieldset = ({ legend, error, children }: FormFieldsetProps) => (
     <fieldset className="flex flex-col gap-2" aria-invalid={!!error}>
         <legend className="mb-2 text-sm text-neutral-500">{legend}</legend>

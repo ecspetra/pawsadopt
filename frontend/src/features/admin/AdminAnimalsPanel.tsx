@@ -11,8 +11,7 @@ import Pagination from '../../components/ui/Pagination.tsx'
 import AnimalFilters from '../animals/filters/AnimalFilters.tsx'
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
 import { toSortParams } from '../../lib/sortParams.ts'
-
-const ANIMALS_PER_PAGE = 12
+import { ANIMALS_PER_PAGE } from '../../lib/constants.ts'
 
 const AdminAnimalsPanel = () => {
     const [filters, setFilters] = useState<AnimalSearchInput>({})
@@ -37,7 +36,6 @@ const AdminAnimalsPanel = () => {
         setPage(1)
     }
 
-    // TanStack passes either the new state or an updater function, setState accepts both
     const handleSortingChange: OnChangeFn<SortingState> = (updater) => {
         setSorting(updater)
         setPage(1)

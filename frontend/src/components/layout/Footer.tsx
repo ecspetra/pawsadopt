@@ -1,18 +1,11 @@
 import { useLocation } from 'react-router'
 import SiteLogo from './SiteLogo.tsx'
-
-const HIDDEN_ON_PATHS = [
-    '/login',
-    '/signup',
-    '/forgot-password',
-    '/reset-password',
-    '/action-status',
-]
+import { PATHS_WITHOUT_FOOTER } from '../../router/layoutPaths.ts'
 
 const Footer = () => {
     const { pathname } = useLocation()
 
-    if (HIDDEN_ON_PATHS.includes(pathname)) {
+    if (PATHS_WITHOUT_FOOTER.includes(pathname)) {
         return null
     }
 

@@ -3,6 +3,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { inputClassName } from './inputStyles.ts'
+import { getSelectionSummary } from './selectionSummary.ts'
 
 interface MultiSelectProps {
     label: string
@@ -10,12 +11,6 @@ interface MultiSelectProps {
     selected: readonly string[] | undefined
     inputProps: UseFormRegisterReturn
     placeholder?: string
-}
-
-const getSummary = (selected: readonly string[], placeholder: string) => {
-    if (selected.length === 0) return placeholder
-    if (selected.length <= 2) return selected.join(', ')
-    return `${selected.length} selected`
 }
 
 const MultiSelect = ({
@@ -59,7 +54,7 @@ const MultiSelect = ({
                 className={`${inputClassName} flex min-w-44 cursor-pointer items-center justify-between gap-3 text-left`}
             >
                 <span className="truncate">
-                    {getSummary(selected, placeholder)}
+                    {getSelectionSummary(selected, placeholder)}
                 </span>
                 <FontAwesomeIcon
                     icon={faChevronDown}

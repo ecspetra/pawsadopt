@@ -2,11 +2,8 @@ import type { Animal } from './types.ts'
 
 export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'
 
-// Native share sheet where available, otherwise copy the link
 export const shareAnimal = async (animal: Animal): Promise<ShareResult> => {
-    // Built from the id so query params or a hash never end up in the link
     const url = `${window.location.origin}/animals/${animal.id}`
-    // No `text`: the share sheet's "Copy" would glue it onto the link
     const data = { title: `${animal.name} is looking for a home`, url }
 
     if (navigator.share && navigator.canShare?.(data) !== false) {
@@ -27,3 +24,10 @@ export const shareAnimal = async (animal: Animal): Promise<ShareResult> => {
         return 'failed'
     }
 }
+
+export const SHARE_MESSAGES: Partial<Record<ShareResult, string>> = {
+    copied: 'Link copied',
+    failed: "Couldn't copy the link",
+}
+
+export const SHARE_MESSAGE_DURATION = 2000

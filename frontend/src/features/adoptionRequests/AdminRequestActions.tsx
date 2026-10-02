@@ -5,7 +5,6 @@ import Button from '../../components/ui/Button.tsx'
 import AnswerAdoptionRequestForm from './AnswerAdoptionRequestForm.tsx'
 import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 
-// Approve / Reject open the same answer form with the decision preselected
 const AdminRequestActions = ({ request }: { request: AdoptionListItem }) => {
     const { openModal } = useModal()
 

@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import FormField from './FormField.tsx'
 import Select from './Select.tsx'
 
-export type SelectOption = string | { value: string; label: string }
+type SelectOption = string | { value: string; label: string }
 
 interface SelectFieldProps extends ComponentProps<'select'> {
     label?: string

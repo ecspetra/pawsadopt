@@ -3,8 +3,6 @@ import Modal from './Modal.tsx'
 import { ModalContext, type OpenModalOptions } from '../../lib/modal.ts'
 
 interface ModalState extends OpenModalOptions {
-    // новый key на каждое открытие, чтобы содержимое (например, форма)
-    // монтировалось заново и не сохраняло state с прошлого раза
     key: number
 }
 
@@ -17,8 +15,6 @@ const ModalProvider = ({ children }: { children: ReactNode }) => {
         setIsOpen(true)
     }, [])
 
-    // содержимое не очищается сразу: dialog.close() должен отработать
-    // на смонтированном элементе, чтобы браузер вернул фокус на кнопку
     const closeModal = useCallback(() => setIsOpen(false), [])
 
     const value = useMemo(

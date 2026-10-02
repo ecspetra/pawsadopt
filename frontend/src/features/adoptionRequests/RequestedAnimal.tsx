@@ -11,7 +11,6 @@ type RequestedAnimalProps = Pick<
     'animal' | 'status' | 'createdAt'
 >
 
-// Card header: which animal the request is for, its status and when it was sent
 const RequestedAnimal = ({
     animal,
     status,

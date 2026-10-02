@@ -1,4 +1,3 @@
-// "Sep 29, 2026"
 export const formatDate = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {
         month: 'short',
@@ -6,7 +5,6 @@ export const formatDate = (date: string) =>
         year: 'numeric',
     })
 
-// "September 2026"
 export const formatMonthYear = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {
         month: 'long',

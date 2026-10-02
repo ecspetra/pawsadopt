@@ -6,7 +6,6 @@ interface RequestNoteProps {
     isResponse?: boolean
 }
 
-// A labeled text block: the applicant's message or the shelter's response
 const RequestNote = ({
     label,
     children,

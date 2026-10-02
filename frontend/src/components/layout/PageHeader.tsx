@@ -7,7 +7,6 @@ interface PageHeaderProps {
     className?: string
 }
 
-// Page title with a muted one-line intro underneath
 const PageHeader = ({ title, description, className }: PageHeaderProps) => (
     <div className={cn('flex flex-col gap-2', className)}>
         <Title titleVariant="h1">{title}</Title>

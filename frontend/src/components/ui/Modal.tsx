@@ -25,7 +25,6 @@ const Modal = ({ open, onClose, title, children }: ModalProps) => {
         <dialog
             ref={ref}
             onClose={onClose}
-            // Only the backdrop is the dialog itself: the content fills it edge to edge
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose()
             }}

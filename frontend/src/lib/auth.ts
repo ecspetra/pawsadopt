@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+    EditProfileInput,
     ForgotPasswordInput,
     LoginInput,
     ResetPasswordInput,
     SignupInput,
+    UpdatePasswordInput,
 } from './validation.ts'
-import { apiDelete, apiPost } from './api.ts'
+import { apiDelete, apiPatch, apiPost } from './api.ts'
+import { uploadImage } from './uploadImage.ts'
 import { currentUserQueryOptions } from './queries/authQueries.ts'
 
 export const useCurrentUser = () => useQuery(currentUserQueryOptions)
@@ -85,5 +88,36 @@ export const useDeleteAccount = () => {
             })
             queryClient.setQueryData(currentUserQueryOptions.queryKey, null)
         },
+    })
+}
+
+export const useUpdateProfile = () => {
+    const refreshCurrentUser = useRefreshCurrentUser()
+
+    return useMutation({
+        mutationFn: (values: EditProfileInput) => apiPatch('/auth/me', values),
+        onSuccess: refreshCurrentUser,
+    })
+}
+
+export const useUpdatePassword = () => {
+    const refreshCurrentUser = useRefreshCurrentUser()
+
+    return useMutation({
+        mutationFn: ({ currentPassword, newPassword }: UpdatePasswordInput) =>
+            apiPatch('/auth/me/password', { currentPassword, newPassword }),
+        onSuccess: refreshCurrentUser,
+    })
+}
+
+export const useUpdateProfileImage = () => {
+    const refreshCurrentUser = useRefreshCurrentUser()
+
+    return useMutation({
+        mutationFn: async (file: File) => {
+            const imgSrc = await uploadImage(file)
+            await apiPatch('/auth/me/profileImage', { imgSrc })
+        },
+        onSuccess: refreshCurrentUser,
     })
 }

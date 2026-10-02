@@ -6,7 +6,6 @@ import ProfileStat from './ProfileStat.tsx'
 import AccountActions from './AccountActions.tsx'
 import { useProfileCounts } from './useProfileCounts.ts'
 
-// Left column card: photo, name, counters and account actions
 const ProfileSummary = ({ user }: { user: AuthUser }) => {
     const { requestsCount, adoptionsCount } = useProfileCounts()
 

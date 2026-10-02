@@ -56,7 +56,6 @@ export const editProfileSchema = signupSchema.pick({
 
 export const updatePasswordSchema = z
     .object({
-        // Empty for accounts without a password; the server enforces it otherwise
         currentPassword: z.string(),
         newPassword: signupSchema.shape.password,
         confirmPassword: z.string().min(1, 'Required'),

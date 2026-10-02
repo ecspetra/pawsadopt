@@ -9,7 +9,6 @@ interface TextFieldProps extends ComponentProps<'input'> {
     classNames?: string
 }
 
-// Labelled input for register(): <TextField label="Email" {...register('email')} />
 const TextField = ({
     label,
     error,

@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { inputClassName } from './inputStyles.ts'
 
-// Native select with the same chevron as MultiSelect instead of the browser's arrow
 const Select = ({ className = '', ...props }: ComponentProps<'select'>) => (
     <div className="relative flex">
         <select

@@ -1,32 +1,21 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
 import {
     type UpdatePasswordInput,
     updatePasswordSchema,
 } from '../../lib/validation.ts'
-import { apiPatch } from '../../lib/api.ts'
 import { useModal } from '../../lib/modal.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
-import { useCurrentUser, useRefreshCurrentUser } from '../../lib/auth.ts'
+import { useCurrentUser, useUpdatePassword } from '../../lib/auth.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
 
-const fields = Object.keys(updatePasswordSchema.shape)
-
-// confirmPassword is only checked on the client
-const updatePassword = ({
-    currentPassword,
-    newPassword,
-}: UpdatePasswordInput) =>
-    apiPatch('/auth/me/password', { currentPassword, newPassword })
-
 const ChangePasswordForm = () => {
     const { closeModal } = useModal()
     const { data: user } = useCurrentUser()
-    const refreshCurrentUser = useRefreshCurrentUser()
+    const { mutate, isPending } = useUpdatePassword()
     const hasPassword = user?.hasPassword ?? true
     const {
         register,
@@ -42,18 +31,16 @@ const ChangePasswordForm = () => {
         },
     })
 
-    const { mutate, isPending } = useMutation({
-        mutationFn: updatePassword,
-        onError: (error) => setServerErrors(error, setError, fields),
-        onSuccess: () => {
-            refreshCurrentUser()
-            closeModal()
-        },
-    })
+    const onSubmit = (values: UpdatePasswordInput) =>
+        mutate(values, {
+            onError: (error) =>
+                setServerErrors(error, setError, updatePasswordSchema),
+            onSuccess: closeModal,
+        })
 
     return (
         <form
-            onSubmit={handleSubmit((values) => mutate(values))}
+            onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="flex flex-col gap-4"
         >
