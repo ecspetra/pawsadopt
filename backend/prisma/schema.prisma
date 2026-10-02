@@ -12,7 +12,8 @@ model User {
   firstName           String
   lastName            String
   email               String               @unique
-  password            String
+  password            String?
+  googleId            String?              @unique
   isAdmin             Boolean              @default(false)
   createdAt           DateTime             @default(now())
   favoriteList        FavoriteListItem[]

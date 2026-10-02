@@ -7,6 +7,7 @@ import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import Button from '../../components/ui/Button.tsx'
 import ButtonLink from '../../components/ui/ButtonLink.tsx'
+import GoogleButton from './GoogleButton.tsx'
 
 const fields = Object.keys(loginSchema.shape)
 
@@ -55,6 +56,7 @@ const LoginForm = () => {
             <Button type="submit" isLoading={isPending} classNames="mt-4">
                 Log in
             </Button>
+            <GoogleButton />
             <FormError errors={errors} />
         </form>
     )

@@ -8,6 +8,7 @@ import {
 import { apiPatch } from '../../lib/api.ts'
 import { useModal } from '../../lib/modal.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
+import { useCurrentUser, useRefreshCurrentUser } from '../../lib/auth.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
@@ -24,6 +25,9 @@ const updatePassword = ({
 
 const ChangePasswordForm = () => {
     const { closeModal } = useModal()
+    const { data: user } = useCurrentUser()
+    const refreshCurrentUser = useRefreshCurrentUser()
+    const hasPassword = user?.hasPassword ?? true
     const {
         register,
         handleSubmit,
@@ -41,7 +45,10 @@ const ChangePasswordForm = () => {
     const { mutate, isPending } = useMutation({
         mutationFn: updatePassword,
         onError: (error) => setServerErrors(error, setError, fields),
-        onSuccess: closeModal,
+        onSuccess: () => {
+            refreshCurrentUser()
+            closeModal()
+        },
     })
 
     return (
@@ -50,13 +57,15 @@ const ChangePasswordForm = () => {
             noValidate
             className="flex flex-col gap-4"
         >
-            <TextField
-                type="password"
-                label="Current password"
-                autoComplete="current-password"
-                error={errors.currentPassword?.message}
-                {...register('currentPassword')}
-            />
+            {hasPassword && (
+                <TextField
+                    type="password"
+                    label="Current password"
+                    autoComplete="current-password"
+                    error={errors.currentPassword?.message}
+                    {...register('currentPassword')}
+                />
+            )}
             <TextField
                 type="password"
                 label="New password"
@@ -74,7 +83,7 @@ const ChangePasswordForm = () => {
             <FormError errors={errors} />
             <FormActions onCancel={closeModal}>
                 <Button type="submit" isLoading={isPending}>
-                    Change password
+                    {hasPassword ? 'Change password' : 'Set password'}
                 </Button>
             </FormActions>
         </form>

@@ -2,6 +2,7 @@ import express from 'express'
 import {
     deleteUser,
     forgotPassword,
+    googleLogin,
     login,
     logout,
     me,
@@ -26,6 +27,7 @@ import { passwordResetLimiter } from '../middleware/rateLimit.ts'
 
 const router = express.Router()
 
+router.post('/auth/google', googleLogin)
 router.post('/auth/signup', validateBody(signupSchema), signup)
 router.post('/auth/login', validateBody(loginSchema), login)
 router.post('/auth/logout', logout)

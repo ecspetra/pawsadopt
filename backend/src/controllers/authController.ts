@@ -20,12 +20,61 @@ import {
 import path from 'node:path'
 import { sendMail } from '../utils/mailer.ts'
 import crypto from 'node:crypto'
+import { OAuth2Client } from 'google-auth-library'
 
 const INVALID_CREDENTIALS = { error: 'Invalid email or password' }
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10)
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000
 const hashToken = (token: string) =>
     crypto.createHash('sha256').update(token).digest('hex')
+
+// 'postmessage' is the redirect URI used by the popup auth-code flow of @react-oauth/google
+const googleClient = new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    'postmessage',
+)
+
+const googleLogin = async (req: Request, res: Response) => {
+    const { code } = req.body as { code: string }
+
+    const ticket = await googleClient
+        .getToken(code)
+        .then(({ tokens }) =>
+            googleClient.verifyIdToken({
+                idToken: tokens.id_token!,
+                audience: process.env.GOOGLE_CLIENT_ID,
+            }),
+        )
+        .catch(() => null)
+    const payload = ticket?.getPayload()
+
+    if (!payload?.email || !payload.email_verified) {
+        return res.status(401).json({ error: 'Invalid Google token' })
+    }
+
+    const user = await prisma.user.upsert({
+        where: { email: payload.email },
+        update: { googleId: payload.sub },
+        create: {
+            email: payload.email,
+            googleId: payload.sub,
+            firstName: payload.given_name ?? '',
+            lastName: payload.family_name ?? '',
+            imgSrc: payload.picture ?? '',
+        },
+    })
+
+    const token = generateToken(user.id, res)
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            user: { id: user.id, email: user.email, isAdmin: user.isAdmin },
+            token,
+        },
+    })
+}
 
 const signup = async (req: Request, res: Response) => {
     const { firstName, lastName, email, password } = res.locals
@@ -197,6 +246,7 @@ const me = async (req: Request, res: Response) => {
             isAdmin: true,
             imgSrc: true,
             createdAt: true,
+            password: true,
         },
     })
 
@@ -204,9 +254,11 @@ const me = async (req: Request, res: Response) => {
         return res.status(401).json({ error: 'Not authenticated' })
     }
 
+    const { password, ...userData } = user
+
     res.status(200).json({
         status: 'success',
-        data: { user },
+        data: { user: { ...userData, hasPassword: password !== null } },
     })
 }
 
@@ -269,18 +321,28 @@ const updatePassword = async (req: Request, res: Response) => {
         })
     }
 
-    const isMatch = await bcrypt.compare(currentPassword, user.password)
+    // Accounts without a password (e.g. Google sign-in) can set one directly
+    if (user.password) {
+        if (!currentPassword) {
+            return res.status(400).json({
+                error: 'Validation failed',
+                issues: [{ path: 'currentPassword', message: 'Required' }],
+            })
+        }
 
-    if (!isMatch) {
-        return res.status(400).json({
-            error: 'Validation failed',
-            issues: [
-                {
-                    path: 'currentPassword',
-                    message: 'Current password is incorrect',
-                },
-            ],
-        })
+        const isMatch = await bcrypt.compare(currentPassword, user.password)
+
+        if (!isMatch) {
+            return res.status(400).json({
+                error: 'Validation failed',
+                issues: [
+                    {
+                        path: 'currentPassword',
+                        message: 'Current password is incorrect',
+                    },
+                ],
+            })
+        }
     }
 
     const salt = await bcrypt.genSalt(10)
@@ -382,6 +444,7 @@ const deleteUser = async (req: Request, res: Response) => {
 }
 
 export {
+    googleLogin,
     signup,
     login,
     logout,

@@ -6,6 +6,7 @@ import { setServerErrors } from '../../lib/formErrors.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import Button from '../../components/ui/Button.tsx'
+import GoogleButton from './GoogleButton.tsx'
 
 const fields = Object.keys(signupSchema.shape)
 
@@ -58,6 +59,7 @@ const SignupForm = () => {
             <Button type="submit" isLoading={isPending} classNames="mt-4">
                 Sign up
             </Button>
+            <GoogleButton />
             <FormError errors={errors} />
         </form>
     )

@@ -13,6 +13,7 @@ export interface AuthUser {
     isAdmin: boolean
     imgSrc: string
     createdAt: string
+    hasPassword: boolean
 }
 
 export interface User {

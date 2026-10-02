@@ -21,7 +21,7 @@ const successState: ActionStatusState = {
     icon: faEnvelopeCircleCheck,
     title: 'Check your email',
     description:
-        'If an account with this email exists, we’ve sent a link to reset your password. It expires in 30 minutes.',
+        'If an account with this email exists, we’ve sent a link to reset your password. It expires in 30 minutes. If you don’t see it, check your spam folder.',
     action: { label: 'Back to login', to: '/login' },
 }
 

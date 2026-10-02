@@ -2,9 +2,13 @@ import { useModal } from '../../lib/modal.ts'
 import Button from '../../components/ui/Button.tsx'
 import ChangePasswordForm from './ChangePasswordForm.tsx'
 import DeleteAccountForm from './DeleteAccountForm.tsx'
+import { useCurrentUser } from '../../lib/auth.ts'
 
 const AccountActions = () => {
     const { openModal } = useModal()
+    const { data: user } = useCurrentUser()
+    const passwordActionLabel =
+        user?.hasPassword === false ? 'Set password' : 'Change password'
 
     return (
         <div className="flex w-full flex-col gap-2">
@@ -12,12 +16,12 @@ const AccountActions = () => {
                 variant="secondary"
                 onClick={() =>
                     openModal({
-                        title: 'Change password',
+                        title: passwordActionLabel,
                         content: <ChangePasswordForm />,
                     })
                 }
             >
-                Change Password
+                {passwordActionLabel}
             </Button>
             <Button
                 variant="secondary"

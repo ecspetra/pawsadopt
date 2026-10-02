@@ -28,6 +28,15 @@ export const useLogin = () => {
     })
 }
 
+export const useGoogleLogin = () => {
+    const refreshCurrentUser = useRefreshCurrentUser()
+
+    return useMutation({
+        mutationFn: (code: string) => apiPost('/auth/google', { code }),
+        onSuccess: refreshCurrentUser,
+    })
+}
+
 export const useSignup = () => {
     const refreshCurrentUser = useRefreshCurrentUser()
 
