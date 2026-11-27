@@ -1,5 +1,11 @@
 import { cn } from '../../lib/cn.ts'
-import { type AvatarSize, avatarSizeStyles } from './avatarStyles.ts'
+
+type AvatarSize = 'small' | 'large'
+
+const avatarSizeStyles: Record<AvatarSize, string> = {
+    small: 'size-10 text-base',
+    large: 'size-28 text-3xl',
+}
 
 interface AvatarProps {
     firstName: string
@@ -22,7 +28,7 @@ const Avatar = ({
             <img
                 src={imgSrc}
                 alt={name}
-                className={`${className} object-cover`}
+                className={cn(className, 'object-cover')}
             />
         )
     }
@@ -31,7 +37,10 @@ const Avatar = ({
         <span
             role="img"
             aria-label={name}
-            className={`${className} flex items-center justify-center bg-primary-light font-semibold uppercase tracking-wide`}
+            className={cn(
+                className,
+                'flex items-center justify-center bg-primary-light font-semibold uppercase tracking-wide',
+            )}
         >
             {firstName.charAt(0)}
             {lastName.charAt(0)}

@@ -11,13 +11,14 @@ interface ButtonLinkProps
     variant?: ButtonVariant
     size?: ButtonSize
     isDisabled?: boolean
-    classNames?: string
+    className?: string
 }
 
+/** A link styled as a button. Disabled links stay visible but can't be focused or followed */
 const ButtonLink = ({
     variant = 'primary',
     size = 'large',
-    classNames = '',
+    className,
     isDisabled = false,
     onClick,
     icon,
@@ -27,16 +28,16 @@ const ButtonLink = ({
     ...props
 }: ButtonLinkProps) => (
     <Link
-        aria-disabled={isDisabled}
+        aria-disabled={isDisabled || undefined}
         tabIndex={isDisabled ? -1 : undefined}
-        onClick={(e) => {
+        onClick={(event) => {
             if (isDisabled) {
-                e.preventDefault()
+                event.preventDefault()
                 return
             }
-            onClick?.(e)
+            onClick?.(event)
         }}
-        className={getButtonClassName(variant, size, classNames)}
+        className={getButtonClassName(variant, size, className)}
         {...props}
     >
         <ButtonContent

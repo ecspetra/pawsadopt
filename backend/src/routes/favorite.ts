@@ -5,11 +5,15 @@ import {
     getFavorite,
 } from '../controllers/favoriteController.ts'
 import { requireAuth } from '../middleware/authMiddleware.ts'
+import { validateBody } from '../middleware/validate.ts'
+import { addFavoriteSchema } from '../validators/favorites.ts'
 
 const router = express.Router()
 
-router.get('/favorite', requireAuth, getFavorite)
-router.post('/favorite', requireAuth, addFavorite)
-router.delete('/favorite/:id', requireAuth, deleteFavorite)
+router.use(requireAuth)
+
+router.get('/', getFavorite)
+router.post('/', validateBody(addFavoriteSchema), addFavorite)
+router.delete('/:id', deleteFavorite)
 
 export default router

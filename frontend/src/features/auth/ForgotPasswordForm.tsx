@@ -5,9 +5,12 @@ import {
     type ForgotPasswordInput,
     forgotPasswordSchema,
 } from '../../lib/validation.ts'
-import { useForgotPassword } from '../../lib/auth.ts'
+import { useForgotPassword } from '../../api/auth.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
-import { RESET_LINK_SENT_STATUS } from '../../lib/actionStatus.ts'
+import {
+    ACTION_STATUS_PATH,
+    actionStatusState,
+} from '../../lib/actionStatus.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import Button from '../../components/ui/Button.tsx'
@@ -27,9 +30,9 @@ const ForgotPasswordForm = () => {
     const onSubmit = (values: ForgotPasswordInput) =>
         mutate(values, {
             onSuccess: () =>
-                navigate('/action-status', {
+                navigate(ACTION_STATUS_PATH, {
                     replace: true,
-                    state: RESET_LINK_SENT_STATUS,
+                    state: actionStatusState('resetLinkSent'),
                 }),
             onError: (error) =>
                 setServerErrors(error, setError, forgotPasswordSchema),
@@ -48,7 +51,7 @@ const ForgotPasswordForm = () => {
                 error={errors.email?.message}
                 {...register('email')}
             />
-            <Button type="submit" isLoading={isPending} classNames="mt-4">
+            <Button type="submit" isLoading={isPending} className="mt-4">
                 Send Reset Link
             </Button>
             <FormError errors={errors} />

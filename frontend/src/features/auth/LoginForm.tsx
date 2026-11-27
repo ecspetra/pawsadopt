@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type LoginInput, loginSchema } from '../../lib/validation.ts'
-import { useLogin } from '../../lib/auth.ts'
+import { useLogin } from '../../api/auth.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
@@ -46,11 +46,11 @@ const LoginForm = () => {
             <ButtonLink
                 to="/forgot-password"
                 variant="text"
-                classNames="inline text-left text-secondary"
+                className="inline text-left text-secondary"
             >
                 Forgot Password?
             </ButtonLink>
-            <Button type="submit" isLoading={isPending} classNames="mt-4">
+            <Button type="submit" isLoading={isPending} className="mt-4">
                 Log in
             </Button>
             <GoogleButton />

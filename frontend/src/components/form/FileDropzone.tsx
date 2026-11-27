@@ -1,48 +1,65 @@
 import {
     type ComponentProps,
     type DragEvent,
-    type MouseEvent,
-    type Ref,
-    useEffect,
+    useCallback,
     useRef,
     useState,
 } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCamera } from '@fortawesome/free-regular-svg-icons'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { cn } from '../../lib/cn.ts'
 import Button from '../ui/Button.tsx'
+import FieldError from './FieldError.tsx'
+import { useFieldError } from './useFieldError.ts'
 
 interface FileDropzoneProps extends Omit<ComponentProps<'input'>, 'type'> {
-    ref?: Ref<HTMLInputElement>
     file?: File
+    error?: string
 }
+
+/**
+ * Ref for the preview <img>: points it at a short-lived object URL for the
+ * file and revokes the URL when the file changes or the image unmounts
+ */
+const useImagePreviewRef = (file: File | undefined) =>
+    useCallback(
+        (image: HTMLImageElement | null) => {
+            if (!image || !file) return
+
+            const url = URL.createObjectURL(file)
+            image.src = url
+            return () => URL.revokeObjectURL(url)
+        },
+        [file],
+    )
 
 const FileDropzone = ({
     ref,
     file,
-    className = '',
+    error,
+    className,
     ...props
 }: FileDropzoneProps) => {
     const inputRef = useRef<HTMLInputElement | null>(null)
     const [isDragging, setIsDragging] = useState(false)
-    const [previewUrl, setPreviewUrl] = useState<string>()
-
-    useEffect(() => {
-        if (!file?.type.startsWith('image/')) return
-
-        const reader = new FileReader()
-        reader.onload = () => setPreviewUrl(reader.result as string)
-        reader.readAsDataURL(file)
-        return () => {
-            reader.abort()
-            setPreviewUrl(undefined)
-        }
-    }, [file])
+    const previewRef = useImagePreviewRef(file)
+    const isImage = file?.type.startsWith('image/') ?? false
+    const { errorId, errorProps } = useFieldError(error)
 
     const setRefs = (node: HTMLInputElement | null) => {
         inputRef.current = node
         if (typeof ref === 'function') ref(node)
         else if (ref) ref.current = node
+    }
+
+    // The input is uncontrolled (react-hook-form), so changes go through its files and a change event
+    const setFiles = (files: FileList) => {
+        const input = inputRef.current
+        if (!input) return
+
+        input.files = files
+        input.dispatchEvent(new Event('change', { bubbles: true }))
     }
 
     const handleDragOver = (event: DragEvent) => {
@@ -54,74 +71,75 @@ const FileDropzone = ({
         event.preventDefault()
         setIsDragging(false)
 
-        const input = inputRef.current
         const dropped = event.dataTransfer.files[0]
-        if (!input || !dropped) return
+        if (!dropped) return
 
         const dataTransfer = new DataTransfer()
         dataTransfer.items.add(dropped)
-        input.files = dataTransfer.files
-        input.dispatchEvent(new Event('change', { bubbles: true }))
-    }
-
-    const handleRemove = (event: MouseEvent) => {
-        event.preventDefault()
-
-        const input = inputRef.current
-        if (!input) return
-
-        input.files = new DataTransfer().files
-        input.dispatchEvent(new Event('change', { bubbles: true }))
+        setFiles(dataTransfer.files)
     }
 
     return (
-        <div
-            onDragOver={handleDragOver}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className={`relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-4 py-6 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neutral-900 has-aria-invalid:border-red ${
-                isDragging
-                    ? 'border-text-primary bg-neutral-100'
-                    : 'border-neutral-200 hover:border-secondary'
-            } ${className}`.trim()}
-        >
-            <input type="file" className="sr-only" ref={setRefs} {...props} />
-            {file && (
-                <Button
-                    type="button"
-                    variant="icon"
-                    onClick={handleRemove}
-                    aria-label="Remove photo"
-                    title="Remove photo"
-                    icon={faXmark}
-                    classNames="absolute right-3 top-3"
-                />
-            )}
-            {previewUrl ? (
-                <img
-                    src={previewUrl}
-                    alt=""
-                    className="h-32 w-32 rounded-lg object-cover"
-                />
-            ) : (
-                <FontAwesomeIcon
-                    icon={faCamera}
-                    className="text-2xl text-neutral-400"
-                />
-            )}
-            {file ? (
-                <span className="text-base text-neutral-900">{file.name}</span>
-            ) : (
-                <span className="text-base text-neutral-900">
-                    Drag and drop a photo here, or{' '}
-                    <span className="underline">browse</span>
-                </span>
-            )}
-            <span className="text-xs text-neutral-500">
-                {file
-                    ? 'Drop or click to replace'
-                    : 'JPG, PNG or WebP, up to 5 MB'}
-            </span>
+        <div className={cn('flex flex-col gap-1 text-sm', className)}>
+            <div className="relative">
+                <label
+                    onDragOver={handleDragOver}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={handleDrop}
+                    className={cn(
+                        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-4 py-6 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neutral-900 has-aria-invalid:border-red',
+                        isDragging
+                            ? 'border-text-primary bg-neutral-100'
+                            : 'border-neutral-200 hover:border-secondary',
+                    )}
+                >
+                    <input
+                        type="file"
+                        className="sr-only"
+                        ref={setRefs}
+                        {...errorProps}
+                        {...props}
+                    />
+                    {isImage ? (
+                        <img
+                            ref={previewRef}
+                            alt=""
+                            className="h-32 w-32 rounded-lg object-cover"
+                        />
+                    ) : (
+                        <FontAwesomeIcon
+                            icon={faCamera}
+                            className="text-2xl text-neutral-400"
+                        />
+                    )}
+                    <span className="text-base text-neutral-900">
+                        {file ? (
+                            file.name
+                        ) : (
+                            <>
+                                Drag and drop a photo here, or{' '}
+                                <span className="underline">browse</span>
+                            </>
+                        )}
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                        {file
+                            ? 'Drop or click to replace'
+                            : 'JPG, PNG or WebP, up to 5 MB'}
+                    </span>
+                </label>
+                {file && (
+                    <Button
+                        variant="icon"
+                        onClick={() => setFiles(new DataTransfer().files)}
+                        aria-label="Remove photo"
+                        title="Remove photo"
+                        icon={faXmark}
+                        className="absolute right-3 top-3"
+                    />
+                )}
+            </div>
+            <FieldError id={errorId} message={error} />
         </div>
     )
 }

@@ -1,6 +1,11 @@
-const FieldError = ({ message }: { message?: string }) =>
+interface FieldErrorProps {
+    id?: string
+    message?: string
+}
+
+const FieldError = ({ id, message }: FieldErrorProps) =>
     message ? (
-        <span role="alert" className="w-full text-xs text-red">
+        <span id={id} role="alert" className="w-full text-xs text-red">
             {message}
         </span>
     ) : null

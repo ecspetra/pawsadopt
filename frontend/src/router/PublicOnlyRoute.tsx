@@ -1,10 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useCurrentUser } from '../lib/auth.ts'
+import { useCurrentUser } from '../api/auth.ts'
 import Loader from '../components/ui/Loader.tsx'
-
-interface LocationState {
-    from?: { pathname: string }
-}
+import { getRedirectTarget } from './redirectState.ts'
 
 const PublicOnlyRoute = () => {
     const { data: currentUser, isPending } = useCurrentUser()
@@ -13,8 +10,12 @@ const PublicOnlyRoute = () => {
     if (isPending) return <Loader variant="block" />
 
     if (currentUser) {
-        const from = (location.state as LocationState | null)?.from?.pathname
-        return <Navigate to={from || '/animals'} replace />
+        return (
+            <Navigate
+                to={getRedirectTarget(location.state) ?? '/animals'}
+                replace
+            />
+        )
     }
 
     return <Outlet />

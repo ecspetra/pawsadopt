@@ -1,103 +1,129 @@
-import 'dotenv/config'
-import type { NextFunction, Request, Response } from 'express'
-import express from 'express'
-import cookieParser from 'cookie-parser'
-import multer from 'multer'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import type { ServerResponse } from 'node:http'
+import cookieParser from 'cookie-parser'
+import express from 'express'
 import { connectDB, disconnectDB } from './config/db.ts'
+import { env } from './config/env.ts'
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts'
 import routes from './routes/routes.ts'
-import { cleanupTmpUploads } from './utils/uploads.ts'
-import { IMAGE_TYPE_ERROR } from './constants.ts'
+import { deleteExpiredAuthRecords } from './utils/sessions.ts'
+import {
+    cleanupTmpUploads,
+    PUBLIC_UPLOAD_FOLDERS,
+    UPLOADS_DIR,
+    UPLOADS_URL_PATH,
+} from './utils/uploads.ts'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const frontendDist = path.join(__dirname, '../../frontend/dist')
-const uploadsDir = path.join(__dirname, '../uploads')
+const FRONTEND_DIST_DIR = path.join(import.meta.dirname, '../../frontend/dist')
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000
+const SHUTDOWN_TIMEOUT_MS = 10_000
 
-connectDB()
+/** Uploaded files are user content: never let the browser run or sniff them. */
+const setUploadSecurityHeaders = (res: ServerResponse) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+}
+
+void connectDB()
 
 const app = express()
+
+app.disable('x-powered-by')
+// Which X-Forwarded-* headers to believe (client IP for rate limits); see TRUST_PROXY.
+app.set('trust proxy', env.trustProxy)
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
 
-app.set('trust proxy', 1)
-
 app.use('/api', routes)
+app.use('/api', notFoundHandler)
+app.use('/api', errorHandler)
 
-app.use('/api', (req, res) => {
-    res.status(404).json({ error: 'Not found' })
+// Only attached images are public; tmp uploads (and unknown paths) are not served.
+for (const folder of PUBLIC_UPLOAD_FOLDERS) {
+    app.use(
+        `${UPLOADS_URL_PATH}/${folder}`,
+        express.static(path.join(UPLOADS_DIR, folder), {
+            setHeaders: setUploadSecurityHeaders,
+        }),
+    )
+}
+app.use(UPLOADS_URL_PATH, (_req, res) => {
+    res.sendStatus(404)
 })
 
-app.use('/uploads', express.static(uploadsDir))
+app.use(express.static(FRONTEND_DIST_DIR))
 
-app.use(express.static(frontendDist))
-
+// Client-side routing: serve the SPA for any other GET request.
 app.use((req, res, next) => {
-    if (req.method !== 'GET') return next()
-    res.sendFile(path.join(frontendDist, 'index.html'))
+    if (req.method !== 'GET') {
+        next()
+        return
+    }
+    res.sendFile(path.join(FRONTEND_DIST_DIR, 'index.html'))
 })
 
-app.use(
-    '/api',
-    (error: Error, req: Request, res: Response, next: NextFunction) => {
-        if (
-            error instanceof multer.MulterError ||
-            error.message === IMAGE_TYPE_ERROR
-        ) {
-            return res.status(400).json({ error: error.message })
-        }
-        console.error(error)
-        const isProd = process.env.NODE_ENV === 'production'
-        res.status(500).json({
-            error: 'Internal server error',
-            ...(isProd ? {} : { message: error.message, stack: error.stack }),
-        })
-    },
-)
-
-const PORT = Number(process.env.PORT) || 5001
-
-const server = app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`)
+const server = app.listen(env.port, () => {
+    console.log(`Server running on port ${env.port}`)
 })
 
-const CLEANUP_INTERVAL_MS = 60 * 60 * 1000
-
-const runTmpCleanup = async () => {
+/** Hourly housekeeping: stale tmp uploads and expired token rows. */
+const runCleanup = async () => {
     try {
-        const deletedCount = await cleanupTmpUploads()
-        if (deletedCount > 0) {
-            console.log(`Removed ${deletedCount} unused uploaded file(s)`)
+        const deletedFiles = await cleanupTmpUploads()
+        if (deletedFiles > 0) {
+            console.log(`Removed ${deletedFiles} unused uploaded file(s)`)
         }
     } catch (error) {
         console.error('Tmp uploads cleanup failed:', error)
     }
+
+    try {
+        const deletedRows = await deleteExpiredAuthRecords()
+        if (deletedRows > 0) {
+            console.log(`Removed ${deletedRows} expired token record(s)`)
+        }
+    } catch (error) {
+        console.error('Expired tokens cleanup failed:', error)
+    }
 }
 
-runTmpCleanup()
-const cleanupTimer = setInterval(runTmpCleanup, CLEANUP_INTERVAL_MS)
+void runCleanup()
+const cleanupTimer = setInterval(runCleanup, CLEANUP_INTERVAL_MS)
 
-process.on('unhandledRejection', (error) => {
-    console.error('Unhandled Rejection:', error)
-    server.close(async () => {
-        await disconnectDB()
-        process.exit(1)
-    })
-})
+let isShuttingDown = false
 
-process.on('uncaughtException', async (error) => {
-    console.error('Uncaught Exception:', error)
-    await disconnectDB()
-    process.exit(1)
-})
+/** Stops accepting connections, lets in-flight requests finish, then exits. */
+const shutdown = (exitCode: number) => {
+    if (isShuttingDown) return
+    isShuttingDown = true
 
-process.on('SIGINT', async () => {
-    console.error('SIGINT signal received, shutting down')
     clearInterval(cleanupTimer)
-    server.close(async () => {
-        await disconnectDB()
-        process.exit(0)
+    setTimeout(() => process.exit(exitCode), SHUTDOWN_TIMEOUT_MS).unref()
+
+    server.close(() => {
+        disconnectDB()
+            .catch((error: unknown) =>
+                console.error('Failed to disconnect from database:', error),
+            )
+            .finally(() => process.exit(exitCode))
     })
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.on(signal, () => {
+        console.log(`${signal} received, shutting down`)
+        shutdown(0)
+    })
+}
+
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled rejection:', reason)
+    shutdown(1)
+})
+
+process.on('uncaughtException', (error) => {
+    console.error('Uncaught exception:', error)
+    shutdown(1)
 })

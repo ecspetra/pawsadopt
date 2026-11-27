@@ -1,22 +1,20 @@
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import {
     type AdoptionRequestsSearchInput,
     adoptionRequestsSearchSchema,
 } from '../../../lib/validation.ts'
-import Button from '../../../components/ui/Button.tsx'
-import Modal from '../../../components/ui/Modal.tsx'
+import FilterBar from '../../../components/filters/FilterBar.tsx'
+import ListFilterFields from '../../../components/filters/ListFilterFields.tsx'
+import { useFilterForm } from '../../../components/filters/useFilterForm.ts'
 import SearchField from '../../../components/form/SearchField.tsx'
 import SelectField from '../../../components/form/SelectField.tsx'
-import ActiveFilterChips from '../../animals/filters/ActiveFilterChips.tsx'
-import RequestFilterOptions from './RequestFilterOptions.tsx'
 import {
-    defaultRequestFilters,
+    DEFAULT_REQUEST_FILTERS,
     getRequestFilterChips,
+    REQUEST_LIST_FILTERS,
     REQUEST_SORT_OPTIONS,
-} from './requestFilterConfig.ts'
+} from './adoptionRequestFilterConfig.ts'
 
 interface AdoptionRequestFiltersProps {
     filters: AdoptionRequestsSearchInput
@@ -27,116 +25,51 @@ const AdoptionRequestFilters = ({
     filters,
     onChange,
 }: AdoptionRequestFiltersProps) => {
-    const [isOpen, setIsOpen] = useState(false)
     const form = useForm<AdoptionRequestsSearchInput>({
         resolver: zodResolver(adoptionRequestsSearchSchema),
-        defaultValues: defaultRequestFilters,
+        defaultValues: DEFAULT_REQUEST_FILTERS,
     })
+    const controls = useFilterForm(form, {
+        defaultValues: DEFAULT_REQUEST_FILTERS,
+        filters,
+        onChange,
+    })
+    const search = useWatch({ control: form.control, name: 'name' })
     const {
         register,
-        handleSubmit,
-        reset,
-        getValues,
-        setValue,
-        watch,
         formState: { errors },
     } = form
 
-    const apply = (values: AdoptionRequestsSearchInput) => {
-        onChange(values)
-        setIsOpen(false)
-    }
-
-    const resetAndApply = (values: AdoptionRequestsSearchInput) => {
-        reset(values)
-        apply(values)
-    }
-
-    const handleClose = () => {
-        reset({ ...defaultRequestFilters, ...filters, name: getValues('name') })
-        setIsOpen(false)
-    }
-
-    const handleClear = () =>
-        resetAndApply({
-            ...defaultRequestFilters,
-            name: getValues('name'),
-            sort: getValues('sort'),
-        })
-
-    const handleRemove = (without: AdoptionRequestsSearchInput) =>
-        resetAndApply({
-            ...defaultRequestFilters,
-            ...without,
-            name: getValues('name'),
-        })
-
-    const handleSearchClear = () => {
-        setValue('name', '')
-        handleSubmit(apply)()
-    }
-
-    const chips = getRequestFilterChips(filters)
-
     return (
-        <FormProvider {...form}>
-            <form
-                onSubmit={handleSubmit(apply)}
-                noValidate
-                className="mb-8 border-b border-b-neutral-200 pb-6"
-            >
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <SearchField
-                        aria-label="Search by animal name"
-                        placeholder="Search by animal name..."
-                        error={errors.name?.message}
-                        classNames="flex-auto grow-0 lg:flex-[40%]"
-                        hasValue={!!watch('name')}
-                        onClear={handleSearchClear}
-                        {...register('name')}
-                    />
-                    <Button
-                        variant="tertiary"
-                        onClick={() => setIsOpen(true)}
-                        aria-haspopup="dialog"
-                        icon={faSliders}
-                        classNames="ml-auto"
-                    >
-                        Filters
-                        {chips.length > 0 && (
-                            <span className="flex size-6 flex-none items-center justify-center rounded-full bg-primary text-xs font-semibold">
-                                {chips.length}
-                            </span>
-                        )}
-                    </Button>
-                    <SelectField
-                        aria-label="Sort by"
-                        options={REQUEST_SORT_OPTIONS}
-                        {...register('sort', {
-                            onChange: () => handleSubmit(apply)(),
-                        })}
-                    />
-                </div>
-
-                {chips.length > 0 && (
-                    <ActiveFilterChips
-                        chips={chips}
-                        onRemove={handleRemove}
-                        onClear={handleClear}
-                    />
-                )}
-
-                <Modal open={isOpen} onClose={handleClose} title="Filters">
-                    <RequestFilterOptions />
-                    <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-neutral-200 bg-white px-6 py-4">
-                        <Button variant="secondary" onClick={handleClear}>
-                            Reset
-                        </Button>
-                        <Button type="submit">Apply</Button>
-                    </div>
-                </Modal>
-            </form>
-        </FormProvider>
+        <FilterBar
+            form={form}
+            controls={controls}
+            chips={getRequestFilterChips(filters)}
+            search={
+                <SearchField
+                    aria-label="Search by animal name"
+                    placeholder="Search by animal name..."
+                    error={errors.name?.message}
+                    className="flex-auto grow-0 lg:flex-[40%]"
+                    hasValue={!!search}
+                    onClear={controls.clearSearch}
+                    {...register('name')}
+                />
+            }
+            sort={
+                <SelectField
+                    aria-label="Sort by"
+                    options={REQUEST_SORT_OPTIONS}
+                    {...register('sort', {
+                        onChange: () => controls.submit(),
+                    })}
+                />
+            }
+        >
+            <ListFilterFields<AdoptionRequestsSearchInput>
+                filters={REQUEST_LIST_FILTERS}
+            />
+        </FilterBar>
     )
 }
 

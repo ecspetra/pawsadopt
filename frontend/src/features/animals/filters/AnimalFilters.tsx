@@ -1,140 +1,88 @@
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import {
     type AnimalSearchInput,
     animalSearchSchema,
 } from '../../../lib/validation.ts'
-import Button from '../../../components/ui/Button.tsx'
-import Modal from '../../../components/ui/Modal.tsx'
+import FilterBar from '../../../components/filters/FilterBar.tsx'
+import ListFilterFields from '../../../components/filters/ListFilterFields.tsx'
+import { useFilterForm } from '../../../components/filters/useFilterForm.ts'
+import CheckboxPill from '../../../components/form/CheckboxPill.tsx'
+import FormFieldset from '../../../components/form/FormFieldset.tsx'
 import SearchField from '../../../components/form/SearchField.tsx'
 import SelectField from '../../../components/form/SelectField.tsx'
-import ActiveFilterChips from './ActiveFilterChips.tsx'
-import FilterOptions from './FilterOptions.tsx'
-import { defaultFilters, getFilterChips, SORT_OPTIONS } from './filterConfig.ts'
+import {
+    ANIMAL_LIST_FILTERS,
+    ANIMAL_SORT_OPTIONS,
+    ANIMAL_TOGGLE_FILTERS,
+    DEFAULT_ANIMAL_FILTERS,
+    getAnimalFilterChips,
+} from './animalFilterConfig.ts'
 
 interface AnimalFiltersProps {
     filters: AnimalSearchInput
     onChange: (filters: AnimalSearchInput) => void
-    isTableFilters?: boolean
+    variant?: 'page' | 'panel'
 }
 
-const AnimalFilters = ({
-    filters,
-    onChange,
-    isTableFilters = false,
-}: AnimalFiltersProps) => {
-    const [isOpen, setIsOpen] = useState(false)
+const AnimalFilters = ({ filters, onChange, variant }: AnimalFiltersProps) => {
     const form = useForm<AnimalSearchInput>({
         resolver: zodResolver(animalSearchSchema),
-        defaultValues: defaultFilters,
+        defaultValues: DEFAULT_ANIMAL_FILTERS,
     })
+    const controls = useFilterForm(form, {
+        defaultValues: DEFAULT_ANIMAL_FILTERS,
+        filters,
+        onChange,
+    })
+    const search = useWatch({ control: form.control, name: 'name' })
     const {
         register,
-        handleSubmit,
-        reset,
-        getValues,
-        setValue,
-        watch,
         formState: { errors },
     } = form
 
-    const apply = (values: AnimalSearchInput) => {
-        onChange(values)
-        setIsOpen(false)
-    }
-
-    const resetAndApply = (values: AnimalSearchInput) => {
-        reset(values)
-        apply(values)
-    }
-
-    const handleClose = () => {
-        reset({ ...defaultFilters, ...filters, name: getValues('name') })
-        setIsOpen(false)
-    }
-
-    const handleClear = () =>
-        resetAndApply({
-            ...defaultFilters,
-            name: getValues('name'),
-            sort: getValues('sort'),
-        })
-
-    const handleRemove = (without: AnimalSearchInput) =>
-        resetAndApply({
-            ...defaultFilters,
-            ...without,
-            name: getValues('name'),
-        })
-
-    const handleSearchClear = () => {
-        setValue('name', '')
-        handleSubmit(apply)()
-    }
-
-    const chips = getFilterChips(filters)
-
     return (
-        <FormProvider {...form}>
-            <form
-                onSubmit={handleSubmit(apply)}
-                noValidate
-                className={`${isTableFilters ? 'p-6' : 'mb-8 border-b border-b-neutral-200 pb-6'}`}
-            >
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <SearchField
-                        aria-label="Search by name"
-                        placeholder="Search by name..."
-                        error={errors.name?.message}
-                        classNames="flex-auto grow-0 lg:flex-[40%]"
-                        hasValue={!!watch('name')}
-                        onClear={handleSearchClear}
-                        {...register('name')}
-                    />
-                    <Button
-                        variant="tertiary"
-                        onClick={() => setIsOpen(true)}
-                        aria-haspopup="dialog"
-                        icon={faSliders}
-                        classNames="ml-auto"
-                    >
-                        Filters
-                        {chips.length > 0 && (
-                            <span className="flex size-6 flex-none items-center justify-center rounded-full bg-primary text-xs font-semibold">
-                                {chips.length}
-                            </span>
-                        )}
-                    </Button>
-                    <SelectField
-                        aria-label="Sort by"
-                        options={SORT_OPTIONS}
-                        {...register('sort', {
-                            onChange: () => handleSubmit(apply)(),
-                        })}
-                    />
+        <FilterBar
+            form={form}
+            controls={controls}
+            chips={getAnimalFilterChips(filters)}
+            variant={variant}
+            search={
+                <SearchField
+                    aria-label="Search by name"
+                    placeholder="Search by name..."
+                    error={errors.name?.message}
+                    className="flex-auto grow-0 lg:flex-[40%]"
+                    hasValue={!!search}
+                    onClear={controls.clearSearch}
+                    {...register('name')}
+                />
+            }
+            sort={
+                <SelectField
+                    aria-label="Sort by"
+                    options={ANIMAL_SORT_OPTIONS}
+                    {...register('sort', {
+                        onChange: () => controls.submit(),
+                    })}
+                />
+            }
+        >
+            <ListFilterFields<AnimalSearchInput>
+                filters={ANIMAL_LIST_FILTERS}
+            />
+            <FormFieldset legend="Features">
+                <div className="flex flex-wrap gap-2">
+                    {ANIMAL_TOGGLE_FILTERS.map(({ name, label }) => (
+                        <CheckboxPill
+                            key={name}
+                            label={label}
+                            inputProps={register(name)}
+                        />
+                    ))}
                 </div>
-
-                {chips.length > 0 && (
-                    <ActiveFilterChips
-                        chips={chips}
-                        onRemove={handleRemove}
-                        onClear={handleClear}
-                    />
-                )}
-
-                <Modal open={isOpen} onClose={handleClose} title="Filters">
-                    <FilterOptions />
-                    <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-neutral-200 bg-white px-6 py-4">
-                        <Button variant="secondary" onClick={handleClear}>
-                            Reset
-                        </Button>
-                        <Button type="submit">Apply</Button>
-                    </div>
-                </Modal>
-            </form>
-        </FormProvider>
+            </FormFieldset>
+        </FilterBar>
     )
 }
 

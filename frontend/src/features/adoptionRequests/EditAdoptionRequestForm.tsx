@@ -1,36 +1,26 @@
-import type { AdoptionRequestInput } from '../../lib/validation.ts'
+import type { AdoptionRequest } from '../../lib/types.ts'
 import { useModal } from '../../lib/modal.ts'
-import {
-    updateAdoptionRequest,
-    useInvalidateAdoptionRequests,
-} from '../../lib/adoptionRequests.ts'
+import { useUpdateAdoptionRequest } from '../../api/adoptionRequests.ts'
 import AdoptionRequestForm from './AdoptionRequestForm.tsx'
 
-interface EditAdoptionRequestFormProps {
-    adoptionRequestId: string
-    defaultValues: AdoptionRequestInput
-}
-
-const EditAdoptionRequestForm = ({
-    adoptionRequestId,
-    defaultValues,
-}: EditAdoptionRequestFormProps) => {
+const EditAdoptionRequestForm = ({ request }: { request: AdoptionRequest }) => {
     const { closeModal } = useModal()
-    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
-
-    const handleSuccess = () => {
-        invalidateAdoptionRequests()
-        closeModal()
-    }
+    const mutation = useUpdateAdoptionRequest(request.id)
 
     return (
         <AdoptionRequestForm
-            defaultValues={defaultValues}
+            mutation={mutation}
+            defaultValues={{
+                userFirstName: request.userFirstName,
+                userLastName: request.userLastName,
+                userEmail: request.userEmail,
+                userPhone: request.userPhone,
+                userAddress: request.userAddress,
+                hasOtherPets: request.hasOtherPets,
+                message: request.message,
+            }}
             submitLabel="Save changes"
-            mutationFn={(values) =>
-                updateAdoptionRequest(adoptionRequestId, values)
-            }
-            onSuccess={handleSuccess}
+            onSuccess={closeModal}
             onCancel={closeModal}
         />
     )

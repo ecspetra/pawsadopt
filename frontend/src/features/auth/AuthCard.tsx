@@ -16,7 +16,7 @@ const AuthCard = ({
     children,
 }: AuthCardProps) => (
     <div className="mx-auto flex w-full h-full flex-1 justify-center max-w-md flex-col gap-6">
-        <Title titleVariant="h1" classNames="text-center">
+        <Title titleVariant="h1" className="text-center">
             {title}
         </Title>
         {children}
@@ -25,7 +25,7 @@ const AuthCard = ({
             <ButtonLink
                 to={switchLink.to}
                 variant="text"
-                classNames="inline-flex text-secondary"
+                className="inline-flex text-secondary"
             >
                 {switchLink.label}
             </ButtonLink>

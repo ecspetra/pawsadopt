@@ -1,5 +1,5 @@
 import { useModal } from '../../lib/modal.ts'
-import { useDeleteAdoptionRequest } from '../../lib/adoptionRequests.ts'
+import { useDeleteAdoptionRequest } from '../../api/adoptionRequests.ts'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'

@@ -1,3 +1,5 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
     faEnvelope,
     faPenToSquare,
@@ -7,8 +9,21 @@ import type { AuthUser } from '../../lib/types.ts'
 import { useModal } from '../../lib/modal.ts'
 import Title from '../../components/ui/Title.tsx'
 import Button from '../../components/ui/Button.tsx'
-import InfoField from './InfoField.tsx'
 import EditProfileForm from './EditProfileForm.tsx'
+
+interface InfoFieldProps {
+    label: string
+    icon: IconDefinition
+    value: string
+}
+
+const InfoField = ({ label, icon, value }: InfoFieldProps) => (
+    <p className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
+        <span className="col-span-2 text-sm font-medium">{label}</span>
+        <FontAwesomeIcon icon={icon} className="text-neutral-500" />
+        <span className="truncate">{value}</span>
+    </p>
+)
 
 const PersonalInformation = ({ user }: { user: AuthUser }) => {
     const { openModal } = useModal()
@@ -16,15 +31,7 @@ const PersonalInformation = ({ user }: { user: AuthUser }) => {
     const openEditModal = () =>
         openModal({
             title: 'Edit personal information',
-            content: (
-                <EditProfileForm
-                    defaultValues={{
-                        firstName: user.firstName,
-                        lastName: user.lastName,
-                        email: user.email,
-                    }}
-                />
-            ),
+            content: <EditProfileForm user={user} />,
         })
 
     return (
@@ -39,7 +46,7 @@ const PersonalInformation = ({ user }: { user: AuthUser }) => {
                 variant="secondary"
                 icon={faPenToSquare}
                 onClick={openEditModal}
-                classNames="self-center justify-self-start sm:justify-self-end"
+                className="self-center justify-self-start sm:justify-self-end"
             >
                 Edit
             </Button>
@@ -53,6 +60,14 @@ const PersonalInformation = ({ user }: { user: AuthUser }) => {
                 icon={faEnvelope}
                 value={user.email}
             />
+            {user.pendingEmail && (
+                <p className="text-sm text-neutral-500 sm:col-span-2">
+                    Waiting for confirmation of{' '}
+                    <strong className="break-all">{user.pendingEmail}</strong>.
+                    Open the link we sent to that address to finish changing
+                    your email.
+                </p>
+            )}
         </div>
     )
 }

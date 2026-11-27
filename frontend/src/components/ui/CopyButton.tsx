@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import { faCopy } from '@fortawesome/free-regular-svg-icons'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
-import { COPY_FEEDBACK_DURATION } from '../../lib/constants.ts'
+import { FEEDBACK_MESSAGE_DURATION } from '../../lib/constants.ts'
+import { useTemporaryValue } from '../../hooks/useTemporaryValue.ts'
 import Button from './Button.tsx'
 
 interface CopyButtonProps {
@@ -10,23 +10,17 @@ interface CopyButtonProps {
 }
 
 const CopyButton = ({ value, label }: CopyButtonProps) => {
-    const [isCopied, setIsCopied] = useState(false)
-
-    useEffect(() => {
-        if (!isCopied) return
-        const timeout = setTimeout(
-            () => setIsCopied(false),
-            COPY_FEEDBACK_DURATION,
-        )
-        return () => clearTimeout(timeout)
-    }, [isCopied])
+    const [isCopied, showCopied] = useTemporaryValue<true>(
+        FEEDBACK_MESSAGE_DURATION,
+    )
+    const currentLabel = isCopied ? 'Copied' : label
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(value)
-            setIsCopied(true)
+            showCopied(true)
         } catch {
-            setIsCopied(false)
+            // Clipboard access denied: nothing to confirm
         }
     }
 
@@ -35,8 +29,8 @@ const CopyButton = ({ value, label }: CopyButtonProps) => {
             variant="icon"
             size="small"
             onClick={handleCopy}
-            aria-label={isCopied ? 'Copied' : label}
-            title={isCopied ? 'Copied' : label}
+            aria-label={currentLabel}
+            title={currentLabel}
             icon={isCopied ? faCheck : faCopy}
         />
     )

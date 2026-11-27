@@ -8,7 +8,7 @@ export interface StatusScreenAction {
 }
 
 interface StatusScreenProps {
-    visual: ReactNode
+    visual?: ReactNode
     title: string
     description?: string
     action?: StatusScreenAction
@@ -27,12 +27,12 @@ const StatusScreen = ({
         className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center text-center"
     >
         {visual}
-        <Title titleVariant="h1" classNames="mb-4">
+        <Title titleVariant="h1" className="mb-4">
             {title}
         </Title>
         {description && <p className="mb-6 text-lg">{description}</p>}
         {action && (
-            <ButtonLink to={action.to} classNames="w-fit">
+            <ButtonLink to={action.to} className="w-fit">
                 {action.label}
             </ButtonLink>
         )}

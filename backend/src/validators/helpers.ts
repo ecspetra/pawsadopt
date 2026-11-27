@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../constants.ts'
 
+/** Accepts `?key=a` as well as `?key=a&key=b` and always yields an array. */
 export const listParam = <T extends z.ZodType>(item: T) =>
     z.preprocess(
         (value) =>
@@ -11,14 +13,26 @@ export const listParam = <T extends z.ZodType>(item: T) =>
         z.array(item).optional(),
     )
 
-export const paginationShape = {
+export const paginationShape = (defaultLimit = DEFAULT_PAGE_SIZE) => ({
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
-}
+    limit: z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_PAGE_SIZE)
+        .default(defaultLimit),
+})
 
 export const required = z.string().trim().min(1, 'Required')
 
-export const email = required.pipe(z.email('Enter a valid email'))
+/** Emails are stored trimmed and lowercased (enforced by a DB check constraint). */
+export const normalizeEmail = (value: string) => value.trim().toLowerCase()
+
+export const email = z
+    .string()
+    .overwrite(normalizeEmail)
+    .min(1, 'Required')
+    .pipe(z.email('Enter a valid email'))
 
 export const password = z
     .string()

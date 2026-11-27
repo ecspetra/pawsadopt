@@ -1,70 +1,59 @@
-import jwt from 'jsonwebtoken'
-import type { NextFunction, Request, Response } from 'express'
+import type { Request, RequestHandler } from 'express'
 import { prisma } from '../config/db.ts'
+import {
+    type AuthTokenPayload,
+    readAuthToken,
+    verifyAuthToken,
+} from '../utils/authToken.ts'
+import { HttpError } from '../utils/httpError.ts'
+import { isAuthTokenRevoked } from '../utils/sessions.ts'
 
-export const requireAuth = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-) => {
-    let token
+export type AuthUser = NonNullable<Request['user']>
 
-    if (
-        req.headers.authorization &&
-        req.headers.authorization.split(' ')[0] === 'Bearer'
-    ) {
-        token = req.headers.authorization.split(' ')[1]
-    } else if (req.cookies?.token) {
-        token = req.cookies.token
-    }
+const NOT_AUTHENTICATED = 'Not authenticated'
 
-    if (!token) {
-        return res.status(401).json({ error: 'Not authenticated' })
-    }
+export const notAuthenticatedError = () => new HttpError(401, NOT_AUTHENTICATED)
 
-    try {
-        const payload = jwt.verify(token, process.env.JWT_SECRET as string) as {
-            id: string
-            iat: number
-        }
+/** Tokens issued before the last password change are no longer valid. */
+const isIssuedBefore = (payload: AuthTokenPayload, date: Date | null) =>
+    date !== null && payload.iat < Math.floor(date.getTime() / 1000)
 
-        const user = await prisma.user.findUnique({
+export const requireAuth: RequestHandler = async (req, _res, next) => {
+    const token = readAuthToken(req)
+    if (!token) throw notAuthenticatedError()
+
+    const payload = verifyAuthToken(token)
+    if (!payload) throw new HttpError(401, 'Invalid or expired token')
+
+    const [user, isRevoked] = await Promise.all([
+        prisma.user.findUnique({
             where: { id: payload.id },
-        })
+            select: { id: true, isAdmin: true, passwordChangedAt: true },
+        }),
+        isAuthTokenRevoked(payload.jti),
+    ])
+    if (!user || isRevoked) throw notAuthenticatedError()
 
-        if (!user) {
-            return res.status(401).json({ error: 'Not authenticated' })
-        }
-
-        if (
-            user.passwordChangedAt &&
-            payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)
-        ) {
-            return res
-                .status(401)
-                .json({ error: 'Session expired, please log in again' })
-        }
-
-        req.user = user
-        next()
-    } catch {
-        return res.status(401).json({ error: 'Invalid or expired token' })
+    if (isIssuedBefore(payload, user.passwordChangedAt)) {
+        throw new HttpError(401, 'Session expired, please log in again')
     }
+
+    req.user = { id: user.id, isAdmin: user.isAdmin }
+    next()
 }
 
-export const requireAdmin = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-) => {
-    const user = await prisma.user.findUnique({
-        where: { id: req.user!.id },
-        select: { isAdmin: true },
-    })
-
-    if (!user?.isAdmin) {
-        return res.status(403).json({ error: 'Admin access required' })
+/** Must run after `requireAuth`. */
+export const requireAdmin: RequestHandler = (req, _res, next) => {
+    if (!getAuthUser(req).isAdmin) {
+        throw new HttpError(403, 'Admin access required')
     }
-
     next()
+}
+
+/** The authenticated user; only valid on routes guarded by `requireAuth`. */
+export const getAuthUser = (req: Request): AuthUser => {
+    if (!req.user) {
+        throw new Error('getAuthUser() used on a route without requireAuth')
+    }
+    return req.user
 }

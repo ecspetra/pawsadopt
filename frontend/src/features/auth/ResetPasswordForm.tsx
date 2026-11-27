@@ -4,7 +4,7 @@ import {
     type ResetPasswordInput,
     resetPasswordSchema,
 } from '../../lib/validation.ts'
-import { useResetPassword } from '../../lib/auth.ts'
+import { useResetPassword } from '../../api/auth.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
@@ -63,7 +63,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
                 error={errors.confirmPassword?.message}
                 {...register('confirmPassword')}
             />
-            <Button type="submit" isLoading={isPending} classNames="mt-4">
+            <Button type="submit" isLoading={isPending} className="mt-4">
                 Submit
             </Button>
             <FormError errors={errors} />

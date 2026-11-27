@@ -38,7 +38,7 @@ export const getAllAdoptionRequestsQuery = z.object({
     type: listParam(z.enum(ANIMAL_TYPES)),
     location: listParam(z.enum(ADOPTION_LOCATIONS)),
     sort: z.enum(ADOPTION_REQUESTS_SORT_OPTIONS).optional(),
-    ...paginationShape,
+    ...paginationShape(),
 })
 
 export type AdoptionRequestInput = z.infer<typeof adoptionRequestSchema>

@@ -10,43 +10,33 @@ import {
 } from '../controllers/animalController.ts'
 import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
 import { validateBody, validateQuery } from '../middleware/validate.ts'
+import { adoptionRequestSchema } from '../validators/adoptionRequests.ts'
 import {
     addAnimalSchema,
     getAllAnimalsQuery,
     getAnimalsCountQuery,
     updateAnimalSchema,
 } from '../validators/animals.ts'
-import { adoptionRequestSchema } from '../validators/adoptionRequests.ts'
 
 const router = express.Router()
 
-router.get(
-    '/animals',
-    requireAuth,
-    validateQuery(getAllAnimalsQuery),
-    getAllAnimals,
-)
-router.post('/animals', requireAuth, validateBody(addAnimalSchema), addAnimal)
-router.get(
-    '/animals/count',
-    requireAuth,
-    validateQuery(getAnimalsCountQuery),
-    getAnimalsCount,
-)
-router.get('/animals/:id', requireAuth, getAnimal)
+router.use(requireAuth)
+
+router.get('/', validateQuery(getAllAnimalsQuery), getAllAnimals)
+router.post('/', requireAdmin, validateBody(addAnimalSchema), addAnimal)
+router.get('/count', validateQuery(getAnimalsCountQuery), getAnimalsCount)
+router.get('/:id', getAnimal)
 router.post(
-    '/animals/:id/adoptionRequests',
-    requireAuth,
+    '/:id/adoptionRequests',
     validateBody(adoptionRequestSchema),
     applyToAdopt,
 )
 router.patch(
-    '/animals/:id',
-    requireAuth,
+    '/:id',
     requireAdmin,
     validateBody(updateAnimalSchema),
     updateAnimal,
 )
-router.delete('/animals/:id', requireAuth, requireAdmin, deleteAnimal)
+router.delete('/:id', requireAdmin, deleteAnimal)
 
 export default router

@@ -1,11 +1,13 @@
+/** Decorative: the button text names the action */
 const GoogleIcon = () => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
         width={30}
         height={30}
         viewBox="-0.5 0 48 48"
+        aria-hidden="true"
+        focusable="false"
     >
-        <title>{'Google-color'}</title>
         <g fill="none" fillRule="evenodd">
             <path
                 fill="#FBBC05"

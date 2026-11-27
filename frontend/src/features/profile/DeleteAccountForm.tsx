@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { useDeleteAccount } from '../../lib/auth.ts'
+import { useDeleteAccount } from '../../api/auth.ts'
 import { useModal } from '../../lib/modal.ts'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'

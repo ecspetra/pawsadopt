@@ -3,7 +3,8 @@ import type { AddAnimalInput } from '../../../lib/validation.ts'
 import { ANIMAL_TYPES, FRIENDLY_GROUPS } from '../../../lib/constants.ts'
 import FormSection from '../../../components/form/FormSection.tsx'
 import FormFieldset from '../../../components/form/FormFieldset.tsx'
-import FilterPill from '../../../components/form/FilterPill.tsx'
+import CheckboxPill from '../../../components/form/CheckboxPill.tsx'
+import CheckboxPillGroup from '../../../components/form/CheckboxPillGroup.tsx'
 import TextField from '../../../components/form/TextField.tsx'
 import { CARE_FLAGS } from './addAnimalFormConfig.ts'
 
@@ -21,7 +22,7 @@ const HealthSection = () => {
             <FormFieldset legend="Health & behavior">
                 <div className="flex flex-wrap gap-2">
                     {CARE_FLAGS.map(({ name, label }) => (
-                        <FilterPill
+                        <CheckboxPill
                             key={name}
                             label={label}
                             inputProps={register(name)}
@@ -29,40 +30,18 @@ const HealthSection = () => {
                     ))}
                 </div>
             </FormFieldset>
-            <FormFieldset
+            <CheckboxPillGroup
                 legend="Friendly with animals"
+                options={ANIMAL_TYPES}
                 error={errors.friendlyWithAnimals?.message}
-            >
-                <div className="flex flex-wrap gap-2">
-                    {ANIMAL_TYPES.map((type) => (
-                        <FilterPill
-                            key={type}
-                            label={type}
-                            inputProps={{
-                                value: type,
-                                ...register('friendlyWithAnimals'),
-                            }}
-                        />
-                    ))}
-                </div>
-            </FormFieldset>
-            <FormFieldset
+                registration={register('friendlyWithAnimals')}
+            />
+            <CheckboxPillGroup
                 legend="Friendly with people"
+                options={FRIENDLY_GROUPS}
                 error={errors.friendlyWithGroups?.message}
-            >
-                <div className="flex flex-wrap gap-2">
-                    {FRIENDLY_GROUPS.map((group) => (
-                        <FilterPill
-                            key={group}
-                            label={group}
-                            inputProps={{
-                                value: group,
-                                ...register('friendlyWithGroups'),
-                            }}
-                        />
-                    ))}
-                </div>
-            </FormFieldset>
+                registration={register('friendlyWithGroups')}
+            />
             <TextField
                 label="Preferable food"
                 placeholder="Separate with commas, e.g. Chicken, Tuna"

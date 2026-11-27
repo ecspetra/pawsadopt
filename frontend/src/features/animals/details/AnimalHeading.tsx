@@ -1,5 +1,5 @@
 import type { Animal } from '../../../lib/types.ts'
-import { formatDate } from '../../../lib/formatDate.ts'
+import { formatDate } from '../../../lib/format.ts'
 import Title from '../../../components/ui/Title.tsx'
 import AnimalLocation from '../AnimalLocation.tsx'
 

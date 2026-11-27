@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useCurrentUser } from '../lib/auth.ts'
+import { useCurrentUser } from '../api/auth.ts'
 import Loader from '../components/ui/Loader.tsx'
+import { createRedirectState } from './redirectState.ts'
 
 const ProtectedRoute = () => {
     const { data: currentUser, isPending, isError } = useCurrentUser()
@@ -17,7 +18,13 @@ const ProtectedRoute = () => {
     }
 
     if (!currentUser) {
-        return <Navigate to="/login" state={{ from: location }} replace />
+        return (
+            <Navigate
+                to="/login"
+                state={createRedirectState(location)}
+                replace
+            />
+        )
     }
 
     return <Outlet />

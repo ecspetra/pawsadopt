@@ -2,10 +2,9 @@ import { useFormContext } from 'react-hook-form'
 import type { AddAnimalInput } from '../../../lib/validation.ts'
 import { ANIMAL_SEXES, ANIMAL_TYPES } from '../../../lib/constants.ts'
 import FormSection from '../../../components/form/FormSection.tsx'
-import FormField from '../../../components/form/FormField.tsx'
 import TextField from '../../../components/form/TextField.tsx'
 import SelectField from '../../../components/form/SelectField.tsx'
-import DateInput from '../../../components/form/DateInput.tsx'
+import DateField from '../../../components/form/DateField.tsx'
 
 const BasicInfoSection = () => {
     const {
@@ -19,7 +18,7 @@ const BasicInfoSection = () => {
                 <TextField
                     label="Name"
                     error={errors.name?.message}
-                    classNames="sm:col-span-2"
+                    className="sm:col-span-2"
                     {...register('name')}
                 />
                 <SelectField
@@ -34,24 +33,16 @@ const BasicInfoSection = () => {
                     error={errors.sex?.message}
                     {...register('sex')}
                 />
-                <FormField
+                <DateField
                     label="Date of birth"
                     error={errors.dateOfBirth?.message}
-                >
-                    <DateInput
-                        aria-invalid={!!errors.dateOfBirth}
-                        {...register('dateOfBirth')}
-                    />
-                </FormField>
-                <FormField
+                    {...register('dateOfBirth')}
+                />
+                <DateField
                     label="Date of intake"
                     error={errors.dateOfIntake?.message}
-                >
-                    <DateInput
-                        aria-invalid={!!errors.dateOfIntake}
-                        {...register('dateOfIntake')}
-                    />
-                </FormField>
+                    {...register('dateOfIntake')}
+                />
                 <TextField
                     label="Color"
                     placeholder="e.g. Ginger tabby"

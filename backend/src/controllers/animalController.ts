@@ -1,15 +1,38 @@
+import type { RequestHandler } from 'express'
 import { prisma } from '../config/db.ts'
-import type { Prisma } from '../generated/prisma/client.ts'
-import type { Request, Response } from 'express'
-import type { AdoptionRequestInput } from '../validators/adoptionRequests.ts'
 import type { AgeGroup, AnimalSortOption, SizeGroup } from '../constants.ts'
+import type { Prisma } from '../generated/prisma/client.ts'
+import { getAuthUser } from '../middleware/authMiddleware.ts'
+import type { BodyHandler, QueryHandler } from '../types/http.ts'
+import {
+    currentUserListsInclude,
+    getCurrentUserFlags,
+    withCurrentUserFlags,
+} from '../utils/currentUserFlags.ts'
+import { HttpError } from '../utils/httpError.ts'
+import { toPagination, toSkipTake } from '../utils/pagination.ts'
+import {
+    isPrismaError,
+    PrismaErrorCode,
+    rethrowNotFound,
+} from '../utils/prismaErrors.ts'
+import { sendSuccess } from '../utils/response.ts'
+import {
+    moveUpload,
+    removeStoredUpload,
+    requireTmpFile,
+} from '../utils/uploads.ts'
+import type { AdoptionRequestInput } from '../validators/adoptionRequests.ts'
 import type {
     AddAnimalInput,
     GetAllAnimalsQuery,
     GetAnimalsCountQuery,
     UpdateAnimalInput,
 } from '../validators/animals.ts'
-import { moveToAnimals, resolveTmpFile } from '../utils/uploads.ts'
+
+type AnimalParams = { id: string }
+
+const ANIMAL_NOT_FOUND = 'Animal not found'
 
 const SIZE_RANGES: Record<SizeGroup, { gte: number; lt?: number }> = {
     Small: { gte: 1, lt: 20 },
@@ -34,6 +57,8 @@ const SORT_ORDER: Record<
     priceDesc: { price: 'desc' },
 }
 
+const DEFAULT_SORT: AnimalSortOption = 'oldest'
+
 const yearsAgo = (years: number) => {
     const date = new Date()
     date.setFullYear(date.getFullYear() - years)
@@ -49,247 +74,213 @@ const getDateOfBirthRange = (group: AgeGroup) => {
     }
 }
 
-const getAllAnimals = async (req: Request, res: Response) => {
-    const {
-        name,
-        status,
-        type,
-        sex,
-        location,
-        price,
-        friendlyWithAnimals,
-        friendlyWithGroups,
-        isNeuteredOrSprayed,
-        isPlayful,
-        isVaccinated,
-        isMicrochipped,
-        isHouseTrained,
-        age,
-        size,
-        sort,
-        sortBy,
-        order,
-        createdBy,
-        page,
-        limit,
-    } = res.locals.query as GetAllAnimalsQuery
-    const userId = req.user!.id
+const buildAnimalsWhere = ({
+    name,
+    status,
+    type,
+    sex,
+    location,
+    price,
+    friendlyWithAnimals,
+    friendlyWithGroups,
+    isNeuteredOrSprayed,
+    isPlayful,
+    isVaccinated,
+    isMicrochipped,
+    isHouseTrained,
+    age,
+    size,
+    createdBy,
+}: GetAllAnimalsQuery): Prisma.AnimalWhereInput => ({
+    ...(name && { name: { contains: name, mode: 'insensitive' } }),
+    ...(status && { status: { in: status } }),
+    ...(type && { type: { in: type } }),
+    ...(sex && { sex: { in: sex } }),
+    ...(location && { location: { in: location } }),
+    ...(price && { price: { in: price } }),
+    ...(friendlyWithAnimals && {
+        friendlyWithAnimals: { hasSome: friendlyWithAnimals },
+    }),
+    ...(friendlyWithGroups && {
+        friendlyWithGroups: { hasSome: friendlyWithGroups },
+    }),
+    ...(isNeuteredOrSprayed !== undefined && { isNeuteredOrSprayed }),
+    ...(isPlayful !== undefined && { isPlayful }),
+    ...(isVaccinated !== undefined && { isVaccinated }),
+    ...(isMicrochipped !== undefined && { isMicrochipped }),
+    ...(isHouseTrained !== undefined && { isHouseTrained }),
+    ...(createdBy && { createdBy: { in: createdBy } }),
+    AND: [
+        ...(size
+            ? [{ OR: size.map((group) => ({ size: SIZE_RANGES[group] })) }]
+            : []),
+        ...(age
+            ? [
+                  {
+                      OR: age.map((group) => ({
+                          dateOfBirth: getDateOfBirthRange(group),
+                      })),
+                  },
+              ]
+            : []),
+    ],
+})
 
-    const where: Prisma.AnimalWhereInput = {
-        ...(name && { name: { contains: name, mode: 'insensitive' } }),
-        ...(status && { status: { in: status } }),
-        ...(type && { type: { in: type } }),
-        ...(sex && { sex: { in: sex } }),
-        ...(location && { location: { in: location } }),
-        ...(price && { price: { in: price } }),
-        ...(friendlyWithAnimals && {
-            friendlyWithAnimals: { hasSome: friendlyWithAnimals },
-        }),
-        ...(friendlyWithGroups && {
-            friendlyWithGroups: { hasSome: friendlyWithGroups },
-        }),
-        ...(isNeuteredOrSprayed !== undefined && { isNeuteredOrSprayed }),
-        ...(isPlayful !== undefined && { isPlayful }),
-        ...(isVaccinated !== undefined && { isVaccinated }),
-        ...(isMicrochipped !== undefined && { isMicrochipped }),
-        ...(isHouseTrained !== undefined && { isHouseTrained }),
-        ...(createdBy && { createdBy: { in: createdBy } }),
-        AND: [
-            ...(size
-                ? [{ OR: size.map((g) => ({ size: SIZE_RANGES[g] })) }]
-                : []),
-            ...(age
-                ? [
-                      {
-                          OR: age.map((g) => ({
-                              dateOfBirth: getDateOfBirthRange(g),
-                          })),
-                      },
-                  ]
-                : []),
-        ],
-    }
+const buildAnimalsOrderBy = ({
+    sort,
+    sortBy,
+    order,
+}: GetAllAnimalsQuery): Prisma.AnimalOrderByWithRelationInput =>
+    sortBy ? { [sortBy]: order ?? 'asc' } : SORT_ORDER[sort ?? DEFAULT_SORT]
 
-    const orderBy: Prisma.AnimalOrderByWithRelationInput = sortBy
-        ? { [sortBy]: order ?? 'asc' }
-        : SORT_ORDER[sort ?? 'oldest']
+export const getAllAnimals: QueryHandler<GetAllAnimalsQuery> = async (
+    req,
+    res,
+) => {
+    const query = res.locals.query
+    const where = buildAnimalsWhere(query)
 
     const [animals, total] = await prisma.$transaction([
         prisma.animal.findMany({
             where,
-            orderBy: [orderBy, { id: 'asc' }],
-            skip: (page - 1) * limit,
-            take: limit,
-            include: {
-                favoriteList: { where: { userId }, select: { id: true } },
-                adoptionList: { where: { userId }, select: { id: true } },
-            },
+            // `id` makes the order (and therefore pagination) deterministic.
+            orderBy: [buildAnimalsOrderBy(query), { id: 'asc' }],
+            ...toSkipTake(query),
+            include: currentUserListsInclude(getAuthUser(req).id),
         }),
         prisma.animal.count({ where }),
     ])
 
-    const result = animals.map(({ favoriteList, adoptionList, ...animal }) => ({
-        ...animal,
-        isInFavoriteListForCurrentUser: favoriteList.length > 0,
-        isInAdoptionListForCurrentUser: adoptionList.length > 0,
-    }))
+    sendSuccess(res, {
+        result: animals.map(withCurrentUserFlags),
+        pagination: toPagination(query, total),
+    })
+}
 
-    res.status(200).json({
-        status: 'success',
-        data: {
-            result,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
+export const addAnimal: BodyHandler<AddAnimalInput> = async (req, res) => {
+    const userId = getAuthUser(req).id
+    const {
+        imgSrc: tmpImgSrc,
+        dateOfBirth,
+        dateOfIntake,
+        ...data
+    } = res.locals.body
+
+    const tmpPath = tmpImgSrc ? await requireTmpFile(userId, tmpImgSrc) : null
+
+    // A failed image move shouldn't block creating the animal.
+    const imgSrc = tmpPath
+        ? await moveUpload(tmpPath, 'animals').catch((error: unknown) => {
+              console.error('Failed to attach image to new animal:', error)
+              return undefined
+          })
+        : undefined
+
+    const animal = await prisma.animal
+        .create({
+            data: {
+                ...data,
+                imgSrc,
+                dateOfBirth: new Date(dateOfBirth),
+                dateOfIntake: new Date(dateOfIntake),
+                createdBy: userId,
             },
-        },
-    })
-}
-
-const addAnimal = async (req: Request, res: Response) => {
-    const { imgSrc, ...data } = res.locals.body as AddAnimalInput
-
-    const tmpPath = imgSrc ? await resolveTmpFile(req.user!.id, imgSrc) : null
-
-    if (imgSrc && !tmpPath) {
-        return res.status(400).json({
-            error: 'Image not found',
-            issues: [
-                { path: 'imgSrc', message: 'Upload the photo again, please' },
-            ],
         })
-    }
+        .catch(async (error: unknown) => {
+            if (imgSrc) await removeStoredUpload(imgSrc, 'animals')
+            throw error
+        })
 
-    let animal = await prisma.animal.create({
-        data: {
-            ...data,
-            dateOfBirth: new Date(data.dateOfBirth),
-            dateOfIntake: new Date(data.dateOfIntake),
-            createdBy: req.user!.id,
-        },
-    })
-
-    if (tmpPath) {
-        try {
-            animal = await prisma.animal.update({
-                where: { id: animal.id },
-                data: { imgSrc: await moveToAnimals(tmpPath) },
-            })
-        } catch (error) {
-            console.error('Failed to attach image to animal', animal.id, error)
-        }
-    }
-
-    res.status(201).json({
-        status: 'success',
-        data: { animal },
-    })
+    sendSuccess(res, { animal }, 201)
 }
 
-const getAnimal = async (req: Request<{ id: string }>, res: Response) => {
-    const animalId = req.params.id
-    const userId = req.user!.id
-
-    const animalItem = await prisma.animal.findUnique({
-        where: { id: animalId },
-        include: {
-            favoriteList: { where: { userId }, select: { id: true } },
-            adoptionList: { where: { userId }, select: { id: true } },
-        },
-    })
-
-    if (!animalItem) {
-        return res.status(404).json({ error: 'Animal not found' })
-    }
-
-    const animal = {
-        ...animalItem,
-        isInFavoriteListForCurrentUser: animalItem.favoriteList.length > 0,
-        isInAdoptionListForCurrentUser: animalItem.adoptionList.length > 0,
-    }
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            animal,
-        },
-    })
-}
-
-const updateAnimal = async (req: Request<{ id: string }>, res: Response) => {
-    const { dateOfBirth, ...data } = res.locals.body as UpdateAnimalInput
-
-    const updatedAnimal = await prisma.animal.update({
+export const getAnimal: RequestHandler<AnimalParams> = async (req, res) => {
+    const animal = await prisma.animal.findUnique({
         where: { id: req.params.id },
-        data: {
-            ...data,
-            ...(dateOfBirth && { dateOfBirth: new Date(dateOfBirth) }),
-        },
+        include: currentUserListsInclude(getAuthUser(req).id),
     })
 
-    res.status(200).json({
-        status: 'success',
-        data: {
-            updatedAnimal,
-        },
-    })
+    if (!animal) throw new HttpError(404, ANIMAL_NOT_FOUND)
+
+    sendSuccess(res, { animal: { ...animal, ...getCurrentUserFlags(animal) } })
 }
 
-const deleteAnimal = async (req: Request<{ id: string }>, res: Response) => {
-    const animalId = req.params.id
+export const updateAnimal: BodyHandler<
+    UpdateAnimalInput,
+    AnimalParams
+> = async (req, res) => {
+    const { dateOfBirth, ...data } = res.locals.body
 
-    const deletedAnimal = await prisma.animal.delete({
-        where: { id: animalId },
-    })
+    const updatedAnimal = await prisma.animal
+        .update({
+            where: { id: req.params.id },
+            data: {
+                ...data,
+                ...(dateOfBirth && { dateOfBirth: new Date(dateOfBirth) }),
+                updatedAt: new Date(),
+            },
+        })
+        .catch(rethrowNotFound(ANIMAL_NOT_FOUND))
 
-    res.status(200).json({
-        status: 'success',
-        data: {
-            deletedAnimal,
-        },
-    })
+    sendSuccess(res, { updatedAnimal })
 }
 
-const applyToAdopt = async (req: Request<{ id: string }>, res: Response) => {
-    const data = res.locals.body as AdoptionRequestInput
+export const deleteAnimal: RequestHandler<AnimalParams> = async (req, res) => {
+    const deletedAnimal = await prisma.animal
+        .delete({ where: { id: req.params.id } })
+        .catch(rethrowNotFound(ANIMAL_NOT_FOUND))
 
-    const userId = req.user!.id
-    const animalId = req.params.id
+    await removeStoredUpload(deletedAnimal.imgSrc, 'animals')
 
-    const adoptionRequest = await prisma.adoptionListItem.create({
-        data: {
-            userId: userId,
-            animalId: animalId,
-            userFirstName: data.userFirstName,
-            userLastName: data.userLastName,
-            userEmail: data.userEmail,
-            userPhone: data.userPhone,
-            userAddress: data.userAddress,
-            hasOtherPets: data.hasOtherPets,
-            message: data.message,
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            userId: adoptionRequest.userId,
-            animalId: adoptionRequest.animalId,
-            userFirstName: adoptionRequest.userFirstName,
-            userLastName: adoptionRequest.userLastName,
-            userEmail: adoptionRequest.userEmail,
-            userPhone: adoptionRequest.userPhone,
-            userAddress: adoptionRequest.userAddress,
-            hasOtherPets: adoptionRequest.hasOtherPets,
-            message: adoptionRequest.message,
-        },
-    })
+    sendSuccess(res, { deletedAnimal })
 }
 
-const getAnimalsCount = async (req: Request, res: Response) => {
-    const { status, type, location } = res.locals.query as GetAnimalsCountQuery
+export const applyToAdopt: BodyHandler<
+    AdoptionRequestInput,
+    AnimalParams
+> = async (req, res) => {
+    const adoptionRequest = await prisma.adoptionListItem
+        .create({
+            data: {
+                ...res.locals.body,
+                userId: getAuthUser(req).id,
+                animalId: req.params.id,
+            },
+            select: {
+                userId: true,
+                animalId: true,
+                userFirstName: true,
+                userLastName: true,
+                userEmail: true,
+                userPhone: true,
+                userAddress: true,
+                hasOtherPets: true,
+                message: true,
+            },
+        })
+        .catch((error: unknown) => {
+            if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
+                throw new HttpError(
+                    409,
+                    'You have already applied to adopt this animal',
+                )
+            }
+            if (
+                isPrismaError(error, PrismaErrorCode.ForeignKeyConstraintFailed)
+            ) {
+                throw new HttpError(404, ANIMAL_NOT_FOUND)
+            }
+            throw error
+        })
+
+    sendSuccess(res, adoptionRequest)
+}
+
+export const getAnimalsCount: QueryHandler<GetAnimalsCountQuery> = async (
+    _req,
+    res,
+) => {
+    const { status, type, location } = res.locals.query
 
     const animalsCount = await prisma.animal.count({
         where: {
@@ -299,20 +290,5 @@ const getAnimalsCount = async (req: Request, res: Response) => {
         },
     })
 
-    res.status(200).json({
-        status: 'success',
-        data: {
-            animalsCount,
-        },
-    })
-}
-
-export {
-    addAnimal,
-    getAnimal,
-    applyToAdopt,
-    getAnimalsCount,
-    getAllAnimals,
-    updateAnimal,
-    deleteAnimal,
+    sendSuccess(res, { animalsCount })
 }

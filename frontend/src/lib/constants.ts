@@ -81,4 +81,5 @@ export const ADOPTION_REQUESTS_PER_PAGE = 6
 
 export const DEFAULT_ANIMAL_STATUS_FILTER: AdoptionStatus[] = ['Available']
 
-export const COPY_FEEDBACK_DURATION = 2000
+/** How long short confirmations such as "Link copied" stay visible */
+export const FEEDBACK_MESSAGE_DURATION = 2000

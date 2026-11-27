@@ -1,7 +1,19 @@
 import { useSearchParams } from 'react-router'
-import Tabs from '../components/ui/Tabs.tsx'
+import Tabs, { type Tab } from '../components/ui/Tabs.tsx'
 import AdminStatistics from '../features/admin/AdminStatistics.tsx'
-import { type AdminTab, adminTabs } from '../features/admin/adminTabs.tsx'
+import AdminAnimalsPanel from '../features/admin/AdminAnimalsPanel.tsx'
+import AdminRequestsPanel from '../features/admin/AdminRequestsPanel.tsx'
+
+type AdminTab = 'animals' | 'requests'
+
+const ADMIN_TABS: Tab<AdminTab>[] = [
+    { id: 'animals', label: 'Animals', content: <AdminAnimalsPanel /> },
+    {
+        id: 'requests',
+        label: 'Adoption requests',
+        content: <AdminRequestsPanel />,
+    },
+]
 
 const Admin = () => {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -13,7 +25,7 @@ const Admin = () => {
             <AdminStatistics />
             <Tabs
                 label="Admin sections"
-                tabs={adminTabs}
+                tabs={ADMIN_TABS}
                 value={tab}
                 onChange={(id) =>
                     setSearchParams({ tab: id }, { replace: true })

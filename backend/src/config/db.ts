@@ -1,27 +1,20 @@
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/prisma/client.ts'
+import { env } from './env.ts'
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
-
-const prisma = new PrismaClient({
-    adapter,
-    log:
-        process.env.NODE_ENV === 'development'
-            ? ['query', 'error', 'warn']
-            : ['error'],
+export const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: env.databaseUrl }),
+    log: env.isDevelopment ? ['query', 'error', 'warn'] : ['error'],
 })
 
-const connectDB = async () => {
+/** Opens the connection eagerly; failures are logged and Prisma retries on the next query. */
+export const connectDB = async (): Promise<void> => {
     try {
         await prisma.$connect()
         console.log('Database connected')
     } catch (error) {
-        console.log(`Database connection error ${(error as Error).message}`)
+        console.error('Database connection error:', error)
     }
 }
 
-const disconnectDB = async () => {
-    await prisma.$disconnect()
-}
-
-export { connectDB, disconnectDB, prisma }
+export const disconnectDB = (): Promise<void> => prisma.$disconnect()

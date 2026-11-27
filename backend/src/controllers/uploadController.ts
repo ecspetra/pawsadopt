@@ -1,32 +1,31 @@
-import type { Request, Response } from 'express'
-import { removeFile, resolveTmpFile } from '../utils/uploads.ts'
+import type { RequestHandler } from 'express'
+import { getAuthUser } from '../middleware/authMiddleware.ts'
+import { HttpError } from '../utils/httpError.ts'
+import { sendSuccess } from '../utils/response.ts'
+import {
+    getTmpUploadUrl,
+    removeFile,
+    resolveTmpFile,
+} from '../utils/uploads.ts'
 
-export const uploadImage = async (req: Request, res: Response) => {
-    if (!req.file) {
-        return res.status(400).json({
-            error: 'Image is required',
-        })
-    } else {
-        const imgSrc = `/uploads/tmp/${req.user!.id}/${req.file.filename}`
+export const uploadImage: RequestHandler = (req, res) => {
+    if (!req.file) throw new HttpError(400, 'Image is required')
 
-        res.status(201).json({
-            status: 'success',
-            data: { imgSrc },
-        })
-    }
+    const imgSrc = getTmpUploadUrl(getAuthUser(req).id, req.file.filename)
+
+    sendSuccess(res, { imgSrc }, 201)
 }
 
-export const deleteUpload = async (
-    req: Request<{ filename: string }>,
-    res: Response,
+export const deleteUpload: RequestHandler<{ filename: string }> = async (
+    req,
+    res,
 ) => {
-    const filePath = await resolveTmpFile(req.user!.id, req.params.filename)
+    const filePath = await resolveTmpFile(
+        getAuthUser(req).id,
+        req.params.filename,
+    )
 
-    if (!filePath) {
-        return res.status(404).json({
-            error: 'File not found',
-        })
-    }
+    if (!filePath) throw new HttpError(404, 'File not found')
 
     await removeFile(filePath)
     res.status(204).end()

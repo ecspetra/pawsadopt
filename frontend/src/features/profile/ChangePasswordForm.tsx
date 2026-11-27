@@ -6,17 +6,15 @@ import {
 } from '../../lib/validation.ts'
 import { useModal } from '../../lib/modal.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
-import { useCurrentUser, useUpdatePassword } from '../../lib/auth.ts'
+import { useUpdatePassword } from '../../api/auth.ts'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
 
-const ChangePasswordForm = () => {
+const ChangePasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
     const { closeModal } = useModal()
-    const { data: user } = useCurrentUser()
     const { mutate, isPending } = useUpdatePassword()
-    const hasPassword = user?.hasPassword ?? true
     const {
         register,
         handleSubmit,

@@ -1,5 +1,11 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { clampClasses } from './expandableTextStyles.ts'
+
+const clampClasses = {
+    2: 'line-clamp-2',
+    3: 'line-clamp-3',
+    4: 'line-clamp-4',
+    5: 'line-clamp-5',
+} as const
 
 interface ExpandableTextProps {
     children: string
@@ -10,13 +16,14 @@ interface ExpandableTextProps {
 const ExpandableText = ({
     children,
     lines = 3,
-    className = '',
+    className,
 }: ExpandableTextProps) => {
     const textRef = useRef<HTMLParagraphElement>(null)
     const [isExpanded, setIsExpanded] = useState(false)
     const [isOverflowing, setIsOverflowing] = useState(false)
     const textId = useId()
 
+    // Re-measure when the text changes, when it collapses again and on resize
     useLayoutEffect(() => {
         const text = textRef.current
         if (!text || isExpanded) return

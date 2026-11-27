@@ -1,29 +1,47 @@
-import fs from 'node:fs'
-import type { RequestHandler } from 'express'
-import type { ZodType } from 'zod'
+import type { Request, RequestHandler } from 'express'
+import type { z, ZodType } from 'zod'
+import { validationError } from '../utils/httpError.ts'
+import { removeFile } from '../utils/uploads.ts'
 
-type Source = 'body' | 'query' | 'params'
+type Source = 'body' | 'query'
 
-export const validate =
-    (source: Source, schema: ZodType): RequestHandler =>
-    (req, res, next) => {
+type ValidatedHandler<TSource extends Source, TData> = RequestHandler<
+    Request['params'],
+    unknown,
+    unknown,
+    Request['query'],
+    Record<TSource, TData>
+>
+
+/**
+ * Parses `req[source]` with `schema` and stores the result in
+ * `res.locals[source]`, or responds 400 with the validation issues.
+ */
+const validate =
+    <TSource extends Source, TSchema extends ZodType>(
+        source: TSource,
+        schema: TSchema,
+    ): ValidatedHandler<TSource, z.output<TSchema>> =>
+    async (req, res, next) => {
         const result = schema.safeParse(req[source])
 
         if (!result.success) {
-            if (req.file) fs.unlink(req.file.path, () => {})
+            if (req.file) await removeFile(req.file.path)
 
-            return res.status(400).json({
-                error: 'Validation failed',
-                issues: result.error.issues.map((issue) => ({
-                    path: issue.path.join('.'),
+            throw validationError(
+                result.error.issues.map((issue) => ({
+                    path: issue.path.map(String).join('.'),
                     message: issue.message,
                 })),
-            })
+            )
         }
 
-        res.locals[source] = result.data
+        Object.assign(res.locals, { [source]: result.data })
         next()
     }
 
-export const validateBody = (schema: ZodType) => validate('body', schema)
-export const validateQuery = (schema: ZodType) => validate('query', schema)
+export const validateBody = <TSchema extends ZodType>(schema: TSchema) =>
+    validate('body', schema)
+
+export const validateQuery = <TSchema extends ZodType>(schema: TSchema) =>
+    validate('query', schema)

@@ -1,5 +1,5 @@
 import type { Animal } from '../../../lib/types.ts'
-import { getFacts } from './animalDetailsItems.ts'
+import { getFacts } from './animalDetails.ts'
 
 const AnimalFacts = ({ animal }: { animal: Animal }) => (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">

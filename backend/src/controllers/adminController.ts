@@ -1,64 +1,57 @@
+import type { RequestHandler } from 'express'
 import { prisma } from '../config/db.ts'
-import type { Request, Response } from 'express'
-import { AdoptionRequestStatus, AnimalType } from '../generated/prisma/enums.ts'
+import {
+    AdoptionRequestStatus,
+    AnimalType,
+} from '../generated/prisma/client.ts'
+import { sendSuccess } from '../utils/response.ts'
 
-const getAllUsers = async (req: Request, res: Response) => {
+export const getAllUsers: RequestHandler = async (_req, res) => {
     const users = await prisma.user.findMany({
         select: {
             id: true,
-            name: true,
+            firstName: true,
+            lastName: true,
             email: true,
             isAdmin: true,
             createdAt: true,
         },
     })
 
-    res.status(200).json({
-        status: 'success',
-        data: { users },
-    })
+    sendSuccess(res, { users })
 }
 
-const getAdminStatistics = async (req: Request, res: Response) => {
-    const allAnimalsCount = await prisma.animal.count()
+export const getAdminStatistics: RequestHandler = async (_req, res) => {
+    const [
+        allAnimalsCount,
+        catsCount,
+        catsAdoptionRequestsCount,
+        dogsCount,
+        dogsAdoptionRequestsCount,
+        pendingAdoptionRequestsCount,
+    ] = await prisma.$transaction([
+        prisma.animal.count(),
+        prisma.animal.count({ where: { type: AnimalType.Cat } }),
+        prisma.adoptionListItem.count({
+            where: { animal: { type: AnimalType.Cat } },
+        }),
+        prisma.animal.count({ where: { type: AnimalType.Dog } }),
+        prisma.adoptionListItem.count({
+            where: { animal: { type: AnimalType.Dog } },
+        }),
+        prisma.adoptionListItem.count({
+            where: { status: AdoptionRequestStatus.Pending },
+        }),
+    ])
 
-    const catsCount = await prisma.animal.count({
-        where: { type: AnimalType.Cat },
-    })
-
-    const catsAdoptionRequestsCount = await prisma.adoptionListItem.count({
-        where: {
-            animal: { type: AnimalType.Cat },
-        },
-    })
-
-    const dogsCount = await prisma.animal.count({
-        where: { type: AnimalType.Dog },
-    })
-
-    const dogsAdoptionRequestsCount = await prisma.adoptionListItem.count({
-        where: {
-            animal: { type: AnimalType.Dog },
-        },
-    })
-
-    const pendingAdoptionRequestsCount = await prisma.adoptionListItem.count({
-        where: { status: AdoptionRequestStatus.Pending },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            statistics: {
-                allAnimalsCount,
-                catsCount,
-                catsAdoptionRequestsCount,
-                dogsCount,
-                dogsAdoptionRequestsCount,
-                pendingAdoptionRequestsCount,
-            },
+    sendSuccess(res, {
+        statistics: {
+            allAnimalsCount,
+            catsCount,
+            catsAdoptionRequestsCount,
+            dogsCount,
+            dogsAdoptionRequestsCount,
+            pendingAdoptionRequestsCount,
         },
     })
 }
-
-export { getAllUsers, getAdminStatistics }

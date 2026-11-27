@@ -23,15 +23,35 @@ const Tabs = <T extends string>({
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
     const activeTab = tabs.find((tab) => tab.id === value) ?? tabs[0]
 
+    // Arrow keys move between tabs (wrapping around), Home/End jump to the ends
+    const getTargetIndex = (key: string, index: number) => {
+        switch (key) {
+            case 'ArrowRight':
+                return (index + 1) % tabs.length
+            case 'ArrowLeft':
+                return (index - 1 + tabs.length) % tabs.length
+            case 'Home':
+                return 0
+            case 'End':
+                return tabs.length - 1
+            default:
+                return undefined
+        }
+    }
+
     const handleKeyDown = (event: KeyboardEvent, index: number) => {
-        const offset = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-        if (!offset) return
+        const targetIndex = getTargetIndex(event.key, index)
+        if (targetIndex === undefined) return
+
+        const target = tabs[targetIndex]
+        if (!target) return
 
         event.preventDefault()
-        const next = (index + offset + tabs.length) % tabs.length
-        onChange(tabs[next].id)
-        tabRefs.current[next]?.focus()
+        onChange(target.id)
+        tabRefs.current[targetIndex]?.focus()
     }
+
+    if (!activeTab) return null
 
     return (
         <div className="flex flex-col gap-6">

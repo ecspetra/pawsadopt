@@ -69,10 +69,32 @@ export type AgeGroup = (typeof AGE_GROUPS)[number]
 export type SizeGroup = (typeof SIZE_GROUPS)[number]
 export type AnimalSortOption = (typeof ANIMAL_SORT_OPTIONS)[number]
 
+export const ANIMAL_SORT_FIELDS = [
+    'name',
+    'type',
+    'status',
+    'price',
+    'dateOfIntake',
+    'location',
+] as const
+export const SORT_DIRECTIONS = ['asc', 'desc'] as const
+
 export const ADOPTION_REQUESTS_SORT_OPTIONS = ['newest', 'oldest'] as const
 export type AdoptionRequestsSortOption =
     (typeof ADOPTION_REQUESTS_SORT_OPTIONS)[number]
 
-export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+export const DEFAULT_PAGE_SIZE = 20
+export const DEFAULT_ANIMALS_PAGE_SIZE = 12
+export const MAX_PAGE_SIZE = 100
+
+export const IMAGE_MIME_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+] as const
+export type ImageMimeType = (typeof IMAGE_MIME_TYPES)[number]
+export const isImageMimeType = (value: string): value is ImageMimeType =>
+    IMAGE_MIME_TYPES.some((mimeType) => mimeType === value)
+
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 export const IMAGE_TYPE_ERROR = 'Only JPG, PNG or WebP images are allowed'

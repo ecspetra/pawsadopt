@@ -1,10 +1,10 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { currentUserAdoptionRequestsQueryOptions } from '../../lib/queries/userProfileQueries.ts'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { myAdoptionRequestsQueryOptions } from '../../api/adoptionRequests.ts'
+import { ADOPTION_REQUESTS_PER_PAGE } from '../../lib/constants.ts'
 import Title from '../../components/ui/Title.tsx'
 import AsyncList from '../../components/ui/AsyncList.tsx'
-import AdoptionRequestList from '../adoptionRequests/AdoptionRequestList.tsx'
 import Button from '../../components/ui/Button.tsx'
-import { ADOPTION_REQUESTS_PER_PAGE } from '../../lib/constants.ts'
+import AdoptionRequestList from '../adoptionRequests/AdoptionRequestList.tsx'
 
 const MyAdoptionRequests = () => {
     const {
@@ -14,23 +14,17 @@ const MyAdoptionRequests = () => {
         fetchNextPage,
         hasNextPage,
         isFetchingNextPage,
-    } = useInfiniteQuery({
-        ...currentUserAdoptionRequestsQueryOptions(
-            undefined,
-            ADOPTION_REQUESTS_PER_PAGE,
-        ),
-        placeholderData: keepPreviousData,
-    })
-
-    const requests = data?.pages.flatMap((page) => page.adoptionRequests) ?? []
+    } = useInfiniteQuery(
+        myAdoptionRequestsQueryOptions({ limit: ADOPTION_REQUESTS_PER_PAGE }),
+    )
 
     return (
         <>
-            <Title titleVariant="h2" classNames="mb-6">
+            <Title titleVariant="h2" className="mb-6">
                 My Adoption Requests
             </Title>
             <AsyncList
-                items={requests}
+                items={data?.pages.flatMap((page) => page.adoptionRequests)}
                 isPending={isPending}
                 error={error}
                 emptyMessage="You haven't sent any adoption requests yet."
@@ -43,7 +37,7 @@ const MyAdoptionRequests = () => {
                 <Button
                     onClick={() => fetchNextPage()}
                     isLoading={isFetchingNextPage}
-                    classNames="mt-6 mx-auto"
+                    className="mt-6 mx-auto"
                 >
                     Load more
                 </Button>

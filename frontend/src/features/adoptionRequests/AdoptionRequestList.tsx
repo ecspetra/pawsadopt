@@ -1,16 +1,21 @@
-import type { AdoptionListItem } from '../../lib/types.ts'
-import {
-    type AdoptionRequestView,
-    adoptionRequestCards,
-} from './adoptionRequestCards.ts'
+import type { AdoptionRequest } from '../../lib/types.ts'
+import AdoptionRequestCard from './AdoptionRequestCard.tsx'
+import AdminAdoptionRequestCard from './AdminAdoptionRequestCard.tsx'
+
+const cardsByView = {
+    admin: AdminAdoptionRequestCard,
+    owner: AdoptionRequestCard,
+}
+
+export type AdoptionRequestView = keyof typeof cardsByView
 
 interface AdoptionRequestListProps {
-    requests: AdoptionListItem[]
+    requests: AdoptionRequest[]
     view: AdoptionRequestView
 }
 
 const AdoptionRequestList = ({ requests, view }: AdoptionRequestListProps) => {
-    const Card = adoptionRequestCards[view]
+    const Card = cardsByView[view]
 
     return (
         <div className="flex flex-col gap-4">

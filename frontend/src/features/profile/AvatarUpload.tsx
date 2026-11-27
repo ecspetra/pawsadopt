@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCamera } from '@fortawesome/free-regular-svg-icons'
-import { useUpdateProfileImage } from '../../lib/auth.ts'
+import { useUpdateProfileImage } from '../../api/auth.ts'
 import { IMAGE_MIME_TYPES } from '../../lib/constants.ts'
 import type { AuthUser } from '../../lib/types.ts'
 import Avatar from '../../components/ui/Avatar.tsx'
@@ -12,7 +12,12 @@ const AvatarUpload = ({ user }: { user: AuthUser }) => {
     return (
         <>
             <span className="relative">
-                <Avatar {...user} size="large" />
+                <Avatar
+                    firstName={user.firstName}
+                    lastName={user.lastName}
+                    imgSrc={user.imgSrc}
+                    size="large"
+                />
                 <label className="absolute bottom-0 right-0 flex size-12 cursor-pointer items-center justify-center rounded-full bg-neutral-200 duration-300 hover:bg-neutral-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue">
                     <FontAwesomeIcon icon={faCamera} className="text-lg" />
                     <span className="sr-only">Change photo</span>

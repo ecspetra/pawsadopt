@@ -4,12 +4,16 @@ import {
     ADOPTION_STATUS,
     AGE_GROUPS,
     ANIMAL_SEXES,
+    ANIMAL_SORT_FIELDS,
     ANIMAL_SORT_OPTIONS,
     ANIMAL_TYPES,
+    DEFAULT_ANIMALS_PAGE_SIZE,
     FRIENDLY_GROUPS,
     SIZE_GROUPS,
+    SORT_DIRECTIONS,
 } from '../constants.ts'
-import { date, listParam, required } from './helpers.ts'
+import { TMP_UPLOADS_URL_PREFIX } from '../utils/uploads.ts'
+import { date, listParam, paginationShape, required } from './helpers.ts'
 
 export const addAnimalSchema = z.object({
     name: required,
@@ -38,7 +42,7 @@ export const addAnimalSchema = z.object({
         .int('Must be a whole number')
         .min(1, 'Must be at least 1'),
     isPlayful: z.boolean(),
-    imgSrc: z.string().startsWith('/uploads/tmp/').optional(),
+    imgSrc: z.string().startsWith(TMP_UPLOADS_URL_PREFIX).optional(),
 })
 
 export const updateAnimalSchema = addAnimalSchema
@@ -73,13 +77,10 @@ export const getAllAnimalsQuery = z.object({
     age: listParam(z.enum(AGE_GROUPS)),
     size: listParam(z.enum(SIZE_GROUPS)),
     sort: z.enum(ANIMAL_SORT_OPTIONS).optional(),
-    sortBy: z
-        .enum(['name', 'type', 'status', 'price', 'dateOfIntake', 'location'])
-        .optional(),
-    order: z.enum(['asc', 'desc']).optional(),
+    sortBy: z.enum(ANIMAL_SORT_FIELDS).optional(),
+    order: z.enum(SORT_DIRECTIONS).optional(),
     createdBy: listParam(z.uuid()),
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(12),
+    ...paginationShape(DEFAULT_ANIMALS_PAGE_SIZE),
 })
 
 export const getAnimalsCountQuery = z.object({

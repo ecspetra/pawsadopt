@@ -5,7 +5,7 @@ import {
 } from '@fortawesome/free-regular-svg-icons'
 import type { Animal } from '../../../lib/types.ts'
 import { cn } from '../../../lib/cn.ts'
-import { getHealthItems } from './animalDetailsItems.ts'
+import { getHealthItems } from './animalDetails.ts'
 
 const AnimalHealthList = ({ animal }: { animal: Animal }) => (
     <div className="grid grid-cols-2 gap-3">
@@ -22,6 +22,8 @@ const AnimalHealthList = ({ animal }: { animal: Animal }) => (
                     className={value ? 'text-text-primary' : 'text-red'}
                 />
                 {label}
+                {/* The icon alone doesn't tell screen reader users yes from no */}
+                <span className="sr-only">{value ? ': yes' : ': no'}</span>
             </span>
         ))}
     </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { cn } from '../../lib/cn.ts'
 import {
     type ButtonSize,
     type ButtonVariant,
@@ -13,6 +14,13 @@ export interface ButtonIconProps {
     iconPosition?: 'start' | 'end'
 }
 
+interface ButtonContentProps extends ButtonIconProps {
+    variant: ButtonVariant
+    size: ButtonSize
+    children?: ReactNode
+}
+
+/** Shared by Button and ButtonLink */
 const ButtonContent = ({
     icon,
     iconClassName,
@@ -20,21 +28,15 @@ const ButtonContent = ({
     variant,
     size,
     children,
-}: ButtonIconProps & {
-    variant: ButtonVariant
-    size: ButtonSize
-    children?: ReactNode
-}) => {
-    if (!icon) return <>{children}</>
-
-    const className = [iconSizeStyles[variant]?.[size], iconClassName]
-        .filter(Boolean)
-        .join(' ')
+}: ButtonContentProps) => {
+    if (!icon) return children
 
     const iconElement = (
         <FontAwesomeIcon
             icon={icon}
-            className={className || undefined}
+            className={
+                cn(iconSizeStyles[variant]?.[size], iconClassName) || undefined
+            }
             aria-hidden="true"
         />
     )

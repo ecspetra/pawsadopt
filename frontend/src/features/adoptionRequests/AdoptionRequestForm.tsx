@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import type { UseMutationResult } from '@tanstack/react-query'
 import {
     type AdoptionRequestInput,
     adoptionRequestSchema,
@@ -13,18 +13,26 @@ import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
 
+type AdoptionRequestMutation = Pick<
+    UseMutationResult<unknown, Error, AdoptionRequestInput>,
+    'mutate' | 'isPending'
+>
+
 interface AdoptionRequestFormProps {
+    /** Create or update: the form only collects and validates the values */
+    mutation: AdoptionRequestMutation
     defaultValues?: Partial<AdoptionRequestInput>
     submitLabel: string
-    mutationFn: (values: AdoptionRequestInput) => Promise<unknown>
     onSuccess: () => void
     onCancel?: () => void
 }
 
+const EMPTY_REQUEST: Partial<AdoptionRequestInput> = { hasOtherPets: false }
+
 const AdoptionRequestForm = ({
-    defaultValues = { hasOtherPets: false },
+    mutation: { mutate, isPending },
+    defaultValues = EMPTY_REQUEST,
     submitLabel,
-    mutationFn,
     onSuccess,
     onCancel,
 }: AdoptionRequestFormProps) => {
@@ -38,16 +46,26 @@ const AdoptionRequestForm = ({
         defaultValues,
     })
 
-    const { mutate, isPending } = useMutation({
-        mutationFn,
-        onError: (error) =>
-            setServerErrors(error, setError, adoptionRequestSchema),
-        onSuccess,
-    })
+    const onSubmit = (values: AdoptionRequestInput) =>
+        mutate(values, {
+            onError: (error) =>
+                setServerErrors(error, setError, adoptionRequestSchema),
+            onSuccess,
+        })
+
+    const submitButton = (
+        <Button
+            type="submit"
+            isLoading={isPending}
+            className={onCancel ? undefined : 'w-full'}
+        >
+            {submitLabel}
+        </Button>
+    )
 
     return (
         <form
-            onSubmit={handleSubmit((values) => mutate(values))}
+            onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="flex flex-col gap-4"
         >
@@ -95,15 +113,9 @@ const AdoptionRequestForm = ({
                 {...register('message')}
             />
             {onCancel ? (
-                <FormActions onCancel={onCancel}>
-                    <Button type="submit" isLoading={isPending}>
-                        {submitLabel}
-                    </Button>
-                </FormActions>
+                <FormActions onCancel={onCancel}>{submitButton}</FormActions>
             ) : (
-                <Button type="submit" isLoading={isPending} classNames="w-full">
-                    {submitLabel}
-                </Button>
+                submitButton
             )}
             <FormError errors={errors} />
         </form>

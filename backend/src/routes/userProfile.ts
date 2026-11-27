@@ -1,34 +1,31 @@
 import express from 'express'
+import {
+    deleteAdoptionRequest,
+    editAdoptionRequest,
+    getMyAdoptionRequests,
+} from '../controllers/adoptionRequestsController.ts'
 import { requireAuth } from '../middleware/authMiddleware.ts'
 import { validateBody, validateQuery } from '../middleware/validate.ts'
 import {
     adoptionRequestSchema,
     getAllAdoptionRequestsQuery,
 } from '../validators/adoptionRequests.ts'
-import {
-    deleteAdoptionRequest,
-    editAdoptionRequest,
-    getMyAdoptionRequests,
-} from '../controllers/adoptionRequestsController.ts'
 
+/** The current user's own adoption requests (mounted at `/adoptionRequests`). */
 const router = express.Router()
 
+router.use(requireAuth)
+
 router.get(
-    '/adoptionRequests/me',
-    requireAuth,
+    '/me',
     validateQuery(getAllAdoptionRequestsQuery),
     getMyAdoptionRequests,
 )
 router.patch(
-    '/adoptionRequests/me/:requestId',
-    requireAuth,
+    '/me/:requestId',
     validateBody(adoptionRequestSchema),
     editAdoptionRequest,
 )
-router.delete(
-    '/adoptionRequests/me/:requestId',
-    requireAuth,
-    deleteAdoptionRequest,
-)
+router.delete('/me/:requestId', deleteAdoptionRequest)
 
 export default router

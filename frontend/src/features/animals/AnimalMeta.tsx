@@ -1,4 +1,4 @@
-import { formatAge } from '../../lib/formatAge.ts'
+import { formatAge } from '../../lib/format.ts'
 import type { Animal } from '../../lib/types.ts'
 
 interface AnimalMetaProps {

@@ -1,5 +1,4 @@
 import { FormProvider, useForm } from 'react-hook-form'
-import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
     type AddAnimalInput,
@@ -8,7 +7,7 @@ import {
 import { setServerErrors } from '../../../lib/formErrors.ts'
 import FormError from '../../../components/form/FormError.tsx'
 import Button from '../../../components/ui/Button.tsx'
-import { addAnimal } from './addAnimal.ts'
+import { useAddAnimal } from './addAnimal.ts'
 import { addAnimalDefaultValues } from './addAnimalFormConfig.ts'
 import PhotoSection from './PhotoSection.tsx'
 import BasicInfoSection from './BasicInfoSection.tsx'
@@ -27,17 +26,19 @@ const AddAnimalForm = () => {
         setError,
         formState: { errors },
     } = form
+    const { mutate, isPending, isSuccess } = useAddAnimal()
 
-    const { mutate, isPending, isSuccess } = useMutation({
-        mutationFn: addAnimal,
-        onError: (error) => setServerErrors(error, setError, addAnimalSchema),
-        onSuccess: () => reset(),
-    })
+    const onSubmit = (values: AddAnimalInput) =>
+        mutate(values, {
+            onError: (error) =>
+                setServerErrors(error, setError, addAnimalSchema),
+            onSuccess: () => reset(),
+        })
 
     return (
         <FormProvider {...form}>
             <form
-                onSubmit={handleSubmit((values) => mutate(values))}
+                onSubmit={handleSubmit(onSubmit)}
                 noValidate
                 className="flex flex-col gap-6"
             >
@@ -50,7 +51,7 @@ const AddAnimalForm = () => {
                     <Button
                         type="submit"
                         isLoading={isPending}
-                        classNames="sm:min-w-48"
+                        className="sm:min-w-48"
                     >
                         Add animal
                     </Button>

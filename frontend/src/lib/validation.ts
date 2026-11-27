@@ -16,11 +16,31 @@ import {
 
 const required = z.string().trim().min(1, 'Required')
 const email = required.pipe(z.email('Enter a valid email'))
+
+/** The server stores emails trimmed and lowercased */
+export const isSameEmail = (a: string, b: string) =>
+    a.trim().toLowerCase() === b.trim().toLowerCase()
+const password = z.string().min(8, 'Password must be at least 8 characters')
 const phone = z
     .string()
     .trim()
     .regex(/^\+?[0-9\s()-]{7,20}$/, 'Enter a valid phone number')
 const date = z.iso.date('Enter a valid date')
+const searchText = z
+    .string()
+    .trim()
+    .transform((v) => v || undefined)
+    .optional()
+
+const passwordsMatch = (data: {
+    newPassword: string
+    confirmPassword: string
+}) => data.newPassword === data.confirmPassword
+
+const PASSWORD_MISMATCH = {
+    path: ['confirmPassword'],
+    message: 'Passwords do not match',
+}
 
 export const loginSchema = z.object({
     email,
@@ -31,39 +51,30 @@ export const signupSchema = z.object({
     firstName: required,
     lastName: required,
     email,
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password,
 })
 
 export const forgotPasswordSchema = loginSchema.pick({ email: true })
 
 export const resetPasswordSchema = z
     .object({
-        newPassword: z
-            .string()
-            .min(8, 'Password must be at least 8 characters'),
+        newPassword: password,
         confirmPassword: z.string().min(1, 'Required'),
     })
-    .refine((data) => data.newPassword === data.confirmPassword, {
-        path: ['confirmPassword'],
-        message: 'Passwords do not match',
-    })
+    .refine(passwordsMatch, PASSWORD_MISMATCH)
 
-export const editProfileSchema = signupSchema.pick({
-    firstName: true,
-    lastName: true,
-    email: true,
-})
+/** `currentPassword` is only needed to change the email of an account with a password */
+export const editProfileSchema = signupSchema
+    .pick({ firstName: true, lastName: true, email: true })
+    .extend({ currentPassword: z.string() })
 
 export const updatePasswordSchema = z
     .object({
         currentPassword: z.string(),
-        newPassword: signupSchema.shape.password,
+        newPassword: password,
         confirmPassword: z.string().min(1, 'Required'),
     })
-    .refine((data) => data.newPassword === data.confirmPassword, {
-        path: ['confirmPassword'],
-        message: 'Passwords do not match',
-    })
+    .refine(passwordsMatch, PASSWORD_MISMATCH)
     .refine(
         (data) =>
             !data.currentPassword || data.newPassword !== data.currentPassword,
@@ -74,11 +85,7 @@ export const updatePasswordSchema = z
     )
 
 export const animalSearchSchema = z.object({
-    name: z
-        .string()
-        .trim()
-        .transform((v) => v || undefined)
-        .optional(),
+    name: searchText,
     status: z.array(z.enum(ADOPTION_STATUS)).optional(),
     type: z.array(z.enum(ANIMAL_TYPES)).optional(),
     sex: z.array(z.enum(ANIMAL_SEXES)).optional(),
@@ -100,11 +107,7 @@ export const animalSearchSchema = z.object({
 })
 
 export const adoptionRequestsSearchSchema = z.object({
-    name: z
-        .string()
-        .trim()
-        .transform((v) => v || undefined)
-        .optional(),
+    name: searchText,
     status: z.array(z.enum(ADOPTION_REQUEST_STATUS)).optional(),
     type: z.array(z.enum(ANIMAL_TYPES)).optional(),
     location: z.array(z.enum(ADOPTION_LOCATIONS)).optional(),
@@ -164,17 +167,17 @@ export const addAnimalSchema = z.object({
         .int('Must be a whole number')
         .min(1, 'Must be at least 1'),
     isPlayful: z.boolean(),
+    // The photo is optional: an empty FileList passes
     imgSrc: z
         .instanceof(FileList)
-        .refine(
-            (files) =>
-                files.length === 0 || IMAGE_MIME_TYPES.includes(files[0].type),
-            'Select a JPG, PNG or WebP image',
-        )
-        .refine(
-            (files) => files.length === 0 || files[0].size <= MAX_IMAGE_SIZE,
-            'The photo must be 5 MB or smaller',
-        ),
+        .refine((files) => {
+            const file = files.item(0)
+            return !file || IMAGE_MIME_TYPES.includes(file.type)
+        }, 'Select a JPG, PNG or WebP image')
+        .refine((files) => {
+            const file = files.item(0)
+            return !file || file.size <= MAX_IMAGE_SIZE
+        }, 'The photo must be 5 MB or smaller'),
 })
 
 export const answerAdoptionRequestSchema = z.object({

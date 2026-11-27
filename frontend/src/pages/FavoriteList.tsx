@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { favoriteAnimalsQueryOptions } from '../lib/queries/animalQueries.ts'
+import { favoriteAnimalsQueryOptions } from '../api/animals.ts'
 import PageBanner from '../components/layout/PageBanner.tsx'
 import AsyncList from '../components/ui/AsyncList.tsx'
 import AnimalGrid from '../features/animals/AnimalGrid.tsx'

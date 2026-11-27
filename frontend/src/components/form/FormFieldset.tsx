@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import FieldError from './FieldError.tsx'
 
 interface FormFieldsetProps {
@@ -7,12 +7,19 @@ interface FormFieldsetProps {
     children: ReactNode
 }
 
-const FormFieldset = ({ legend, error, children }: FormFieldsetProps) => (
-    <fieldset className="flex flex-col gap-2" aria-invalid={!!error}>
-        <legend className="mb-2 text-sm text-neutral-500">{legend}</legend>
-        {children}
-        <FieldError message={error} />
-    </fieldset>
-)
+const FormFieldset = ({ legend, error, children }: FormFieldsetProps) => {
+    const errorId = useId()
+
+    return (
+        <fieldset
+            className="flex flex-col gap-2"
+            aria-describedby={error ? errorId : undefined}
+        >
+            <legend className="mb-2 text-sm text-neutral-500">{legend}</legend>
+            {children}
+            <FieldError id={errorId} message={error} />
+        </fieldset>
+    )
+}
 
 export default FormFieldset

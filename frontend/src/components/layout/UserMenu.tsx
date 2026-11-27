@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router'
 import { faArrowRightFromBracket } from '@fortawesome/free-solid-svg-icons'
-import { useLogout } from '../../lib/auth.ts'
+import { useLogout } from '../../api/auth.ts'
 import type { AuthUser } from '../../lib/types.ts'
 import Avatar from '../ui/Avatar.tsx'
 import Button from '../ui/Button.tsx'
@@ -22,7 +22,11 @@ const UserMenu = ({ user }: { user: AuthUser }) => {
                 <ButtonLink to="/animals/new">Add Animal</ButtonLink>
             )}
             <NavLink to="/profile" aria-label="Profile">
-                <Avatar {...user} />
+                <Avatar
+                    firstName={user.firstName}
+                    lastName={user.lastName}
+                    imgSrc={user.imgSrc}
+                />
             </NavLink>
             <Button
                 variant="text"

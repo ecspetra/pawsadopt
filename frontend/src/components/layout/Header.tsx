@@ -1,11 +1,11 @@
 import { useLocation } from 'react-router'
-import { useCurrentUser } from '../../lib/auth.ts'
+import { useCurrentUser } from '../../api/auth.ts'
 import { cn } from '../../lib/cn.ts'
+import { PATHS_WITHOUT_HEADER_BORDER } from '../../router/layoutPaths.ts'
 import ButtonLink from '../ui/ButtonLink.tsx'
 import SiteLogo from './SiteLogo.tsx'
 import MainNav from './MainNav.tsx'
 import UserMenu from './UserMenu.tsx'
-import { PATHS_WITHOUT_HEADER_BORDER } from '../../router/layoutPaths.ts'
 
 const Header = () => {
     const { data: currentUser, isPending } = useCurrentUser()
@@ -29,7 +29,7 @@ const Header = () => {
             {!isPending && !currentUser && (
                 <ButtonLink
                     to="/signup"
-                    classNames="col-start-3 justify-self-end"
+                    className="col-start-3 justify-self-end"
                 >
                     Signup
                 </ButtonLink>

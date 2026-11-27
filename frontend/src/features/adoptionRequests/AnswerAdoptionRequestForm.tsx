@@ -6,13 +6,20 @@ import {
 } from '../../lib/validation.ts'
 import { setServerErrors } from '../../lib/formErrors.ts'
 import { useModal } from '../../lib/modal.ts'
-import { useAnswerAdoptionRequest } from '../../lib/adoptionRequests.ts'
-import { DECISION_OPTIONS } from './adoptionRequestOptions.ts'
+import { useAnswerAdoptionRequest } from '../../api/adoptionRequests.ts'
 import SelectField from '../../components/form/SelectField.tsx'
 import TextAreaField from '../../components/form/TextAreaField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
+
+const DECISION_OPTIONS = [
+    { value: 'Approved', label: 'Approve' },
+    { value: 'Rejected', label: 'Reject' },
+] as const satisfies readonly {
+    value: AnswerAdoptionRequestInput['status']
+    label: string
+}[]
 
 interface AnswerAdoptionRequestFormProps {
     adoptionRequestId: string

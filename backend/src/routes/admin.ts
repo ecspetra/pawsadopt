@@ -1,36 +1,34 @@
 import express from 'express'
-import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
 import {
     getAdminStatistics,
     getAllUsers,
 } from '../controllers/adminController.ts'
+import {
+    answerAdoptionRequest,
+    getAllAdoptionRequests,
+} from '../controllers/adoptionRequestsController.ts'
+import { requireAdmin, requireAuth } from '../middleware/authMiddleware.ts'
 import { validateBody, validateQuery } from '../middleware/validate.ts'
 import {
     answerAdoptionRequestSchema,
     getAllAdoptionRequestsQuery,
 } from '../validators/adoptionRequests.ts'
-import {
-    answerAdoptionRequest,
-    getAllAdoptionRequests,
-} from '../controllers/adoptionRequestsController.ts'
 
 const router = express.Router()
 
-router.get('/admin/users', requireAuth, requireAdmin, getAllUsers)
+router.use(requireAuth, requireAdmin)
+
+router.get('/users', getAllUsers)
 router.get(
-    '/admin/adoptionRequests',
-    requireAuth,
-    requireAdmin,
+    '/adoptionRequests',
     validateQuery(getAllAdoptionRequestsQuery),
     getAllAdoptionRequests,
 )
 router.patch(
-    '/admin/adoptionRequests/:requestId',
-    requireAuth,
-    requireAdmin,
+    '/adoptionRequests/:requestId',
     validateBody(answerAdoptionRequestSchema),
     answerAdoptionRequest,
 )
-router.get('/admin/statistics', requireAuth, requireAdmin, getAdminStatistics)
+router.get('/statistics', getAdminStatistics)
 
 export default router

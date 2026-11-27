@@ -1,70 +1,105 @@
-import fs from 'node:fs'
+import fs from 'node:fs/promises'
 import path from 'node:path'
-import type { NextFunction, Request, Response } from 'express'
+import type { RequestHandler } from 'express'
 import multer from 'multer'
 import { fileTypeFromFile } from 'file-type'
-import { getUserTmpDir, removeFile } from '../utils/uploads.ts'
 import {
-    IMAGE_MIME_TYPES,
     IMAGE_TYPE_ERROR,
+    type ImageMimeType,
+    isImageMimeType,
     MAX_IMAGE_SIZE,
 } from '../constants.ts'
+import { HttpError } from '../utils/httpError.ts'
+import {
+    createUploadFileName,
+    getUserTmpDir,
+    removeFile,
+} from '../utils/uploads.ts'
 
-const extensions: Record<string, string> = {
+/** Multipart field the client sends the image in. */
+const IMAGE_FIELD_NAME = 'imgSrc'
+const MAX_NON_FILE_FIELDS = 10
+
+const IMAGE_EXTENSIONS: Record<ImageMimeType, string> = {
     'image/jpeg': '.jpg',
     'image/png': '.png',
     'image/webp': '.webp',
 }
 
+const replaceExtension = (filePath: string, extension: string) => {
+    const { dir, name } = path.parse(filePath)
+    return path.join(dir, `${name}${extension}`)
+}
+
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        const dir = getUserTmpDir(req.user!.id)
-        fs.mkdirSync(dir, { recursive: true })
-        cb(null, dir)
+    destination: (req, _file, cb) => {
+        if (!req.user) {
+            cb(new Error('Uploads require requireAuth'), '')
+            return
+        }
+
+        const dir = getUserTmpDir(req.user.id)
+        fs.mkdir(dir, { recursive: true }).then(
+            () => cb(null, dir),
+            (error: Error) => cb(error, dir),
+        )
     },
-    filename: (req, file, cb) => {
-        const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extensions[file.mimetype]}`
-        cb(null, uniqueName)
+    filename: (_req, file, cb) => {
+        const extension = isImageMimeType(file.mimetype)
+            ? IMAGE_EXTENSIONS[file.mimetype]
+            : ''
+        cb(null, createUploadFileName(extension))
     },
 })
 
-const upload = multer({
+/** Accepts a single image (by declared type) in the `imgSrc` field into the user's tmp folder. */
+export const imageUpload = multer({
     storage,
-    limits: { fileSize: MAX_IMAGE_SIZE },
-    fileFilter: (req, file, cb) => {
-        if (IMAGE_MIME_TYPES.includes(file.mimetype)) {
+    limits: {
+        fileSize: MAX_IMAGE_SIZE,
+        files: 1,
+        fields: MAX_NON_FILE_FIELDS,
+    },
+    fileFilter: (_req, file, cb) => {
+        if (isImageMimeType(file.mimetype)) {
             cb(null, true)
         } else {
-            cb(new Error(IMAGE_TYPE_ERROR))
+            cb(new HttpError(400, IMAGE_TYPE_ERROR))
         }
     },
-})
+}).single(IMAGE_FIELD_NAME)
 
-export default upload
-
-export const verifyImageContent = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-) => {
-    if (!req.file) return next()
-
-    const detected = await fileTypeFromFile(req.file.path)
-
-    if (!detected || !IMAGE_MIME_TYPES.includes(detected.mime)) {
-        await removeFile(req.file.path)
-        return res.status(400).json({ error: IMAGE_TYPE_ERROR })
+/**
+ * Checks the uploaded file's actual content (magic bytes), since the declared
+ * MIME type is client-controlled. Fixes the extension when the two disagree.
+ */
+export const verifyImageContent: RequestHandler = async (req, _res, next) => {
+    const file = req.file
+    if (!file) {
+        next()
+        return
     }
 
-    if (detected.mime !== req.file.mimetype) {
-        const newPath = req.file.path.replace(
-            /\.\w+$/,
-            extensions[detected.mime],
-        )
-        await fs.promises.rename(req.file.path, newPath)
-        req.file.path = newPath
-        req.file.filename = path.basename(newPath)
-        req.file.mimetype = detected.mime
+    try {
+        const detected = await fileTypeFromFile(file.path)
+
+        if (!detected || !isImageMimeType(detected.mime)) {
+            throw new HttpError(400, IMAGE_TYPE_ERROR)
+        }
+
+        if (detected.mime !== file.mimetype) {
+            const newPath = replaceExtension(
+                file.path,
+                IMAGE_EXTENSIONS[detected.mime],
+            )
+            await fs.rename(file.path, newPath)
+            file.path = newPath
+            file.filename = path.basename(newPath)
+            file.mimetype = detected.mime
+        }
+    } catch (error) {
+        await removeFile(file.path)
+        throw error
     }
 
     next()

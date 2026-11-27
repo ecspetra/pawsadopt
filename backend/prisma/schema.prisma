@@ -23,6 +23,7 @@ model User {
   adoptionListItems   AdoptionListItem[]   @relation("AdoptionApplicant")
   reviewedAdoptions   AdoptionListItem[]   @relation("AdoptionReviewer")
   passwordResetTokens PasswordResetToken[]
+  emailChangeTokens   EmailChangeToken[]
 }
 
 model Animal {
@@ -98,6 +99,27 @@ model PasswordResetToken {
   expiresAt DateTime
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A pending change of a user's email, applied once the link sent to `newEmail` is opened.
+model EmailChangeToken {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  newEmail  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Session tokens (JWT `jti`) revoked by logging out. Rows can be deleted once `expiresAt` has passed.
+model RevokedToken {
+  jti       String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 enum AnimalType {

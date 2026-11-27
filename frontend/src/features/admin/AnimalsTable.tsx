@@ -1,14 +1,17 @@
 import {
-    flexRender,
     type OnChangeFn,
     type SortingState,
+    useTable,
 } from '@tanstack/react-table'
-import { getCoreRowModel, useLegacyTable } from '@tanstack/react-table/legacy'
-import type { Animal } from '../../lib/types.ts'
-import type { FC } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons'
-import { animalsTableColumns } from './animalsTableColumns.tsx'
+import type { Animal } from '../../lib/types.ts'
+import {
+    animalsTableColumns,
+    animalsTableFeatures,
+} from './animalsTableColumns.tsx'
+
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const
 
 interface AnimalsTableProps {
     animals: Animal[]
@@ -16,75 +19,88 @@ interface AnimalsTableProps {
     onSortingChange: OnChangeFn<SortingState>
 }
 
-const AnimalsTable: FC<AnimalsTableProps> = ({
+/** Sorting is done by the API: the table only reports the requested order */
+const AnimalsTable = ({
     animals,
     sorting,
     onSortingChange,
-}) => {
-    const table = useLegacyTable({
-        data: animals,
+}: AnimalsTableProps) => {
+    const table = useTable({
+        features: animalsTableFeatures,
         columns: animalsTableColumns,
-        getCoreRowModel: getCoreRowModel(),
+        data: animals,
         manualSorting: true,
         enableMultiSort: false,
-        state: {
-            sorting,
-        },
-        onSortingChange: onSortingChange,
+        state: { sorting },
+        onSortingChange,
     })
 
     return (
-        <table className="w-full text-sm text-left overflow-hidden box-border p-6">
-            <thead className="bg-neutral-100">
-                {table.getHeaderGroups().map((hg) => (
-                    <tr key={hg.id}>
-                        {hg.headers.map((header) => (
-                            <th
-                                key={header.id}
-                                onClick={header.column.getToggleSortingHandler()}
-                                className="px-6 py-3 font-medium cursor-pointer select-none"
-                            >
-                                {flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext(),
-                                )}
-                                {{
-                                    asc: (
-                                        <FontAwesomeIcon
-                                            icon={faChevronUp}
-                                            className="ml-1"
-                                        />
-                                    ),
-                                    desc: (
-                                        <FontAwesomeIcon
-                                            icon={faChevronDown}
-                                            className="ml-1"
-                                        />
-                                    ),
-                                }[header.column.getIsSorted() as string] ?? ''}
-                            </th>
-                        ))}
-                    </tr>
-                ))}
-            </thead>
-            <tbody>
-                {table.getRowModel().rows.map((row) => (
-                    <tr
-                        key={row.id}
-                        className="border-t text-sm border-neutral-100"
-                    >
-                        {row.getVisibleCells().map((cell) => (
-                            <td key={cell.id} className="px-6 py-3">
-                                {flexRender(
-                                    cell.column.columnDef.cell,
-                                    cell.getContext(),
-                                )}
-                            </td>
-                        ))}
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+        <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left overflow-hidden box-border p-6">
+                <thead className="bg-neutral-100">
+                    {table.getHeaderGroups().map((headerGroup) => (
+                        <tr key={headerGroup.id}>
+                            {headerGroup.headers.map((header) => {
+                                const { column } = header
+                                const direction = column.getIsSorted()
+
+                                return (
+                                    <th
+                                        key={header.id}
+                                        scope="col"
+                                        aria-sort={
+                                            direction
+                                                ? ARIA_SORT[direction]
+                                                : undefined
+                                        }
+                                        className="px-6 py-3 font-medium"
+                                    >
+                                        {column.getCanSort() ? (
+                                            <button
+                                                type="button"
+                                                onClick={column.getToggleSortingHandler()}
+                                                className="cursor-pointer select-none"
+                                            >
+                                                <table.FlexRender
+                                                    header={header}
+                                                />
+                                                {direction && (
+                                                    <FontAwesomeIcon
+                                                        icon={
+                                                            direction === 'asc'
+                                                                ? faChevronUp
+                                                                : faChevronDown
+                                                        }
+                                                        className="ml-1"
+                                                    />
+                                                )}
+                                            </button>
+                                        ) : (
+                                            <table.FlexRender header={header} />
+                                        )}
+                                    </th>
+                                )
+                            })}
+                        </tr>
+                    ))}
+                </thead>
+                <tbody>
+                    {table.getRowModel().rows.map((row) => (
+                        <tr
+                            key={row.id}
+                            className="border-t text-sm border-neutral-100"
+                        >
+                            {row.getAllCells().map((cell) => (
+                                <td key={cell.id} className="px-6 py-3">
+                                    <table.FlexRender cell={cell} />
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     )
 }
 

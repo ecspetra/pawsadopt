@@ -1,3 +1,5 @@
+import { ACTION_STATUS_PATH } from '../lib/actionStatus.ts'
+
 export const PATHS_WITHOUT_HEADER_BORDER = ['/login', '/signup']
 
 export const PATHS_WITHOUT_FOOTER = [
@@ -5,5 +7,5 @@ export const PATHS_WITHOUT_FOOTER = [
     '/signup',
     '/forgot-password',
     '/reset-password',
-    '/action-status',
+    ACTION_STATUS_PATH,
 ]

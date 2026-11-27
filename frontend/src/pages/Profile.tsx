@@ -1,4 +1,4 @@
-import { useCurrentUser } from '../lib/auth.ts'
+import { useCurrentUser } from '../api/auth.ts'
 import PageHeader from '../components/layout/PageHeader.tsx'
 import ProfileSummary from '../features/profile/ProfileSummary.tsx'
 import PersonalInformation from '../features/profile/PersonalInformation.tsx'

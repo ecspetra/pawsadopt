@@ -1,14 +1,15 @@
 import { Navigate, useLocation } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { ActionStatusState } from '../lib/actionStatus.ts'
+import { getActionStatus } from '../lib/actionStatus.ts'
 import StatusScreen from '../components/ui/StatusScreen.tsx'
 
+/** Confirmation screen shown after a completed action; only reachable through navigation state */
 const ActionStatus = () => {
-    const state = useLocation().state as ActionStatusState | null
+    const actionStatus = getActionStatus(useLocation().state)
 
-    if (!state) return <Navigate to="/" replace />
+    if (!actionStatus) return <Navigate to="/" replace />
 
-    const { status, icon, title, description, action } = state
+    const { status, icon, title, description, action } = actionStatus
 
     return (
         <StatusScreen

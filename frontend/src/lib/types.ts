@@ -3,8 +3,10 @@ import type {
     AdoptionStatus,
     AnimalSex,
     AnimalType,
+    FriendlyGroup,
 } from './constants.ts'
 
+/** GET /auth/me */
 export interface AuthUser {
     id: string
     firstName: string
@@ -14,18 +16,8 @@ export interface AuthUser {
     imgSrc: string
     createdAt: string
     hasPassword: boolean
-}
-
-export interface User {
-    id: string
-    firstName: string
-    lastName: string
-    email: string
-    password: string
-    isAdmin: boolean
-    createdAt: string
-    favoriteList: FavoriteListItem[]
-    animals: Animal[]
+    /** New email waiting to be confirmed from its inbox, if any */
+    pendingEmail: string | null
 }
 
 export interface Animal {
@@ -42,8 +34,8 @@ export interface Animal {
     size: number
     status: AdoptionStatus
     preferableFood: string[]
-    friendlyWithAnimals: string[]
-    friendlyWithGroups: string[]
+    friendlyWithAnimals: AnimalType[]
+    friendlyWithGroups: FriendlyGroup[]
     description: string
     isNeuteredOrSprayed: boolean
     isVaccinated: boolean
@@ -51,9 +43,14 @@ export interface Animal {
     isHouseTrained: boolean
     isPlayful: boolean
     createdBy: string | null
+    createdAt: string
     updatedAt: string
-    isInFavoriteListForCurrentUser?: boolean
-    isInAdoptionListForCurrentUser?: boolean
+}
+
+/** Animal as returned by endpoints that know the current user: animal list, details and favorites */
+export interface AnimalWithUserState extends Animal {
+    isInFavoriteListForCurrentUser: boolean
+    isInAdoptionListForCurrentUser: boolean
 }
 
 export interface FavoriteListItem {
@@ -61,10 +58,10 @@ export interface FavoriteListItem {
     userId: string
     animalId: string
     createdAt: string
-    animal: Animal
+    animal: AnimalWithUserState
 }
 
-export interface AdoptionListItem {
+export interface AdoptionRequest {
     id: string
     userFirstName: string
     userLastName: string
@@ -78,20 +75,22 @@ export interface AdoptionListItem {
     updatedAt: string
     reviewedBy: string | null
     reviewNote: string | null
-    user: {
-        id: string
-        firstName: string
-        lastName: string
-        email: string
-    }
+    user: Pick<AuthUser, 'id' | 'firstName' | 'lastName' | 'email'>
     animal: Animal
 }
 
-export interface Pagination {
+export interface PaginationInfo {
     page: number
     limit: number
     total: number
     totalPages: number
 }
 
-export type UploadImageResponse = { data: { imgSrc: string } }
+export interface AdminStatistics {
+    allAnimalsCount: number
+    catsCount: number
+    catsAdoptionRequestsCount: number
+    dogsCount: number
+    dogsAdoptionRequestsCount: number
+    pendingAdoptionRequestsCount: number
+}

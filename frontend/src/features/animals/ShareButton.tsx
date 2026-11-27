@@ -1,28 +1,18 @@
-import { useEffect, useState } from 'react'
 import { faShareFromSquare } from '@fortawesome/free-regular-svg-icons'
-import {
-    SHARE_MESSAGE_DURATION,
-    SHARE_MESSAGES,
-    shareAnimal,
-} from '../../lib/shareAnimal.ts'
+import { FEEDBACK_MESSAGE_DURATION } from '../../lib/constants.ts'
+import { SHARE_MESSAGES, shareAnimal } from '../../lib/shareAnimal.ts'
 import type { Animal } from '../../lib/types.ts'
+import { useTemporaryValue } from '../../hooks/useTemporaryValue.ts'
 import Button from '../../components/ui/Button.tsx'
 
-const ShareButton = ({ animal }: { animal: Animal }) => {
-    const [message, setMessage] = useState<string | null>(null)
-
-    useEffect(() => {
-        if (!message) return
-        const timeout = setTimeout(
-            () => setMessage(null),
-            SHARE_MESSAGE_DURATION,
-        )
-        return () => clearTimeout(timeout)
-    }, [message])
+const ShareButton = ({ animal }: { animal: Pick<Animal, 'id' | 'name'> }) => {
+    const [message, showMessage] = useTemporaryValue<string>(
+        FEEDBACK_MESSAGE_DURATION,
+    )
 
     const handleShare = async () => {
-        const result = await shareAnimal(animal)
-        setMessage(SHARE_MESSAGES[result] ?? null)
+        const text = SHARE_MESSAGES[await shareAnimal(animal)]
+        if (text) showMessage(text)
     }
 
     return (
@@ -33,14 +23,17 @@ const ShareButton = ({ animal }: { animal: Animal }) => {
                 aria-label={`Share ${animal.name}`}
                 icon={faShareFromSquare}
             />
-            {message && (
-                <span
-                    role="status"
-                    className="absolute right-0 top-full mt-2 whitespace-nowrap rounded-lg bg-text-primary px-3 py-1 text-xs text-white"
-                >
-                    {message}
-                </span>
-            )}
+            {/* Kept in the DOM so screen readers announce the message when it appears */}
+            <span
+                role="status"
+                className={
+                    message
+                        ? 'absolute right-0 top-full mt-2 whitespace-nowrap rounded-lg bg-text-primary px-3 py-1 text-xs text-white'
+                        : 'sr-only'
+                }
+            >
+                {message}
+            </span>
         </span>
     )
 }

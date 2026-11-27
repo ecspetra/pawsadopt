@@ -1,31 +1,18 @@
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-regular-svg-icons'
-import type { AdoptionListItem } from '../../lib/types.ts'
+import type { AdoptionRequest } from '../../lib/types.ts'
 import { useModal } from '../../lib/modal.ts'
 import Button from '../../components/ui/Button.tsx'
 import EditAdoptionRequestForm from './EditAdoptionRequestForm.tsx'
 import DeleteAdoptionRequestForm from './DeleteAdoptionRequestForm.tsx'
 
-const OwnerRequestActions = ({ request }: { request: AdoptionListItem }) => {
+const OwnerRequestActions = ({ request }: { request: AdoptionRequest }) => {
     const { openModal } = useModal()
     const { id, animal } = request
 
     const openEditModal = () =>
         openModal({
             title: `Edit adoption request for ${animal.name}`,
-            content: (
-                <EditAdoptionRequestForm
-                    adoptionRequestId={id}
-                    defaultValues={{
-                        userFirstName: request.userFirstName,
-                        userLastName: request.userLastName,
-                        userEmail: request.userEmail,
-                        userPhone: request.userPhone,
-                        userAddress: request.userAddress,
-                        hasOtherPets: request.hasOtherPets,
-                        message: request.message,
-                    }}
-                />
-            ),
+            content: <EditAdoptionRequestForm request={request} />,
         })
 
     const openDeleteModal = () =>

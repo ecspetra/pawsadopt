@@ -1,15 +1,21 @@
-import { legacyCreateColumnHelper } from '@tanstack/react-table/legacy'
-import type { Animal } from '../../lib/types.ts'
-import { formatAge } from '../../lib/formatAge.ts'
-import { formatDate } from '../../lib/formatDate.ts'
-import Title from '../../components/ui/Title.tsx'
-import AnimalStatusBadge from '../animals/AnimalStatusBadge.tsx'
-import CopyButton from '../../components/ui/CopyButton.tsx'
+import {
+    createColumnHelper,
+    rowSortingFeature,
+    tableFeatures,
+} from '@tanstack/react-table'
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
+import type { Animal } from '../../lib/types.ts'
+import { formatAge, formatCalendarDate } from '../../lib/format.ts'
+import Title from '../../components/ui/Title.tsx'
+import CopyButton from '../../components/ui/CopyButton.tsx'
 import ButtonLink from '../../components/ui/ButtonLink.tsx'
+import AnimalStatusBadge from '../animals/AnimalStatusBadge.tsx'
 
-const columnHelper = legacyCreateColumnHelper<Animal>()
+export const animalsTableFeatures = tableFeatures({ rowSortingFeature })
 
+const columnHelper = createColumnHelper<typeof animalsTableFeatures, Animal>()
+
+/** Column ids double as the API's sortBy values */
 export const animalsTableColumns = columnHelper.columns([
     columnHelper.accessor('id', {
         header: 'Id',
@@ -46,7 +52,7 @@ export const animalsTableColumns = columnHelper.columns([
     }),
     columnHelper.accessor('dateOfIntake', {
         header: 'Intake Date',
-        cell: (info) => formatDate(info.getValue()),
+        cell: (info) => formatCalendarDate(info.getValue()),
     }),
     columnHelper.accessor('price', { header: 'Price' }),
     columnHelper.accessor('location', { header: 'Location' }),

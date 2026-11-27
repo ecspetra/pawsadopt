@@ -1,74 +1,71 @@
+import type { RequestHandler } from 'express'
 import { prisma } from '../config/db.ts'
-import type { Request, Response } from 'express'
+import { getAuthUser } from '../middleware/authMiddleware.ts'
+import type { BodyHandler } from '../types/http.ts'
+import {
+    currentUserListsInclude,
+    withCurrentUserFlags,
+} from '../utils/currentUserFlags.ts'
+import { HttpError } from '../utils/httpError.ts'
+import {
+    isPrismaError,
+    PrismaErrorCode,
+    rethrowNotFound,
+} from '../utils/prismaErrors.ts'
+import { sendSuccess } from '../utils/response.ts'
+import type { AddFavoriteInput } from '../validators/favorites.ts'
 
-const getFavorite = async (req: Request, res: Response) => {
-    const userId = req.user!.id
+export const getFavorite: RequestHandler = async (req, res) => {
+    const userId = getAuthUser(req).id
 
     const favoriteItems = await prisma.favoriteListItem.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
-        include: {
-            animal: {
-                include: {
-                    favoriteList: { where: { userId }, select: { id: true } },
-                    adoptionList: { where: { userId }, select: { id: true } },
-                },
-            },
-        },
+        include: { animal: { include: currentUserListsInclude(userId) } },
     })
 
-    const favorite = favoriteItems.map(
-        ({ animal: { favoriteList, adoptionList, ...animal }, ...item }) => ({
-            ...item,
-            animal: {
-                ...animal,
-                isInFavoriteListForCurrentUser: favoriteList.length > 0,
-                isInAdoptionListForCurrentUser: adoptionList.length > 0,
-            },
-        }),
-    )
+    const favorite = favoriteItems.map(({ animal, ...item }) => ({
+        ...item,
+        animal: withCurrentUserFlags(animal),
+    }))
 
-    res.status(200).json({
-        status: 'success',
-        data: { favorite },
-    })
+    sendSuccess(res, { favorite })
 }
 
-const addFavorite = async (req: Request, res: Response) => {
-    const animalId = req.body.id
-    const userId = req.user!.id
+/** Idempotent: adding an animal that is already a favorite returns the existing entry. */
+export const addFavorite: BodyHandler<AddFavoriteInput> = async (req, res) => {
+    const userId = getAuthUser(req).id
+    const animalId = res.locals.body.id
 
-    const animal = await prisma.favoriteListItem.create({
-        data: {
-            userId: userId,
-            animalId: animalId,
-        },
-    })
+    const favorite = await prisma.favoriteListItem
+        .upsert({
+            where: { userId_animalId: { userId, animalId } },
+            create: { userId, animalId },
+            update: {},
+            select: { id: true, userId: true, animalId: true },
+        })
+        .catch((error: unknown) => {
+            throw isPrismaError(
+                error,
+                PrismaErrorCode.ForeignKeyConstraintFailed,
+            )
+                ? new HttpError(404, 'Animal not found')
+                : error
+        })
 
-    res.status(200).json({
-        status: 'success',
-        data: {
-            animal: {
-                id: animal.id,
-                userId: animal.userId,
-                animalId: animal.animalId,
-            },
-        },
-    })
+    sendSuccess(res, { animal: favorite })
 }
 
-const deleteFavorite = async (req: Request<{ id: string }>, res: Response) => {
+export const deleteFavorite: RequestHandler<{ id: string }> = async (
+    req,
+    res,
+) => {
+    const userId = getAuthUser(req).id
     const animalId = req.params.id
-    const userId = req.user!.id
 
-    const deletedAnimal = await prisma.favoriteListItem.delete({
-        where: { userId_animalId: { userId, animalId } },
-    })
+    const deletedAnimal = await prisma.favoriteListItem
+        .delete({ where: { userId_animalId: { userId, animalId } } })
+        .catch(rethrowNotFound('Animal is not in favorites'))
 
-    res.status(200).json({
-        status: 'success',
-        data: { deletedAnimal },
-    })
+    sendSuccess(res, { deletedAnimal })
 }
-
-export { getFavorite, addFavorite, deleteFavorite }

@@ -1,12 +1,22 @@
+import type { RequestHandler } from 'express'
 import { prisma } from '../config/db.ts'
-import type { Request, Response } from 'express'
+import type { AdoptionRequestsSortOption } from '../constants.ts'
+import {
+    AdoptionRequestStatus,
+    type Prisma,
+} from '../generated/prisma/client.ts'
+import { getAuthUser } from '../middleware/authMiddleware.ts'
+import type { BodyHandler, QueryHandler } from '../types/http.ts'
+import { toPagination, toSkipTake } from '../utils/pagination.ts'
+import { rethrowNotFound } from '../utils/prismaErrors.ts'
+import { sendSuccess } from '../utils/response.ts'
 import type {
     AdoptionRequestInput,
     AnswerAdoptionRequestInput,
     GetAllAdoptionRequestsQuery,
 } from '../validators/adoptionRequests.ts'
-import { Prisma } from '../generated/prisma/client.ts'
-import type { AdoptionRequestsSortOption } from '../constants.ts'
+
+type AdoptionRequestParams = { requestId: string }
 
 const SORT_ORDER: Record<
     AdoptionRequestsSortOption,
@@ -16,18 +26,50 @@ const SORT_ORDER: Record<
     oldest: { createdAt: 'asc' },
 }
 
+const DEFAULT_SORT: AdoptionRequestsSortOption = 'newest'
+
+const adoptionRequestSelect = {
+    id: true,
+    userFirstName: true,
+    userLastName: true,
+    userEmail: true,
+    userPhone: true,
+    status: true,
+    userAddress: true,
+    hasOtherPets: true,
+    createdAt: true,
+    updatedAt: true,
+    message: true,
+    reviewNote: true,
+    reviewedBy: true,
+    user: {
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+        },
+    },
+    animal: true,
+} satisfies Prisma.AdoptionListItemSelect
+
+/** Applicants may only change their own requests, and only while still pending. */
+const ownPendingRequest = (requestId: string, userId: string) =>
+    ({
+        id: requestId,
+        userId,
+        status: AdoptionRequestStatus.Pending,
+    }) satisfies Prisma.AdoptionListItemWhereUniqueInput
+
+const OWN_PENDING_REQUEST_NOT_FOUND =
+    'Adoption request not found or can no longer be changed'
+
 const findAdoptionRequests = async (
-    {
-        name,
-        status,
-        type,
-        location,
-        sort,
-        page,
-        limit,
-    }: GetAllAdoptionRequestsQuery,
+    query: GetAllAdoptionRequestsQuery,
     scope: Prisma.AdoptionListItemWhereInput = {},
 ) => {
+    const { name, status, type, location, sort } = query
+
     const where: Prisma.AdoptionListItemWhereInput = {
         ...scope,
         ...(status && { status: { in: status } }),
@@ -41,157 +83,77 @@ const findAdoptionRequests = async (
     const [adoptionRequests, total] = await prisma.$transaction([
         prisma.adoptionListItem.findMany({
             where,
-            select: {
-                id: true,
-                userFirstName: true,
-                userLastName: true,
-                userEmail: true,
-                userPhone: true,
-                status: true,
-                userAddress: true,
-                hasOtherPets: true,
-                createdAt: true,
-                updatedAt: true,
-                message: true,
-                reviewNote: true,
-                reviewedBy: true,
-                user: {
-                    select: {
-                        id: true,
-                        firstName: true,
-                        lastName: true,
-                        email: true,
-                    },
-                },
-                animal: true,
-            },
-            orderBy: [SORT_ORDER[sort ?? 'newest'], { id: 'asc' }],
-            skip: (page - 1) * limit,
-            take: limit,
+            select: adoptionRequestSelect,
+            orderBy: [SORT_ORDER[sort ?? DEFAULT_SORT], { id: 'asc' }],
+            ...toSkipTake(query),
         }),
         prisma.adoptionListItem.count({ where }),
     ])
 
-    return {
-        adoptionRequests,
-        pagination: {
-            page,
-            limit,
-            total,
-            totalPages: Math.ceil(total / limit),
-        },
-    }
+    return { adoptionRequests, pagination: toPagination(query, total) }
 }
 
-const getAllAdoptionRequests = async (_req: Request, res: Response) => {
-    const data = await findAdoptionRequests(
-        res.locals.query as GetAllAdoptionRequestsQuery,
+export const getAllAdoptionRequests: QueryHandler<
+    GetAllAdoptionRequestsQuery
+> = async (_req, res) => {
+    sendSuccess(res, await findAdoptionRequests(res.locals.query))
+}
+
+export const getMyAdoptionRequests: QueryHandler<
+    GetAllAdoptionRequestsQuery
+> = async (req, res) => {
+    sendSuccess(
+        res,
+        await findAdoptionRequests(res.locals.query, {
+            userId: getAuthUser(req).id,
+        }),
     )
-
-    res.status(200).json({ status: 'success', data })
 }
 
-const getMyAdoptionRequests = async (req: Request, res: Response) => {
-    const data = await findAdoptionRequests(
-        res.locals.query as GetAllAdoptionRequestsQuery,
-        { userId: req.user!.id },
-    )
+export const answerAdoptionRequest: BodyHandler<
+    AnswerAdoptionRequestInput,
+    AdoptionRequestParams
+> = async (req, res) => {
+    const { status, reviewNote } = res.locals.body
 
-    res.status(200).json({ status: 'success', data })
+    const adoptionRequest = await prisma.adoptionListItem
+        .update({
+            where: { id: req.params.requestId },
+            data: {
+                status,
+                reviewNote,
+                reviewedBy: getAuthUser(req).id,
+                updatedAt: new Date(),
+            },
+            select: { status: true, reviewNote: true },
+        })
+        .catch(rethrowNotFound('Adoption request not found'))
+
+    sendSuccess(res, adoptionRequest)
 }
 
-const answerAdoptionRequest = async (
-    req: Request<{ requestId: string }>,
-    res: Response,
-) => {
-    const { status, reviewNote } = res.locals.body as AnswerAdoptionRequestInput
+export const editAdoptionRequest: BodyHandler<
+    AdoptionRequestInput,
+    AdoptionRequestParams
+> = async (req, res) => {
+    const adoptionRequest = await prisma.adoptionListItem
+        .update({
+            where: ownPendingRequest(req.params.requestId, getAuthUser(req).id),
+            data: { ...res.locals.body, updatedAt: new Date() },
+        })
+        .catch(rethrowNotFound(OWN_PENDING_REQUEST_NOT_FOUND))
 
-    const requestId = req.params.requestId
-    const userId = req.user!.id
-
-    const adoptionRequest = await prisma.adoptionListItem.update({
-        where: { id: requestId },
-        data: {
-            status: status,
-            reviewNote: reviewNote,
-            reviewedBy: userId,
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            status: adoptionRequest.status,
-            reviewNote: adoptionRequest.reviewNote,
-        },
-    })
+    sendSuccess(res, { adoptionRequest })
 }
 
-const editAdoptionRequest = async (
-    req: Request<{ requestId: string }>,
-    res: Response,
-) => {
-    const {
-        userFirstName,
-        userLastName,
-        userEmail,
-        userPhone,
-        userAddress,
-        hasOtherPets,
-        message,
-    } = res.locals.body as AdoptionRequestInput
+export const deleteAdoptionRequest: RequestHandler<
+    AdoptionRequestParams
+> = async (req, res) => {
+    const deletedRequest = await prisma.adoptionListItem
+        .delete({
+            where: ownPendingRequest(req.params.requestId, getAuthUser(req).id),
+        })
+        .catch(rethrowNotFound(OWN_PENDING_REQUEST_NOT_FOUND))
 
-    const requestId = req.params.requestId
-    const userId = req.user!.id
-
-    const adoptionRequest = await prisma.adoptionListItem.update({
-        where: { id: requestId, userId: userId, status: 'Pending' },
-        data: {
-            userFirstName: userFirstName,
-            userLastName: userLastName,
-            userEmail: userEmail,
-            userPhone: userPhone,
-            userAddress: userAddress,
-            hasOtherPets: hasOtherPets,
-            message: message,
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            adoptionRequest,
-        },
-    })
-}
-
-const deleteAdoptionRequest = async (
-    req: Request<{ requestId: string }>,
-    res: Response,
-) => {
-    const userId = req.user!.id
-    const requestId = req.params.requestId
-
-    const deletedRequest = await prisma.adoptionListItem.delete({
-        where: {
-            id: requestId,
-            userId: userId,
-            status: 'Pending',
-        },
-    })
-
-    res.status(200).json({
-        status: 'success',
-        data: {
-            deletedRequest,
-        },
-    })
-}
-
-export {
-    getAllAdoptionRequests,
-    getMyAdoptionRequests,
-    answerAdoptionRequest,
-    editAdoptionRequest,
-    deleteAdoptionRequest,
+    sendSuccess(res, { deletedRequest })
 }

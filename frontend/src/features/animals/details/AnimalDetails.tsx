@@ -1,4 +1,4 @@
-import type { Animal } from '../../../lib/types.ts'
+import type { AnimalWithUserState } from '../../../lib/types.ts'
 import Title from '../../../components/ui/Title.tsx'
 import TagList from '../../../components/ui/TagList.tsx'
 import AnimalDetailsToolbar from './AnimalDetailsToolbar.tsx'
@@ -6,9 +6,9 @@ import AnimalHeading from './AnimalHeading.tsx'
 import AnimalHealthList from './AnimalHealthList.tsx'
 import AnimalFacts from './AnimalFacts.tsx'
 import AdoptCallout from './AdoptCallout.tsx'
-import { getTraits } from './getTraits.ts'
+import { getTraits } from './animalDetails.ts'
 
-const AnimalDetails = ({ animal }: { animal: Animal }) => (
+const AnimalDetails = ({ animal }: { animal: AnimalWithUserState }) => (
     <>
         <AnimalDetailsToolbar animal={animal} />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-12">
@@ -29,7 +29,7 @@ const AnimalDetails = ({ animal }: { animal: Animal }) => (
                 <TagList items={getTraits(animal)} />
                 {animal.preferableFood.length > 0 && (
                     <>
-                        <Title titleVariant="h3" classNames="mt-2">
+                        <Title titleVariant="h3" className="mt-2">
                             Favorite food
                         </Title>
                         <TagList

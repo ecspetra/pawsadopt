@@ -1,26 +1,43 @@
 import 'dotenv/config'
+import { PrismaPg } from '@prisma/adapter-pg'
 import {
     AdoptionStatus,
     AnimalSex,
-    Prisma,
+    type AnimalType,
+    type FriendlyGroup,
+    type Prisma,
     PrismaClient,
 } from '../src/generated/prisma/client.ts'
-import { PrismaPg } from '@prisma/adapter-pg'
 import type { AdoptionLocation } from '../src/constants.ts'
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+const databaseUrl = process.env.DATABASE_URL
+if (!databaseUrl) throw new Error('DATABASE_URL is not set')
 
 const prisma = new PrismaClient({
-    adapter,
+    adapter: new PrismaPg({ connectionString: databaseUrl }),
     log:
         process.env.NODE_ENV === 'development'
             ? ['query', 'error', 'warn']
             : ['error'],
 })
 
-const userId = '6c8d9335-0d9d-47bc-a21e-cd52e540868a'
+/** Seeded animals are attributed to this user if it exists (override with SEED_CREATOR_ID). */
+const DEFAULT_CREATOR_ID = '6c8d9335-0d9d-47bc-a21e-cd52e540868a'
 
-type SeedAnimal = Prisma.AnimalCreateManyInput & { location: AdoptionLocation }
+type SeedAnimal = Omit<
+    Prisma.AnimalCreateManyInput,
+    | 'createdBy'
+    | 'description'
+    | 'preferableFood'
+    | 'friendlyWithAnimals'
+    | 'friendlyWithGroups'
+> & {
+    location: AdoptionLocation
+    description: string
+    preferableFood?: string[]
+    friendlyWithAnimals?: AnimalType[]
+    friendlyWithGroups?: FriendlyGroup[]
+}
 
 const animals: SeedAnimal[] = [
     {
@@ -44,7 +61,6 @@ const animals: SeedAnimal[] = [
         isMicrochipped: true,
         isHouseTrained: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80',
@@ -64,7 +80,6 @@ const animals: SeedAnimal[] = [
         description: 'Gentle and affectionate cat who loves attention.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?auto=format&fit=crop&w=800&q=80',
@@ -84,7 +99,6 @@ const animals: SeedAnimal[] = [
         description: 'Social and playful cat with a curious personality.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=800&q=80',
@@ -105,7 +119,6 @@ const animals: SeedAnimal[] = [
             'Quiet and independent cat who prefers a calm environment.',
         isNeuteredOrSprayed: true,
         isPlayful: false,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80',
@@ -125,7 +138,6 @@ const animals: SeedAnimal[] = [
         description: 'Energetic and loyal dog who loves outdoor activities.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=800&q=80',
@@ -145,7 +157,6 @@ const animals: SeedAnimal[] = [
         description: 'Friendly and gentle dog who enjoys long walks.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=800&q=80',
@@ -165,7 +176,6 @@ const animals: SeedAnimal[] = [
         description: 'Calm and well-behaved dog with lots of love to give.',
         isNeuteredOrSprayed: true,
         isPlayful: false,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80',
@@ -185,7 +195,6 @@ const animals: SeedAnimal[] = [
         description: 'Playful and social dog who enjoys being around people.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=80',
@@ -205,7 +214,6 @@ const animals: SeedAnimal[] = [
         description: 'Sweet and affectionate dog looking for a loving family.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=crop&w=800&q=80',
@@ -225,7 +233,6 @@ const animals: SeedAnimal[] = [
         description: 'Shy but gentle rabbit who needs a quiet home.',
         isNeuteredOrSprayed: false,
         isPlayful: false,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=800&q=80',
@@ -246,7 +253,6 @@ const animals: SeedAnimal[] = [
             'Calm rabbit who enjoys exploring and eating fresh greens.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=crop&w=800&q=80',
@@ -266,7 +272,6 @@ const animals: SeedAnimal[] = [
         description: 'Curious and active rabbit with a sweet personality.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1425082661705-1834bfd09dca?auto=format&fit=crop&w=800&q=80',
@@ -286,7 +291,6 @@ const animals: SeedAnimal[] = [
         description: 'Small and active hamster who is most energetic at night.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&w=800&q=80',
@@ -306,7 +310,6 @@ const animals: SeedAnimal[] = [
         description: 'Talkative and curious bird who enjoys attention.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=800&q=80',
@@ -326,7 +329,6 @@ const animals: SeedAnimal[] = [
         description: 'Cheerful and social bird with a bright personality.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80',
@@ -347,7 +349,6 @@ const animals: SeedAnimal[] = [
             'Independent but affectionate cat who enjoys quiet spaces.',
         isNeuteredOrSprayed: true,
         isPlayful: false,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1561037404-61cd46aa615b?auto=format&fit=crop&w=800&q=80',
@@ -367,7 +368,6 @@ const animals: SeedAnimal[] = [
         description: 'Active and confident dog who loves outdoor adventures.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=800&q=80',
@@ -387,7 +387,6 @@ const animals: SeedAnimal[] = [
         description: 'Gentle and playful dog who loves family life.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=800&q=80',
@@ -407,7 +406,6 @@ const animals: SeedAnimal[] = [
         description: 'Young and playful cat who enjoys climbing and toys.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80',
@@ -427,7 +425,6 @@ const animals: SeedAnimal[] = [
         description: 'Loyal and affectionate dog who loves people.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80',
@@ -447,7 +444,6 @@ const animals: SeedAnimal[] = [
         description: 'Smart and energetic dog who enjoys learning tricks.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1494256997604-768d1f608cac?auto=format&fit=crop&w=800&q=80',
@@ -467,7 +463,6 @@ const animals: SeedAnimal[] = [
         description: 'Relaxed and affectionate cat who loves sunny windows.',
         isNeuteredOrSprayed: true,
         isPlayful: false,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?auto=format&fit=crop&w=800&q=80',
@@ -487,7 +482,6 @@ const animals: SeedAnimal[] = [
         description: 'Gentle and curious rabbit who enjoys exploring.',
         isNeuteredOrSprayed: false,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?auto=format&fit=crop&w=800&q=80',
@@ -507,7 +501,6 @@ const animals: SeedAnimal[] = [
         description: 'Calm and observant cat who likes gentle attention.',
         isNeuteredOrSprayed: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=800&q=80',
@@ -529,7 +522,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1606214174585-fe31582dc6ee?auto=format&fit=crop&w=800&q=80',
@@ -552,7 +544,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isHouseTrained: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1520315342629-6ea920342047?auto=format&fit=crop&w=800&q=80',
@@ -574,7 +565,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isHouseTrained: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=800&q=80',
@@ -597,7 +587,6 @@ const animals: SeedAnimal[] = [
         isMicrochipped: true,
         isHouseTrained: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=800&q=80',
@@ -620,7 +609,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isHouseTrained: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=800&q=80',
@@ -642,7 +630,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isHouseTrained: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1534351450181-ea9f78427fe8?auto=format&fit=crop&w=800&q=80',
@@ -666,7 +653,6 @@ const animals: SeedAnimal[] = [
         isMicrochipped: true,
         isHouseTrained: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1611003228941-98852ba62227?auto=format&fit=crop&w=800&q=80',
@@ -687,7 +673,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?auto=format&fit=crop&w=800&q=80',
@@ -710,7 +695,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isHouseTrained: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=800&q=80',
@@ -733,7 +717,6 @@ const animals: SeedAnimal[] = [
         isMicrochipped: true,
         isHouseTrained: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=800&q=80',
@@ -754,7 +737,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1560807707-8cc77767d783?auto=format&fit=crop&w=800&q=80',
@@ -776,7 +758,6 @@ const animals: SeedAnimal[] = [
         isVaccinated: true,
         isMicrochipped: true,
         isHouseTrained: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80',
@@ -799,7 +780,6 @@ const animals: SeedAnimal[] = [
         isMicrochipped: true,
         isHouseTrained: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1591561582301-7ce6588cc286?auto=format&fit=crop&w=800&q=80',
@@ -819,7 +799,6 @@ const animals: SeedAnimal[] = [
         description: 'Tiny white rabbit who loves exploring the garden.',
         isVaccinated: true,
         isPlayful: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1591382386627-349b692688ff?auto=format&fit=crop&w=800&q=80',
@@ -840,7 +819,6 @@ const animals: SeedAnimal[] = [
         isNeuteredOrSprayed: true,
         isVaccinated: true,
         isHouseTrained: true,
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=800&q=80',
@@ -859,7 +837,6 @@ const animals: SeedAnimal[] = [
         friendlyWithGroups: ['People', 'Children'],
         description:
             'Fancy goldfish with a flowing tail, needs a filtered tank.',
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=800&q=80',
@@ -877,7 +854,6 @@ const animals: SeedAnimal[] = [
         friendlyWithAnimals: ['Fish'],
         friendlyWithGroups: ['People', 'Children'],
         description: 'Clownfish looking for an experienced saltwater aquarist.',
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=800&q=80',
@@ -896,7 +872,6 @@ const animals: SeedAnimal[] = [
         friendlyWithGroups: ['People'],
         description:
             'Quiet bird recovering at the center, best for an experienced keeper.',
-        createdBy: userId,
     },
     {
         imgSrc: 'https://images.unsplash.com/photo-1504450874802-0ba2bcd9b5ae?auto=format&fit=crop&w=800&q=80',
@@ -915,7 +890,6 @@ const animals: SeedAnimal[] = [
         friendlyWithGroups: ['People'],
         description: 'Calm green iguana who needs a warm, spacious terrarium.',
         isMicrochipped: true,
-        createdBy: userId,
     },
 ]
 
@@ -936,7 +910,7 @@ const buildDescription = (animal: SeedAnimal) => {
     const sentences = [animal.description]
 
     sentences.push(
-        `${name} is a ${String(color).toLowerCase()} ${kind} currently staying with us at ${location}, where our team and volunteers have come to know ${possessive(name)} habits and little quirks.`,
+        `${name} is a ${color.toLowerCase()} ${kind} currently staying with us at ${location}, where our team and volunteers have come to know ${possessive(name)} habits and little quirks.`,
     )
 
     sentences.push(
@@ -945,10 +919,8 @@ const buildDescription = (animal: SeedAnimal) => {
             : `${name} prefers a slower pace and is happiest with a cozy spot to rest, a predictable routine and a person nearby.`,
     )
 
-    const groups = (animal.friendlyWithGroups ?? []) as string[]
-    const others = ((animal.friendlyWithAnimals ?? []) as string[]).map(
-        pluralize,
-    )
+    const groups = animal.friendlyWithGroups ?? []
+    const others = (animal.friendlyWithAnimals ?? []).map(pluralize)
 
     if (groups.includes('Children')) {
         sentences.push(
@@ -966,7 +938,7 @@ const buildDescription = (animal: SeedAnimal) => {
             : `${name} would thrive as the only pet in the household, where all the attention can go to one companion.`,
     )
 
-    const food = (animal.preferableFood ?? []) as string[]
+    const food = animal.preferableFood ?? []
     if (food.length > 0) {
         sentences.push(
             `When it comes to meals, ${possessive(name)} favorites are ${formatList(food)}.`,
@@ -978,7 +950,7 @@ const buildDescription = (animal: SeedAnimal) => {
         animal.isNeuteredOrSprayed && 'neutered',
         animal.isMicrochipped && 'microchipped',
         animal.isHouseTrained && 'house trained',
-    ].filter(Boolean) as string[]
+    ].filter((item) => typeof item === 'string')
 
     if (care.length > 0) {
         sentences.push(
@@ -993,19 +965,40 @@ const buildDescription = (animal: SeedAnimal) => {
     return sentences.join(' ')
 }
 
-const main = async () => {
-    for (const animal of animals) {
-        await prisma.animal.create({
-            data: { ...animal, description: buildDescription(animal) },
-        })
+const resolveCreatorId = async (): Promise<string | null> => {
+    const creatorId = process.env.SEED_CREATOR_ID || DEFAULT_CREATOR_ID
+
+    const creator = await prisma.user.findUnique({
+        where: { id: creatorId },
+        select: { id: true },
+    })
+
+    if (!creator) {
+        console.warn(`User ${creatorId} not found, seeding without a creator`)
     }
+
+    return creator?.id ?? null
 }
 
-main()
-    .catch((error) => {
-        console.error(error)
-        process.exit(1)
+const main = async () => {
+    const createdBy = await resolveCreatorId()
+
+    const { count } = await prisma.animal.createMany({
+        data: animals.map((animal) => ({
+            ...animal,
+            description: buildDescription(animal),
+            createdBy,
+        })),
     })
-    .finally(async () => {
-        await prisma.$disconnect()
-    })
+
+    console.log(`Seeded ${count} animals`)
+}
+
+try {
+    await main()
+} catch (error) {
+    console.error(error)
+    process.exitCode = 1
+} finally {
+    await prisma.$disconnect()
+}

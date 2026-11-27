@@ -9,22 +9,18 @@ import Loader from './Loader.tsx'
 
 export interface ButtonProps
     extends
-        Omit<
-            ButtonHTMLAttributes<HTMLButtonElement>,
-            'type' | 'disabled' | 'className'
-        >,
+        Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'disabled'>,
         ButtonIconProps {
     variant?: ButtonVariant
     type?: 'button' | 'submit'
     size?: ButtonSize
     isDisabled?: boolean
     isLoading?: boolean
-    classNames?: string
 }
 
 const Button = ({
     variant = 'primary',
-    classNames,
+    className,
     type = 'button',
     size = 'large',
     isDisabled = false,
@@ -39,7 +35,7 @@ const Button = ({
         type={type}
         disabled={isDisabled || isLoading}
         aria-busy={isLoading || undefined}
-        className={getButtonClassName(variant, size, classNames)}
+        className={getButtonClassName(variant, size, className)}
         {...props}
     >
         {isLoading ? (

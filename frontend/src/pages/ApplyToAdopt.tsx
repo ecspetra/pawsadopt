@@ -1,47 +1,33 @@
 import { Link, useNavigate } from 'react-router'
-import { ADOPTION_REQUEST_SENT_STATUS } from '../lib/actionStatus.ts'
-import { isNotFoundError } from '../lib/isNotFound.ts'
-import type { AdoptionRequestInput } from '../lib/validation.ts'
+import { useCreateAdoptionRequest } from '../api/adoptionRequests.ts'
+import { ACTION_STATUS_PATH, actionStatusState } from '../lib/actionStatus.ts'
+import type { AnimalWithUserState } from '../lib/types.ts'
 import Title from '../components/ui/Title.tsx'
-import Loader from '../components/ui/Loader.tsx'
-import NotFound from '../components/ui/NotFound.tsx'
+import StatusScreen from '../components/ui/StatusScreen.tsx'
+import AnimalLoader from '../features/animals/AnimalLoader.tsx'
 import AnimalSummary from '../features/animals/AnimalSummary.tsx'
-import { useAnimal } from '../features/animals/useAnimal.ts'
-import {
-    createAdoptionRequest,
-    useInvalidateAdoptionRequests,
-} from '../lib/adoptionRequests.ts'
 import AdoptionRequestForm from '../features/adoptionRequests/AdoptionRequestForm.tsx'
 
-const ApplyToAdopt = () => {
-    const invalidateAdoptionRequests = useInvalidateAdoptionRequests()
-    const { data: animal, isPending, error } = useAnimal()
+const AdoptionApplication = ({ animal }: { animal: AnimalWithUserState }) => {
+    const mutation = useCreateAdoptionRequest(animal.id)
     const navigate = useNavigate()
 
-    if (isPending) return <Loader variant="block" />
-
-    if (isNotFoundError(error)) {
+    // The API accepts one application per animal and user
+    if (animal.isInAdoptionListForCurrentUser) {
         return (
-            <NotFound
-                title="Animal not found"
-                description="You can’t apply for this animal: it may have already found a home or been removed from the shelter."
-                action={{ label: 'Browse animals', to: '/animals' }}
+            <StatusScreen
+                title="Already applied"
+                description={`You have already applied to adopt ${animal.name}. You can follow your application on your profile.`}
+                action={{ label: 'View my applications', to: '/profile' }}
             />
         )
     }
 
-    if (error) return <p role="alert">Could not load this animal.</p>
-
-    const sendApplication = (values: AdoptionRequestInput) =>
-        createAdoptionRequest(animal.id, values)
-
-    const handleSuccess = () => {
-        navigate('/action-status', {
+    const handleSuccess = () =>
+        navigate(ACTION_STATUS_PATH, {
             replace: true,
-            state: ADOPTION_REQUEST_SENT_STATUS,
+            state: actionStatusState('adoptionRequestSent'),
         })
-        invalidateAdoptionRequests()
-    }
 
     return (
         <div className="mx-auto w-full max-w-xl">
@@ -51,18 +37,24 @@ const ApplyToAdopt = () => {
             >
                 ← Back to animal
             </Link>
-            <Title titleVariant="h1" classNames="mb-6">
+            <Title titleVariant="h1" className="mb-6">
                 Apply to adopt{' '}
                 <span className="text-primary">{animal.name}</span>
             </Title>
             <AnimalSummary animal={animal} />
             <AdoptionRequestForm
+                mutation={mutation}
                 submitLabel="Send application"
-                mutationFn={sendApplication}
                 onSuccess={handleSuccess}
             />
         </div>
     )
 }
+
+const ApplyToAdopt = () => (
+    <AnimalLoader notFoundDescription="You can’t apply for this animal: it may have already found a home or been removed from the shelter.">
+        {(animal) => <AdoptionApplication animal={animal} />}
+    </AnimalLoader>
+)
 
 export default ApplyToAdopt
