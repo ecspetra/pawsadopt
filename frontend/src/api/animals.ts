@@ -25,12 +25,14 @@ export interface AnimalListParams {
     sort?: AnimalSortByInput
 }
 
-/** Everything animal-related lives under one root so a single invalidation refreshes lists, details and favorites */
+const animalsRoot = ['animals'] as const
+
 export const animalKeys = {
-    all: ['animals'] as const,
-    list: (params: AnimalListParams) => ['animals', 'list', params] as const,
-    detail: (id: string) => ['animals', 'detail', id] as const,
-    favorites: ['animals', 'favorites'] as const,
+    all: animalsRoot,
+    list: (params: AnimalListParams) =>
+        [...animalsRoot, 'list', params] as const,
+    detail: (id: string) => [...animalsRoot, 'detail', id] as const,
+    favorites: () => [...animalsRoot, 'favorites'] as const,
 }
 
 export const animalsQueryOptions = (params: AnimalListParams) =>
@@ -69,7 +71,7 @@ export const animalQueryOptions = (id: string) =>
     })
 
 export const favoriteAnimalsQueryOptions = queryOptions({
-    queryKey: animalKeys.favorites,
+    queryKey: animalKeys.favorites(),
     queryFn: async ({ signal }) => {
         const { data } = await apiGet<
             ApiResponse<{ favorite: FavoriteListItem[] }>
@@ -92,7 +94,6 @@ export const useToggleFavorite = () => {
             isFavorite
                 ? apiDelete(`/favorite/${animalId}`)
                 : apiPost('/favorite', { id: animalId }),
-        // Keeps the button disabled until every list shows the new state
         onSuccess: () =>
             queryClient.invalidateQueries({ queryKey: animalKeys.all }),
     })

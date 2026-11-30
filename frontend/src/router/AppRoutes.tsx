@@ -22,7 +22,6 @@ const AppRoutes = () => (
     <Routes>
         <Route path="/" element={<Navigate to="/animals" replace />} />
         <Route path={ACTION_STATUS_PATH} element={<ActionStatus />} />
-        {/* Opened from an email, signed in or not */}
         <Route path="/confirm-email" element={<ConfirmEmail />} />
         <Route element={<PublicOnlyRoute />}>
             <Route path="/login" element={<Login />} />

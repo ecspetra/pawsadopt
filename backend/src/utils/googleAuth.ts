@@ -1,7 +1,6 @@
 import { OAuth2Client, type TokenPayload } from 'google-auth-library'
 import { env } from '../config/env.ts'
 
-/** The frontend uses the popup auth-code flow, which uses this special redirect URI. */
 const POPUP_REDIRECT_URI = 'postmessage'
 
 const googleClient = new OAuth2Client(
@@ -10,11 +9,6 @@ const googleClient = new OAuth2Client(
     POPUP_REDIRECT_URI,
 )
 
-/**
- * Exchanges an auth code from the Google popup for the signed-in user's
- * verified ID token payload. Returns null if the code is invalid or Google
- * sign-in is not configured.
- */
 export const verifyGoogleAuthCode = async (
     code: string,
 ): Promise<TokenPayload | null> => {

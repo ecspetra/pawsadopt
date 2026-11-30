@@ -18,10 +18,6 @@ interface FileDropzoneProps extends Omit<ComponentProps<'input'>, 'type'> {
     error?: string
 }
 
-/**
- * Ref for the preview <img>: points it at a short-lived object URL for the
- * file and revokes the URL when the file changes or the image unmounts
- */
 const useImagePreviewRef = (file: File | undefined) =>
     useCallback(
         (image: HTMLImageElement | null) => {
@@ -53,7 +49,6 @@ const FileDropzone = ({
         else if (ref) ref.current = node
     }
 
-    // The input is uncontrolled (react-hook-form), so changes go through its files and a change event
     const setFiles = (files: FileList) => {
         const input = inputRef.current
         if (!input) return
@@ -84,7 +79,15 @@ const FileDropzone = ({
             <div className="relative">
                 <label
                     onDragOver={handleDragOver}
-                    onDragLeave={() => setIsDragging(false)}
+                    onDragLeave={(event) => {
+                        if (
+                            event.relatedTarget instanceof Node &&
+                            event.currentTarget.contains(event.relatedTarget)
+                        ) {
+                            return
+                        }
+                        setIsDragging(false)
+                    }}
                     onDrop={handleDrop}
                     className={cn(
                         'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-4 py-6 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neutral-900 has-aria-invalid:border-red',

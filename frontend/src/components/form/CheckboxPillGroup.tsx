@@ -1,31 +1,19 @@
-import type { UseFormRegisterReturn } from 'react-hook-form'
-import CheckboxPill from './CheckboxPill.tsx'
+import type { ReactNode } from 'react'
 import FormFieldset from './FormFieldset.tsx'
 
 interface CheckboxPillGroupProps {
     legend: string
-    options: readonly string[]
-    /** One registration shared by every checkbox makes react-hook-form collect the checked values into an array */
-    registration: UseFormRegisterReturn
     error?: string
+    children: ReactNode
 }
 
 const CheckboxPillGroup = ({
     legend,
-    options,
-    registration,
     error,
+    children,
 }: CheckboxPillGroupProps) => (
     <FormFieldset legend={legend} error={error}>
-        <div className="flex flex-wrap gap-2">
-            {options.map((option) => (
-                <CheckboxPill
-                    key={option}
-                    label={option}
-                    inputProps={{ value: option, ...registration }}
-                />
-            ))}
-        </div>
+        <div className="flex flex-wrap gap-2">{children}</div>
     </FormFieldset>
 )
 

@@ -11,7 +11,6 @@ import {
     getAllAdoptionRequestsQuery,
 } from '../validators/adoptionRequests.ts'
 
-/** The current user's own adoption requests (mounted at `/adoptionRequests`). */
 const router = express.Router()
 
 router.use(requireAuth)

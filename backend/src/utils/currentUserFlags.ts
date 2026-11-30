@@ -1,6 +1,5 @@
 import type { Prisma } from '../generated/prisma/client.ts'
 
-/** Includes the current user's favorite/adoption list entries of an animal (at most one each). */
 export const currentUserListsInclude = (userId: string) =>
     ({
         favoriteList: { where: { userId }, select: { id: true } },
@@ -20,7 +19,6 @@ export const getCurrentUserFlags = ({
     isInAdoptionListForCurrentUser: adoptionList.length > 0,
 })
 
-/** Replaces the included list entries with the `isIn...ForCurrentUser` flags. */
 export const withCurrentUserFlags = <T extends CurrentUserLists>({
     favoriteList,
     adoptionList,

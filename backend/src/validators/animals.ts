@@ -13,7 +13,14 @@ import {
     SORT_DIRECTIONS,
 } from '../constants.ts'
 import { TMP_UPLOADS_URL_PREFIX } from '../utils/uploads.ts'
-import { date, listParam, paginationShape, required } from './helpers.ts'
+import {
+    date,
+    listParam,
+    paginationShape,
+    price,
+    required,
+    searchText,
+} from './helpers.ts'
 
 export const addAnimalSchema = z.object({
     name: required,
@@ -23,10 +30,7 @@ export const addAnimalSchema = z.object({
     sex: z.enum(ANIMAL_SEXES),
     color: required,
     location: z.enum(ADOPTION_LOCATIONS),
-    price: z
-        .number({ error: 'Enter a price' })
-        .int('Must be a whole number')
-        .min(0, 'Cannot be negative'),
+    price,
     preferableFood: z
         .array(z.string().trim().min(1))
         .min(1, 'Add at least one food item'),
@@ -50,23 +54,12 @@ export const updateAnimalSchema = addAnimalSchema
     .partial()
 
 export const getAllAnimalsQuery = z.object({
-    name: z.string().trim().min(1).optional(),
+    name: searchText,
     status: listParam(z.enum(ADOPTION_STATUS)),
     type: listParam(z.enum(ANIMAL_TYPES)),
     sex: listParam(z.enum(ANIMAL_SEXES)),
     location: listParam(z.enum(ADOPTION_LOCATIONS)),
-    price: listParam(
-        z
-            .string()
-            .min(1)
-            .transform(Number)
-            .pipe(
-                z
-                    .number({ error: 'Enter a price' })
-                    .int('Must be a whole number')
-                    .min(0, 'Cannot be negative'),
-            ),
-    ),
+    price: listParam(z.string().min(1).transform(Number).pipe(price)),
     friendlyWithAnimals: listParam(z.enum(ANIMAL_TYPES)),
     friendlyWithGroups: listParam(z.enum(FRIENDLY_GROUPS)),
     isNeuteredOrSprayed: z.stringbool().optional(),

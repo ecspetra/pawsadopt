@@ -12,7 +12,6 @@ const AdoptionApplication = ({ animal }: { animal: AnimalWithUserState }) => {
     const mutation = useCreateAdoptionRequest(animal.id)
     const navigate = useNavigate()
 
-    // The API accepts one application per animal and user
     if (animal.isInAdoptionListForCurrentUser) {
         return (
             <StatusScreen
@@ -33,7 +32,7 @@ const AdoptionApplication = ({ animal }: { animal: AnimalWithUserState }) => {
         <div className="mx-auto w-full max-w-xl">
             <Link
                 to={`/animals/${animal.id}`}
-                className="mb-12 inline-block text-sm font-medium"
+                className="mb-8 inline-block text-sm font-medium sm:mb-12"
             >
                 ← Back to animal
             </Link>

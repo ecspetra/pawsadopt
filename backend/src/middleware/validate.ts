@@ -13,10 +13,6 @@ type ValidatedHandler<TSource extends Source, TData> = RequestHandler<
     Record<TSource, TData>
 >
 
-/**
- * Parses `req[source]` with `schema` and stores the result in
- * `res.locals[source]`, or responds 400 with the validation issues.
- */
 const validate =
     <TSource extends Source, TSchema extends ZodType>(
         source: TSource,

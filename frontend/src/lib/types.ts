@@ -6,7 +6,6 @@ import type {
     FriendlyGroup,
 } from './constants.ts'
 
-/** GET /auth/me */
 export interface AuthUser {
     id: string
     firstName: string
@@ -16,7 +15,6 @@ export interface AuthUser {
     imgSrc: string
     createdAt: string
     hasPassword: boolean
-    /** New email waiting to be confirmed from its inbox, if any */
     pendingEmail: string | null
 }
 
@@ -47,7 +45,6 @@ export interface Animal {
     updatedAt: string
 }
 
-/** Animal as returned by endpoints that know the current user: animal list, details and favorites */
 export interface AnimalWithUserState extends Animal {
     isInFavoriteListForCurrentUser: boolean
     isInAdoptionListForCurrentUser: boolean

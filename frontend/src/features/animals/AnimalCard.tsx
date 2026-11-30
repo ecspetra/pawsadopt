@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Link } from 'react-router'
 import { formatAge } from '../../lib/format.ts'
 import type { AnimalWithUserState } from '../../lib/types.ts'
+import Card from '../../components/ui/Card.tsx'
 import Title from '../../components/ui/Title.tsx'
 import AnimalStatusBadge from './AnimalStatusBadge.tsx'
 import AnimalLocation from './AnimalLocation.tsx'
@@ -9,7 +10,7 @@ import FavoriteButton from './FavoriteButton.tsx'
 import ApplyToAdoptLink from './ApplyToAdoptLink.tsx'
 
 const AnimalCard = ({ animal }: { animal: AnimalWithUserState }) => (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white">
+    <Card className="relative flex h-full flex-col overflow-hidden">
         <img
             src={animal.imgSrc}
             alt=""
@@ -28,7 +29,6 @@ const AnimalCard = ({ animal }: { animal: AnimalWithUserState }) => (
         <div className="flex grow flex-col gap-4 p-4">
             <div className="flex items-start justify-between gap-2">
                 <Title titleVariant="h3">
-                    {/* Stretched over the whole card; the buttons sit above it */}
                     <Link
                         to={`/animals/${animal.id}`}
                         className="after:absolute after:inset-0"
@@ -47,7 +47,7 @@ const AnimalCard = ({ animal }: { animal: AnimalWithUserState }) => (
                 className="relative z-10 mt-auto"
             />
         </div>
-    </div>
+    </Card>
 )
 
 export default memo(AnimalCard)

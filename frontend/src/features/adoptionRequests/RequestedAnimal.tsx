@@ -1,7 +1,7 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCalendar } from '@fortawesome/free-regular-svg-icons'
 import type { AdoptionRequest } from '../../lib/types.ts'
 import { formatDate } from '../../lib/format.ts'
+import IconText from '../../components/ui/IconText.tsx'
 import Title from '../../components/ui/Title.tsx'
 import AnimalMeta from '../animals/AnimalMeta.tsx'
 import AdoptionRequestStatusBadge from './AdoptionRequestStatusBadge.tsx'
@@ -27,10 +27,9 @@ const RequestedAnimal = ({ request }: { request: AdoptionRequest }) => {
                     animal={animal}
                     className="text-sm text-neutral-600"
                 />
-                <p className="flex items-center gap-1 text-neutral-500">
-                    <FontAwesomeIcon icon={faCalendar} />
+                <IconText icon={faCalendar} className="text-neutral-500">
                     Requested {formatDate(createdAt)}
-                </p>
+                </IconText>
             </div>
         </div>
     )

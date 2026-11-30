@@ -21,7 +21,6 @@ const prisma = new PrismaClient({
             : ['error'],
 })
 
-/** Seeded animals are attributed to this user if it exists (override with SEED_CREATOR_ID). */
 const DEFAULT_CREATOR_ID = '6c8d9335-0d9d-47bc-a21e-cd52e540868a'
 
 type SeedAnimal = Omit<

@@ -2,7 +2,6 @@ export interface FilterChip<T> {
     id: string
     label: string
     description: string
-    /** The applied filters with this chip removed */
     without: T
 }
 
@@ -13,7 +12,6 @@ interface ChipSource<T> {
 
 const isString = (value: unknown): value is string => typeof value === 'string'
 
-/** One chip per selected value of each multi-value filter */
 export const getListFilterChips = <T extends object>(
     applied: T,
     filters: readonly ChipSource<T>[],
@@ -33,7 +31,6 @@ export const getListFilterChips = <T extends object>(
         }))
     })
 
-/** One chip per enabled on/off filter */
 export const getToggleFilterChips = <T extends object>(
     applied: T,
     filters: readonly ChipSource<T>[],

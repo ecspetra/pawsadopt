@@ -8,9 +8,9 @@ import {
 } from '../utils/currentUserFlags.ts'
 import { HttpError } from '../utils/httpError.ts'
 import {
-    isPrismaError,
     PrismaErrorCode,
     rethrowNotFound,
+    rethrowPrismaError,
 } from '../utils/prismaErrors.ts'
 import { sendSuccess } from '../utils/response.ts'
 import type { AddFavoriteInput } from '../validators/favorites.ts'
@@ -32,7 +32,6 @@ export const getFavorite: RequestHandler = async (req, res) => {
     sendSuccess(res, { favorite })
 }
 
-/** Idempotent: adding an animal that is already a favorite returns the existing entry. */
 export const addFavorite: BodyHandler<AddFavoriteInput> = async (req, res) => {
     const userId = getAuthUser(req).id
     const animalId = res.locals.body.id
@@ -44,14 +43,12 @@ export const addFavorite: BodyHandler<AddFavoriteInput> = async (req, res) => {
             update: {},
             select: { id: true, userId: true, animalId: true },
         })
-        .catch((error: unknown) => {
-            throw isPrismaError(
-                error,
-                PrismaErrorCode.ForeignKeyConstraintFailed,
-            )
-                ? new HttpError(404, 'Animal not found')
-                : error
-        })
+        .catch(
+            rethrowPrismaError({
+                [PrismaErrorCode.ForeignKeyConstraintFailed]: () =>
+                    new HttpError(404, 'Animal not found'),
+            }),
+        )
 
     sendSuccess(res, { animal: favorite })
 }

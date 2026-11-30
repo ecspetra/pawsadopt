@@ -16,8 +16,6 @@ export const ADOPTION_LOCATIONS = [
     'Oakwood Animal Rescue',
 ] as const
 
-export type AdoptionLocation = (typeof ADOPTION_LOCATIONS)[number]
-
 export const ANIMAL_TYPES = [
     'Cat',
     'Dog',
@@ -65,9 +63,17 @@ export const ANIMAL_SORT_OPTIONS = [
     'priceDesc',
 ] as const
 
-export type AgeGroup = (typeof AGE_GROUPS)[number]
-export type SizeGroup = (typeof SIZE_GROUPS)[number]
 export type AnimalSortOption = (typeof ANIMAL_SORT_OPTIONS)[number]
+
+export const ANIMAL_SORT_FIELDS = [
+    'name',
+    'type',
+    'status',
+    'price',
+    'dateOfIntake',
+    'location',
+] as const
+export const SORT_DIRECTIONS = ['asc', 'desc'] as const
 
 export const ADOPTION_REQUESTS_SORT_OPTIONS = ['newest', 'oldest'] as const
 export type AdoptionRequestsSortOption =
@@ -81,5 +87,4 @@ export const ADOPTION_REQUESTS_PER_PAGE = 6
 
 export const DEFAULT_ANIMAL_STATUS_FILTER: AdoptionStatus[] = ['Available']
 
-/** How long short confirmations such as "Link copied" stay visible */
 export const FEEDBACK_MESSAGE_DURATION = 2000

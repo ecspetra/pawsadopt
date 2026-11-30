@@ -1,7 +1,6 @@
 import { prisma } from '../config/db.ts'
 import type { AuthTokenPayload } from './authToken.ts'
 
-/** Revokes a single session token (e.g. on logout) until it would expire anyway. Idempotent. */
 export const revokeAuthToken = async ({
     jti,
     exp,
@@ -20,7 +19,6 @@ export const isAuthTokenRevoked = async (jti: string): Promise<boolean> => {
     return revoked !== null
 }
 
-/** Deletes revoked session tokens and one-time tokens past their expiry; returns the row count. */
 export const deleteExpiredAuthRecords = async (): Promise<number> => {
     const where = { expiresAt: { lt: new Date() } }
 

@@ -1,13 +1,10 @@
-import { useFormContext } from 'react-hook-form'
 import type { AddAnimalInput } from '../../../lib/validation.ts'
 import FormSection from '../../../components/form/FormSection.tsx'
 import TextAreaField from '../../../components/form/TextAreaField.tsx'
+import { useFormFields } from '../../../components/form/useFormFields.ts'
 
 const DescriptionSection = () => {
-    const {
-        register,
-        formState: { errors },
-    } = useFormContext<AddAnimalInput>()
+    const field = useFormFields<AddAnimalInput>()
 
     return (
         <FormSection
@@ -17,8 +14,7 @@ const DescriptionSection = () => {
             <TextAreaField
                 rows={6}
                 aria-label="Description"
-                error={errors.description?.message}
-                {...register('description')}
+                {...field('description')}
             />
         </FormSection>
     )

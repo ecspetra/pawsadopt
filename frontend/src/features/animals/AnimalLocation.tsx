@@ -1,6 +1,5 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-regular-svg-icons'
-import { cn } from '../../lib/cn.ts'
+import IconText from '../../components/ui/IconText.tsx'
 
 interface AnimalLocationProps {
     location: string
@@ -8,10 +7,13 @@ interface AnimalLocationProps {
 }
 
 const AnimalLocation = ({ location, className }: AnimalLocationProps) => (
-    <p className={cn('flex items-center gap-1', className)}>
-        <FontAwesomeIcon icon={faHouse} className="text-[0.75em]" />
+    <IconText
+        icon={faHouse}
+        iconClassName="text-[0.75em]"
+        className={className}
+    >
         <span className="truncate">{location}</span>
-    </p>
+    </IconText>
 )
 
 export default AnimalLocation

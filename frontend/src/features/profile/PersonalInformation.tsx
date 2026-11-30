@@ -7,6 +7,7 @@ import {
 } from '@fortawesome/free-regular-svg-icons'
 import type { AuthUser } from '../../lib/types.ts'
 import { useModal } from '../../lib/modal.ts'
+import Card from '../../components/ui/Card.tsx'
 import Title from '../../components/ui/Title.tsx'
 import Button from '../../components/ui/Button.tsx'
 import EditProfileForm from './EditProfileForm.tsx'
@@ -35,7 +36,7 @@ const PersonalInformation = ({ user }: { user: AuthUser }) => {
         })
 
     return (
-        <div className="mb-12 grid grid-cols-1 gap-6 rounded-3xl border border-neutral-200 bg-white p-8 sm:grid-cols-2">
+        <Card className="mb-8 grid grid-cols-1 gap-6 p-6 sm:mb-12 sm:grid-cols-2 sm:p-8">
             <div className="mb-2 flex flex-col gap-1">
                 <Title titleVariant="h2">Personal Information</Title>
                 <p className="text-neutral-500">
@@ -68,7 +69,7 @@ const PersonalInformation = ({ user }: { user: AuthUser }) => {
                     your email.
                 </p>
             )}
-        </div>
+        </Card>
     )
 }
 

@@ -49,11 +49,10 @@ body {
     background-color: white;
 }
 
-/* App shell: header, main stretching to fill the screen, footer */
 #root {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 body:has(dialog[open]) {
@@ -144,13 +143,10 @@ body:has(dialog[open]) {
     }
 }
 
-/* Side padding that lines full-width content up with the centered page container (max-w-6xl + px-4).
-   Percentages resolve against the parent, so this is for elements whose parent spans the viewport */
 @utility px-page {
     padding-inline: max(1rem, calc((100% - 70rem) / 2));
 }
 
-/* Same for a w-screen element breaking out of a narrower parent */
 @utility px-page-bleed {
     padding-inline: max(1rem, calc((100vw - 70rem) / 2));
 }

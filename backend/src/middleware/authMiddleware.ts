@@ -14,7 +14,6 @@ const NOT_AUTHENTICATED = 'Not authenticated'
 
 export const notAuthenticatedError = () => new HttpError(401, NOT_AUTHENTICATED)
 
-/** Tokens issued before the last password change are no longer valid. */
 const isIssuedBefore = (payload: AuthTokenPayload, date: Date | null) =>
     date !== null && payload.iat < Math.floor(date.getTime() / 1000)
 
@@ -42,7 +41,6 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     next()
 }
 
-/** Must run after `requireAuth`. */
 export const requireAdmin: RequestHandler = (req, _res, next) => {
     if (!getAuthUser(req).isAdmin) {
         throw new HttpError(403, 'Admin access required')
@@ -50,7 +48,6 @@ export const requireAdmin: RequestHandler = (req, _res, next) => {
     next()
 }
 
-/** The authenticated user; only valid on routes guarded by `requireAuth`. */
 export const getAuthUser = (req: Request): AuthUser => {
     if (!req.user) {
         throw new Error('getAuthUser() used on a route without requireAuth')

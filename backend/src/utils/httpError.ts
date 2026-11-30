@@ -3,11 +3,6 @@ export interface ApiIssue {
     message: string
 }
 
-/**
- * An error with a status code and a message that are safe to send to the client.
- * Throw it from any handler; the central error handler turns it into
- * `{ error: message, issues? }`.
- */
 export class HttpError extends Error {
     readonly status: number
     readonly issues: ApiIssue[] | undefined

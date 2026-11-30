@@ -6,6 +6,7 @@ import {
     notAuthenticatedError,
 } from '../middleware/authMiddleware.ts'
 import type { BodyHandler } from '../types/http.ts'
+import { emailTakenError } from '../utils/accountErrors.ts'
 import {
     clearAuthCookie,
     issueAuthToken,
@@ -25,7 +26,7 @@ import {
     hashPassword,
     verifyPassword,
 } from '../utils/password.ts'
-import { isPrismaError, PrismaErrorCode } from '../utils/prismaErrors.ts'
+import { PrismaErrorCode, rethrowPrismaError } from '../utils/prismaErrors.ts'
 import { sendSuccess } from '../utils/response.ts'
 import { revokeAuthToken } from '../utils/sessions.ts'
 import {
@@ -49,14 +50,12 @@ import { normalizeEmail } from '../validators/helpers.ts'
 const RESET_TOKEN_TTL_MINUTES = 30
 const RESET_TOKEN_TTL_MS = RESET_TOKEN_TTL_MINUTES * 60 * 1000
 
-/** Fields returned after logging in. */
 const sessionUserSelect = {
     id: true,
     email: true,
     isAdmin: true,
 } satisfies Prisma.UserSelect
 
-/** Fields returned after creating or changing an account. */
 const accountUserSelect = {
     id: true,
     firstName: true,
@@ -65,22 +64,13 @@ const accountUserSelect = {
     isAdmin: true,
 } satisfies Prisma.UserSelect
 
-const emailTakenError = () =>
-    new HttpError(400, 'User already exists', [
-        { path: 'email', message: 'This email is already registered' },
-    ])
-
 const invalidResetLinkError = () =>
     new HttpError(400, 'Reset link is invalid or expired')
 
-/** For `.catch()` on user writes: maps a duplicate email to the same error as signup. */
-const rethrowEmailTaken = (error: unknown): never => {
-    throw isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)
-        ? emailTakenError()
-        : error
-}
+const rethrowEmailTaken = rethrowPrismaError({
+    [PrismaErrorCode.UniqueConstraintFailed]: emailTakenError,
+})
 
-/** Replaces the user's reset tokens with a new one; only its hash is stored. */
 const createPasswordResetToken = async (userId: string): Promise<string> => {
     const { token, tokenHash } = createOneTimeToken()
 
@@ -117,7 +107,6 @@ export const googleLogin: BodyHandler<GoogleLoginInput> = async (_req, res) => {
 
     const email = normalizeEmail(payload.email)
 
-    // An account stays linked to its Google identity even after its email changes.
     const linkedUser = await prisma.user.findUnique({
         where: { googleId: payload.sub },
         select: sessionUserSelect,
@@ -184,14 +173,13 @@ export const login: BodyHandler<LoginInput> = async (_req, res) => {
         throw new HttpError(401, 'Invalid email or password')
     }
 
-    issueAuthToken(res, user.id)
+    const { password: _password, ...sessionUser } = user
 
-    sendSuccess(res, {
-        user: { id: user.id, email: user.email, isAdmin: user.isAdmin },
-    })
+    issueAuthToken(res, sessionUser.id)
+
+    sendSuccess(res, { user: sessionUser })
 }
 
-/** Clears the cookie and revokes the session token, so a copy of it stops working too. */
 export const logout: RequestHandler = async (req, res) => {
     clearAuthCookie(res)
 
@@ -219,7 +207,6 @@ export const forgotPassword: BodyHandler<ForgotPasswordInput> = async (
         )
     }
 
-    // Same response either way, so the endpoint doesn't reveal registered emails.
     sendSuccess(res)
 }
 
@@ -240,7 +227,6 @@ export const resetPassword: BodyHandler<ResetPasswordInput> = async (
     const password = await hashPassword(newPassword)
 
     await prisma.$transaction(async (tx) => {
-        // Consuming the token first makes it single-use under concurrent requests.
         const { count } = await tx.passwordResetToken.deleteMany({
             where: { id: resetToken.id },
         })
@@ -329,7 +315,6 @@ export const updatePassword: BodyHandler<UpdatePasswordInput> = async (
         select: { firstName: true, lastName: true, email: true },
     })
 
-    // The change revokes all other sessions; re-issue the token for this one.
     issueAuthToken(res, userId)
 
     sendSuccess(res, { user: updatedUser })

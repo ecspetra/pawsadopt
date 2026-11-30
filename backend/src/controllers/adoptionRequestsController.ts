@@ -8,6 +8,7 @@ import {
 import { getAuthUser } from '../middleware/authMiddleware.ts'
 import type { BodyHandler, QueryHandler } from '../types/http.ts'
 import { toPagination, toSkipTake } from '../utils/pagination.ts'
+import { containsText, inList } from '../utils/queryFilters.ts'
 import { rethrowNotFound } from '../utils/prismaErrors.ts'
 import { sendSuccess } from '../utils/response.ts'
 import type {
@@ -53,7 +54,6 @@ const adoptionRequestSelect = {
     animal: true,
 } satisfies Prisma.AdoptionListItemSelect
 
-/** Applicants may only change their own requests, and only while still pending. */
 const ownPendingRequest = (requestId: string, userId: string) =>
     ({
         id: requestId,
@@ -72,11 +72,11 @@ const findAdoptionRequests = async (
 
     const where: Prisma.AdoptionListItemWhereInput = {
         ...scope,
-        ...(status && { status: { in: status } }),
+        status: inList(status),
         animal: {
-            ...(name && { name: { contains: name, mode: 'insensitive' } }),
-            ...(type && { type: { in: type } }),
-            ...(location && { location: { in: location } }),
+            name: containsText(name),
+            type: inList(type),
+            location: inList(location),
         },
     }
 
@@ -118,7 +118,10 @@ export const answerAdoptionRequest: BodyHandler<
 
     const adoptionRequest = await prisma.adoptionListItem
         .update({
-            where: { id: req.params.requestId },
+            where: {
+                id: req.params.requestId,
+                status: AdoptionRequestStatus.Pending,
+            },
             data: {
                 status,
                 reviewNote,
@@ -127,7 +130,9 @@ export const answerAdoptionRequest: BodyHandler<
             },
             select: { status: true, reviewNote: true },
         })
-        .catch(rethrowNotFound('Adoption request not found'))
+        .catch(
+            rethrowNotFound('Adoption request not found or already answered'),
+        )
 
     sendSuccess(res, adoptionRequest)
 }

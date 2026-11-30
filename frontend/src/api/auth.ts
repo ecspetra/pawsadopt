@@ -40,7 +40,6 @@ export const currentUserQueryOptions = queryOptions({
             )
             return data.user
         } catch (error) {
-            // Signed out is a valid state, not an error
             if (isApiErrorWithStatus(error, 401)) return null
             throw error
         }
@@ -50,7 +49,6 @@ export const currentUserQueryOptions = queryOptions({
 
 export const useCurrentUser = () => useQuery(currentUserQueryOptions)
 
-/** Drops every cached query of the previous user and marks the session as signed out */
 export const clearSession = (queryClient: QueryClient) => {
     queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== authKeys.all[0],
@@ -58,38 +56,39 @@ export const clearSession = (queryClient: QueryClient) => {
     queryClient.setQueryData(authKeys.me, null)
 }
 
-const useRefreshCurrentUser = () => {
+const useCurrentUserMutation = <TVariables = void, TData = unknown>(
+    mutationFn: (variables: TVariables) => Promise<TData>,
+) => {
     const queryClient = useQueryClient()
 
-    return () => queryClient.invalidateQueries({ queryKey: authKeys.me })
-}
-
-export const useLogin = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
-
     return useMutation({
-        mutationFn: (values: LoginInput) => apiPost('/auth/login', values),
-        onSuccess: refreshCurrentUser,
+        mutationFn,
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: authKeys.me }),
     })
 }
 
-export const useGoogleLogin = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
+const useClearSessionMutation = (mutationFn: () => Promise<unknown>) => {
+    const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (code: string) => apiPost('/auth/google', { code }),
-        onSuccess: refreshCurrentUser,
+        mutationFn,
+        onSuccess: () => clearSession(queryClient),
     })
 }
 
-export const useSignup = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
+export const useLogin = () =>
+    useCurrentUserMutation((values: LoginInput) =>
+        apiPost('/auth/login', values),
+    )
 
-    return useMutation({
-        mutationFn: (values: SignupInput) => apiPost('/auth/signup', values),
-        onSuccess: refreshCurrentUser,
-    })
-}
+export const useGoogleLogin = () =>
+    useCurrentUserMutation((code: string) => apiPost('/auth/google', { code }))
+
+export const useSignup = () =>
+    useCurrentUserMutation((values: SignupInput) =>
+        apiPost('/auth/signup', values),
+    )
 
 export const useForgotPassword = () =>
     useMutation({
@@ -103,31 +102,17 @@ export const useResetPassword = () =>
             apiPost('/auth/resetPassword', values),
     })
 
-const useClearSessionOnSuccess = (mutationFn: () => Promise<unknown>) => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn,
-        onSuccess: () => clearSession(queryClient),
-    })
-}
-
 export const useLogout = () =>
-    useClearSessionOnSuccess(() => apiPost('/auth/logout', {}))
+    useClearSessionMutation(() => apiPost('/auth/logout', {}))
 
 export const useDeleteAccount = () =>
-    useClearSessionOnSuccess(() => apiDelete('/auth/me'))
+    useClearSessionMutation(() => apiDelete('/auth/me'))
 
 interface UpdateProfileVariables {
     values: EditProfileInput
     currentEmail: string
 }
 
-/**
- * Saves the name right away. A new email is only requested here: it takes
- * effect once confirmed from its inbox, so the pending address is returned.
- * The email request goes first, so a wrong password changes nothing.
- */
 const updateProfile = async ({
     values: { firstName, lastName, email, currentPassword },
     currentEmail,
@@ -147,49 +132,25 @@ const updateProfile = async ({
     return { pendingEmail }
 }
 
-export const useUpdateProfile = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
+export const useUpdateProfile = () => useCurrentUserMutation(updateProfile)
 
-    return useMutation({
-        mutationFn: updateProfile,
-        onSuccess: refreshCurrentUser,
+export const useConfirmEmailChange = () =>
+    useCurrentUserMutation(async (token: string) => {
+        const { data } = await apiPost<ApiResponse<{ email: string }>>(
+            '/auth/confirmEmail',
+            { token },
+        )
+        return data.email
     })
-}
 
-/** Applies an email change from the emailed link; works signed in or not */
-export const useConfirmEmailChange = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
-
-    return useMutation({
-        mutationFn: async (token: string) => {
-            const { data } = await apiPost<ApiResponse<{ email: string }>>(
-                '/auth/confirmEmail',
-                { token },
-            )
-            return data.email
-        },
-        onSuccess: refreshCurrentUser,
-    })
-}
-
-export const useUpdatePassword = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
-
-    return useMutation({
-        mutationFn: ({ currentPassword, newPassword }: UpdatePasswordInput) =>
+export const useUpdatePassword = () =>
+    useCurrentUserMutation(
+        ({ currentPassword, newPassword }: UpdatePasswordInput) =>
             apiPatch('/auth/me/password', { currentPassword, newPassword }),
-        onSuccess: refreshCurrentUser,
-    })
-}
+    )
 
-export const useUpdateProfileImage = () => {
-    const refreshCurrentUser = useRefreshCurrentUser()
-
-    return useMutation({
-        mutationFn: async (file: File) => {
-            const imgSrc = await uploadImage(file)
-            await apiPatch('/auth/me/profileImage', { imgSrc })
-        },
-        onSuccess: refreshCurrentUser,
+export const useUpdateProfileImage = () =>
+    useCurrentUserMutation(async (file: File) => {
+        const imgSrc = await uploadImage(file)
+        await apiPatch('/auth/me/profileImage', { imgSrc })
     })
-}

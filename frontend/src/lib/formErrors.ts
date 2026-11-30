@@ -8,7 +8,6 @@ import { ApiError } from '../api/client.ts'
 
 const FIX_FIELDS_MESSAGE = 'Please fix the highlighted fields'
 
-/** Maps API validation issues onto the form's fields; anything else is shown as a form-level error */
 export const setServerErrors = <T extends FieldValues>(
     error: Error,
     setError: UseFormSetError<T>,

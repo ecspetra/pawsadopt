@@ -16,14 +16,24 @@ export const isPrismaError = (
 ): error is Prisma.PrismaClientKnownRequestError =>
     error instanceof Prisma.PrismaClientKnownRequestError && error.code === code
 
-/**
- * For `.catch()` on an update/delete: turns "record not found" into a 404
- * with the given message and rethrows anything else.
- */
-export const rethrowNotFound =
-    (message: string) =>
+type PrismaErrorMap = Partial<Record<PrismaErrorCode, () => Error>>
+
+const isPrismaErrorCode = (code: string): code is PrismaErrorCode =>
+    Object.values<string>(PrismaErrorCode).includes(code)
+
+export const rethrowPrismaError =
+    (errors: PrismaErrorMap) =>
     (error: unknown): never => {
-        throw isPrismaError(error, PrismaErrorCode.RecordNotFound)
-            ? new HttpError(404, message)
-            : error
+        const toError =
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            isPrismaErrorCode(error.code)
+                ? errors[error.code]
+                : undefined
+
+        throw toError ? toError() : error
     }
+
+export const rethrowNotFound = (message: string) =>
+    rethrowPrismaError({
+        [PrismaErrorCode.RecordNotFound]: () => new HttpError(404, message),
+    })

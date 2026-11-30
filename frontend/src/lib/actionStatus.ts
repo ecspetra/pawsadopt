@@ -3,6 +3,7 @@ import {
     faEnvelopeCircleCheck,
     faHandsClapping,
 } from '@fortawesome/free-solid-svg-icons'
+import { isRecord } from './guards.ts'
 
 interface ActionStatusConfig {
     status: 'success' | 'error'
@@ -34,7 +35,6 @@ export type ActionStatusKey = keyof typeof ACTION_STATUSES
 
 export const ACTION_STATUS_PATH = '/action-status'
 
-/** Router state for ACTION_STATUS_PATH. Only a key is stored in history; the content stays in code */
 export const actionStatusState = (key: ActionStatusKey) => ({
     actionStatus: key,
 })
@@ -42,15 +42,9 @@ export const actionStatusState = (key: ActionStatusKey) => ({
 const isActionStatusKey = (value: unknown): value is ActionStatusKey =>
     typeof value === 'string' && Object.hasOwn(ACTION_STATUSES, value)
 
-/** Reads untrusted history state (it survives reloads and can come from anywhere) */
 export const getActionStatus = (
     state: unknown,
-): ActionStatusConfig | undefined => {
-    if (typeof state !== 'object' || state === null) return undefined
-    if (!('actionStatus' in state)) return undefined
-
-    const { actionStatus } = state
-    return isActionStatusKey(actionStatus)
-        ? ACTION_STATUSES[actionStatus]
+): ActionStatusConfig | undefined =>
+    isRecord(state) && isActionStatusKey(state.actionStatus)
+        ? ACTION_STATUSES[state.actionStatus]
         : undefined
-}

@@ -41,12 +41,14 @@ export interface AdminAdoptionRequestsParams {
     limit: number
 }
 
+const adoptionRequestsRoot = ['adoptionRequests'] as const
+
 export const adoptionRequestKeys = {
-    all: ['adoptionRequests'] as const,
+    all: adoptionRequestsRoot,
     mine: (params: MyAdoptionRequestsParams) =>
-        ['adoptionRequests', 'mine', params] as const,
+        [...adoptionRequestsRoot, 'mine', params] as const,
     admin: (params: AdminAdoptionRequestsParams) =>
-        ['adoptionRequests', 'admin', params] as const,
+        [...adoptionRequestsRoot, 'admin', params] as const,
 }
 
 export const myAdoptionRequestsQueryOptions = ({
@@ -87,10 +89,6 @@ export const adminAdoptionRequestsQueryOptions = (
         placeholderData: keepPreviousData,
     })
 
-/**
- * A request changes the applicant's lists, the admin statistics and the
- * "already applied" flag shown on animal lists, details and favorites
- */
 const invalidateAdoptionRequestData = (
     queryClient: QueryClient,
     refetchType?: InvalidateQueryFilters['refetchType'],
@@ -102,43 +100,37 @@ const invalidateAdoptionRequestData = (
         ),
     )
 
-export const useCreateAdoptionRequest = (animalId: string) => {
+const useAdoptionRequestMutation = <TVariables = void>(
+    mutationFn: (variables: TVariables) => Promise<unknown>,
+    refetchType?: InvalidateQueryFilters['refetchType'],
+) => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (values: AdoptionRequestInput) =>
+        mutationFn,
+        onSuccess: () =>
+            invalidateAdoptionRequestData(queryClient, refetchType),
+    })
+}
+
+export const useCreateAdoptionRequest = (animalId: string) =>
+    useAdoptionRequestMutation(
+        (values: AdoptionRequestInput) =>
             apiPost(`/animals/${animalId}/adoptionRequests`, values),
-        // The applicant is sent to another page right away: mark data stale instead of refetching the page being left
-        onSuccess: () => invalidateAdoptionRequestData(queryClient, 'none'),
-    })
-}
+        'none',
+    )
 
-export const useUpdateAdoptionRequest = (adoptionRequestId: string) => {
-    const queryClient = useQueryClient()
+export const useUpdateAdoptionRequest = (adoptionRequestId: string) =>
+    useAdoptionRequestMutation((values: AdoptionRequestInput) =>
+        apiPatch(`/adoptionRequests/me/${adoptionRequestId}`, values),
+    )
 
-    return useMutation({
-        mutationFn: (values: AdoptionRequestInput) =>
-            apiPatch(`/adoptionRequests/me/${adoptionRequestId}`, values),
-        onSuccess: () => invalidateAdoptionRequestData(queryClient),
-    })
-}
+export const useAnswerAdoptionRequest = (adoptionRequestId: string) =>
+    useAdoptionRequestMutation((values: AnswerAdoptionRequestInput) =>
+        apiPatch(`/admin/adoptionRequests/${adoptionRequestId}`, values),
+    )
 
-export const useAnswerAdoptionRequest = (adoptionRequestId: string) => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: (values: AnswerAdoptionRequestInput) =>
-            apiPatch(`/admin/adoptionRequests/${adoptionRequestId}`, values),
-        onSuccess: () => invalidateAdoptionRequestData(queryClient),
-    })
-}
-
-export const useDeleteAdoptionRequest = (adoptionRequestId: string) => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: () =>
-            apiDelete(`/adoptionRequests/me/${adoptionRequestId}`),
-        onSuccess: () => invalidateAdoptionRequestData(queryClient),
-    })
-}
+export const useDeleteAdoptionRequest = (adoptionRequestId: string) =>
+    useAdoptionRequestMutation(() =>
+        apiDelete(`/adoptionRequests/me/${adoptionRequestId}`),
+    )

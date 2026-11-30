@@ -14,7 +14,7 @@ const Profile = () => {
             <PageHeader
                 title="Profile"
                 description="Manage your personal information and track your adoption journey."
-                className="mb-12"
+                className="mb-8 sm:mb-12"
             />
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_2fr]">
                 <ProfileSummary user={currentUser} />

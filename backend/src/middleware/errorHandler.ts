@@ -7,9 +7,7 @@ import { isPrismaError, PrismaErrorCode } from '../utils/prismaErrors.ts'
 interface ErrorBody {
     error: string
     issues?: ApiIssue[]
-    /** Development only. */
     message?: string
-    /** Development only. */
     stack?: string
 }
 
@@ -18,10 +16,6 @@ interface ErrorResponse {
     body: ErrorBody
 }
 
-/**
- * Client errors raised by Express' own middleware (malformed JSON, payload
- * too large, ...) come with a 4xx status and a message that is safe to show.
- */
 const isExposedClientError = (
     error: unknown,
 ): error is Error & { status: number } =>
@@ -76,7 +70,6 @@ export const notFoundHandler: RequestHandler = (_req, res) => {
     res.status(404).json(body)
 }
 
-/** Central error handler: every error ends up as `{ error, issues? }` JSON. */
 export const errorHandler: ErrorRequestHandler = (
     error: unknown,
     _req,

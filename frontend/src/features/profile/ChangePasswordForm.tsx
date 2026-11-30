@@ -1,12 +1,8 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-    type UpdatePasswordInput,
-    updatePasswordSchema,
-} from '../../lib/validation.ts'
+import { updatePasswordSchema } from '../../lib/validation.ts'
 import { useModal } from '../../lib/modal.ts'
-import { setServerErrors } from '../../lib/formErrors.ts'
 import { useUpdatePassword } from '../../api/auth.ts'
+import { useZodForm } from '../../hooks/useZodForm.ts'
+import Form from '../../components/form/Form.tsx'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
@@ -15,63 +11,50 @@ import Button from '../../components/ui/Button.tsx'
 const ChangePasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
     const { closeModal } = useModal()
     const { mutate, isPending } = useUpdatePassword()
-    const {
-        register,
-        handleSubmit,
-        setError,
-        formState: { errors },
-    } = useForm<UpdatePasswordInput>({
-        resolver: zodResolver(updatePasswordSchema),
-        defaultValues: {
-            currentPassword: '',
-            newPassword: '',
-            confirmPassword: '',
+    const { field, handleSubmit, setServerError, formState } = useZodForm(
+        updatePasswordSchema,
+        {
+            defaultValues: {
+                currentPassword: '',
+                newPassword: '',
+                confirmPassword: '',
+            },
         },
-    })
+    )
 
-    const onSubmit = (values: UpdatePasswordInput) =>
-        mutate(values, {
-            onError: (error) =>
-                setServerErrors(error, setError, updatePasswordSchema),
-            onSuccess: closeModal,
-        })
+    const onSubmit = handleSubmit((values) =>
+        mutate(values, { onError: setServerError, onSuccess: closeModal }),
+    )
 
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="flex flex-col gap-4"
-        >
+        <Form onSubmit={onSubmit}>
             {hasPassword && (
                 <TextField
                     type="password"
                     label="Current password"
                     autoComplete="current-password"
-                    error={errors.currentPassword?.message}
-                    {...register('currentPassword')}
+                    {...field('currentPassword')}
                 />
             )}
             <TextField
                 type="password"
                 label="New password"
                 autoComplete="new-password"
-                error={errors.newPassword?.message}
-                {...register('newPassword')}
+                {...field('newPassword')}
             />
             <TextField
                 type="password"
                 label="Confirm new password"
                 autoComplete="new-password"
-                error={errors.confirmPassword?.message}
-                {...register('confirmPassword')}
+                {...field('confirmPassword')}
             />
-            <FormError errors={errors} />
+            <FormError errors={formState.errors} />
             <FormActions onCancel={closeModal}>
                 <Button type="submit" isLoading={isPending}>
                     {hasPassword ? 'Change password' : 'Set password'}
                 </Button>
             </FormActions>
-        </form>
+        </Form>
     )
 }
 

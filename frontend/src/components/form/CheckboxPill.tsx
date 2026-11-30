@@ -7,7 +7,6 @@ interface CheckboxPillProps {
     inputProps: ComponentProps<'input'>
 }
 
-/** A checkbox rendered as a toggleable pill */
 const CheckboxPill = ({ label, inputProps }: CheckboxPillProps) => (
     <label className="cursor-pointer">
         <input type="checkbox" className="peer sr-only" {...inputProps} />

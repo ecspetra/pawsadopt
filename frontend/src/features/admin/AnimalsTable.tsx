@@ -19,7 +19,6 @@ interface AnimalsTableProps {
     onSortingChange: OnChangeFn<SortingState>
 }
 
-/** Sorting is done by the API: the table only reports the requested order */
 const AnimalsTable = ({
     animals,
     sorting,
@@ -37,7 +36,7 @@ const AnimalsTable = ({
 
     return (
         <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left overflow-hidden box-border p-6">
+            <table className="w-full min-w-3xl text-left text-sm">
                 <thead className="bg-neutral-100">
                     {table.getHeaderGroups().map((headerGroup) => (
                         <tr key={headerGroup.id}>
@@ -54,7 +53,7 @@ const AnimalsTable = ({
                                                 ? ARIA_SORT[direction]
                                                 : undefined
                                         }
-                                        className="px-6 py-3 font-medium"
+                                        className="whitespace-nowrap px-6 py-3 font-medium"
                                     >
                                         {column.getCanSort() ? (
                                             <button

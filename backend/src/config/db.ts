@@ -7,7 +7,6 @@ export const prisma = new PrismaClient({
     log: env.isDevelopment ? ['query', 'error', 'warn'] : ['error'],
 })
 
-/** Opens the connection eagerly; failures are logged and Prisma retries on the next query. */
 export const connectDB = async (): Promise<void> => {
     try {
         await prisma.$connect()

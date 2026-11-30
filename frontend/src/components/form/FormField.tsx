@@ -1,30 +1,30 @@
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import FieldError from './FieldError.tsx'
+import { type FieldErrorProps, useFieldError } from './useFieldError.ts'
 
-interface FormFieldProps {
+export interface FieldProps {
     label?: string
     error?: string
-    errorId: string
-    className?: string
-    children: ReactNode
 }
 
-/** The label wraps the control; the error stays outside it so it isn't read as part of the field name */
-const FormField = ({
-    label,
-    error,
-    errorId,
-    className,
-    children,
-}: FormFieldProps) => (
-    <div className={cn('flex flex-col gap-1 text-sm', className)}>
-        <label className="flex flex-col gap-1">
-            {label && <span className="text-neutral-500">{label}</span>}
-            {children}
-        </label>
-        <FieldError id={errorId} message={error} />
-    </div>
-)
+interface FormFieldProps extends FieldProps {
+    className?: string
+    children: (controlProps: FieldErrorProps) => ReactNode
+}
+
+const FormField = ({ label, error, className, children }: FormFieldProps) => {
+    const { errorId, errorProps } = useFieldError(error)
+
+    return (
+        <div className={cn('flex flex-col gap-1 text-sm', className)}>
+            <label className="flex flex-col gap-1">
+                {label && <span className="text-neutral-500">{label}</span>}
+                {children(errorProps)}
+            </label>
+            <FieldError id={errorId} message={error} />
+        </div>
+    )
+}
 
 export default FormField

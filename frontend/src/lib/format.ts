@@ -1,10 +1,6 @@
-const plural = (count: number, word: string) =>
+export const plural = (count: number, word: string) =>
     `${count} ${count === 1 ? word : `${word}s`}`
 
-/**
- * Date-only fields (date of birth, date of intake) are stored as UTC midnight.
- * Reading them in local time would show the previous day west of UTC.
- */
 export const formatAge = (dateOfBirth: string) => {
     const birth = new Date(dateOfBirth)
     const now = new Date()
@@ -26,11 +22,9 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
     year: 'numeric',
 }
 
-/** For timestamps such as createdAt / updatedAt */
 export const formatDate = (date: string) =>
     new Date(date).toLocaleDateString('en-US', DATE_FORMAT)
 
-/** For date-only values, see formatAge */
 export const formatCalendarDate = (date: string) =>
     new Date(date).toLocaleDateString('en-US', {
         ...DATE_FORMAT,

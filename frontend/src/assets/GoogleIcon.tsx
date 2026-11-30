@@ -1,4 +1,3 @@
-/** Decorative: the button text names the action */
 const GoogleIcon = () => (
     <svg
         xmlns="http://www.w3.org/2000/svg"

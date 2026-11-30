@@ -17,7 +17,6 @@ const TagList = ({ items, variant = 'filled' }: TagListProps) =>
         <div className="flex flex-wrap gap-2">
             {items.map((item, index) => (
                 <span
-                    // Free-text items (e.g. foods) may repeat
                     key={`${item}-${index}`}
                     className={cn(
                         'rounded-full px-3 py-1 text-sm font-normal',

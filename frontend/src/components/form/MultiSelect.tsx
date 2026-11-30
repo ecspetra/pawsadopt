@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import {
     type FieldValues,
     type Path,
@@ -7,6 +7,8 @@ import {
 } from 'react-hook-form'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
+import { cn } from '../../lib/cn.ts'
+import { useDismiss } from '../../hooks/useDismiss.ts'
 import { inputClassName } from './inputStyles.ts'
 
 interface MultiSelectProps<T extends FieldValues> {
@@ -22,7 +24,6 @@ const getSelectionSummary = (selected: string[], placeholder: string) => {
     return `${selected.length} selected`
 }
 
-/** Dropdown of checkboxes bound to an array field of the surrounding react-hook-form */
 const MultiSelect = <T extends FieldValues>({
     name,
     label,
@@ -41,38 +42,12 @@ const MultiSelect = <T extends FieldValues>({
     const summaryId = useId()
     const panelId = useId()
 
-    useEffect(() => {
-        if (!isOpen) return
-
-        const handlePointerDown = (event: PointerEvent) => {
-            const root = rootRef.current
-            if (event.target instanceof Node && root?.contains(event.target)) {
-                return
-            }
-            setIsOpen(false)
+    useDismiss(rootRef, isOpen, () => {
+        setIsOpen(false)
+        if (rootRef.current?.contains(document.activeElement)) {
+            buttonRef.current?.focus()
         }
-
-        // Escape closes only the dropdown: canceling the key event keeps the
-        // dialog this is rendered in from closing (and discarding unapplied choices)
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return
-
-            event.preventDefault()
-            setIsOpen(false)
-            // The panel is about to be hidden: don't leave focus on a hidden checkbox
-            if (rootRef.current?.contains(document.activeElement)) {
-                buttonRef.current?.focus()
-            }
-        }
-
-        document.addEventListener('pointerdown', handlePointerDown)
-        document.addEventListener('keydown', handleKeyDown)
-
-        return () => {
-            document.removeEventListener('pointerdown', handlePointerDown)
-            document.removeEventListener('keydown', handleKeyDown)
-        }
-    }, [isOpen])
+    })
 
     const registration = register(name)
 
@@ -88,19 +63,28 @@ const MultiSelect = <T extends FieldValues>({
                 aria-controls={panelId}
                 aria-labelledby={`${labelId} ${summaryId}`}
                 onClick={() => setIsOpen((open) => !open)}
-                className={`${inputClassName} flex min-w-44 cursor-pointer items-center justify-between gap-3 text-left`}
+                className={cn(
+                    inputClassName,
+                    'flex min-w-44 cursor-pointer items-center justify-between gap-3 text-left',
+                )}
             >
                 <span id={summaryId} className="truncate">
                     {getSelectionSummary(selected, placeholder)}
                 </span>
                 <FontAwesomeIcon
                     icon={faChevronDown}
-                    className={`text-xs duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                    className={cn(
+                        'text-xs duration-300',
+                        isOpen && 'rotate-180',
+                    )}
                 />
             </button>
             <fieldset
                 id={panelId}
-                className={`absolute left-0 top-full z-10 mt-1 max-h-64 min-w-full overflow-y-auto rounded-xl border border-neutral-300 bg-white p-2 shadow-lg ${isOpen ? '' : 'hidden'}`}
+                className={cn(
+                    'absolute left-0 top-full z-10 mt-1 max-h-64 min-w-full overflow-y-auto rounded-xl border border-neutral-300 bg-white p-2 shadow-lg',
+                    !isOpen && 'hidden',
+                )}
             >
                 <legend className="sr-only">{label}</legend>
                 {options.map((option) => (

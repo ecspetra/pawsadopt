@@ -29,7 +29,7 @@ const Modal = ({ open, onClose, title, children }: ModalProps) => {
                 if (e.target === e.currentTarget) onClose()
             }}
             aria-labelledby={titleId}
-            className="m-auto w-full max-w-xl rounded-3xl p-0 backdrop:bg-black/50"
+            className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-3xl p-0 backdrop:bg-black/50"
         >
             <div className="flex flex-col gap-4 p-6">
                 <div className="flex items-start justify-between gap-4">

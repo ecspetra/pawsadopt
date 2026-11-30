@@ -17,7 +17,6 @@ export const shareAnimal = async ({
             if (error instanceof DOMException && error.name === 'AbortError') {
                 return 'cancelled'
             }
-            // Any other failure falls back to copying the link
         }
     }
 

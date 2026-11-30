@@ -19,7 +19,6 @@ const Animals = () => {
         animalsQueryOptions({
             filters: {
                 ...filters,
-                // Visitors see adoptable animals unless they pick statuses themselves
                 status: filters.status?.length
                     ? filters.status
                     : DEFAULT_ANIMAL_STATUS_FILTER,
@@ -48,7 +47,7 @@ const Animals = () => {
             </AsyncList>
             <Pagination
                 page={page}
-                totalPages={data?.pagination.totalPages ?? 1}
+                totalPages={data?.pagination.totalPages ?? 0}
                 onChange={setPage}
                 isNextDisabled={isPlaceholderData}
             />

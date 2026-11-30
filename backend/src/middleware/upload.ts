@@ -16,7 +16,6 @@ import {
     removeFile,
 } from '../utils/uploads.ts'
 
-/** Multipart field the client sends the image in. */
 const IMAGE_FIELD_NAME = 'imgSrc'
 const MAX_NON_FILE_FIELDS = 10
 
@@ -52,7 +51,6 @@ const storage = multer.diskStorage({
     },
 })
 
-/** Accepts a single image (by declared type) in the `imgSrc` field into the user's tmp folder. */
 export const imageUpload = multer({
     storage,
     limits: {
@@ -69,10 +67,6 @@ export const imageUpload = multer({
     },
 }).single(IMAGE_FIELD_NAME)
 
-/**
- * Checks the uploaded file's actual content (magic bytes), since the declared
- * MIME type is client-controlled. Fixes the extension when the two disagree.
- */
 export const verifyImageContent: RequestHandler = async (req, _res, next) => {
     const file = req.file
     if (!file) {

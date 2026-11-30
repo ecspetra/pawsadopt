@@ -20,7 +20,6 @@ interface ButtonContentProps extends ButtonIconProps {
     children?: ReactNode
 }
 
-/** Shared by Button and ButtonLink */
 const ButtonContent = ({
     icon,
     iconClassName,

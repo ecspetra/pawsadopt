@@ -15,7 +15,6 @@ type DurationUnit = keyof typeof SECONDS_PER_UNIT
 const isDurationUnit = (value: string): value is DurationUnit =>
     Object.hasOwn(SECONDS_PER_UNIT, value)
 
-/** Converts durations such as `90s`, `30m`, `12h`, `7d` or `2w` to seconds. */
 const toSeconds = (value: string): number | undefined => {
     const [, amount, unit] = /^(\d+)\s*([a-z])$/i.exec(value.trim()) ?? []
     const normalizedUnit = unit?.toLowerCase()
@@ -25,7 +24,6 @@ const toSeconds = (value: string): number | undefined => {
         : undefined
 }
 
-/** Treats `VAR=` (empty) the same as an unset variable. */
 const emptyToUndefined = (value: unknown) =>
     typeof value === 'string' && value.trim() === '' ? undefined : value
 
@@ -43,10 +41,8 @@ const durationInSeconds = (defaultValue: string) =>
                 .positive(),
         )
 
-/** Express' named subnets; see https://expressjs.com/en/guide/behind-proxies.html */
 const TRUST_PROXY_PRESETS = ['loopback', 'linklocal', 'uniquelocal']
 
-/** An IP address, a CIDR range (`10.0.0.0/8`) or one of the presets. */
 const isTrustedProxyEntry = (entry: string) => {
     if (TRUST_PROXY_PRESETS.includes(entry)) return true
 
@@ -61,12 +57,6 @@ const isTrustedProxyEntry = (entry: string) => {
 
 export type TrustProxySetting = false | number | string[]
 
-/**
- * Parses TRUST_PROXY into Express' `trust proxy` setting: `false` (default,
- * clients connect directly), the number of proxy hops in front of the app,
- * or a comma-separated list of trusted proxy IPs/CIDRs/presets.
- * `true` is rejected: it would let any client spoof its IP via X-Forwarded-For.
- */
 const toTrustProxySetting = (value: string): TrustProxySetting | undefined => {
     const normalized = value.trim().toLowerCase()
 
@@ -121,7 +111,6 @@ if (!parsed.success) {
 
 const { data } = parsed
 
-/** Validated configuration. Read settings from here, not from `process.env`. */
 export const env = {
     isProduction: data.NODE_ENV === 'production',
     isDevelopment: data.NODE_ENV === 'development',

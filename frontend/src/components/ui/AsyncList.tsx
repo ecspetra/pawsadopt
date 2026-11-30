@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import ErrorMessage from './ErrorMessage.tsx'
 import Loader from './Loader.tsx'
 
 interface AsyncListProps<T> {
@@ -17,15 +18,7 @@ const AsyncList = <T,>({
     children,
 }: AsyncListProps<T>) => {
     if (isPending) return <Loader variant="block" />
-
-    if (error) {
-        return (
-            <p role="alert" className="text-sm">
-                {error.message}
-            </p>
-        )
-    }
-
+    if (error) return <ErrorMessage>{error.message}</ErrorMessage>
     if (!items?.length) return <p className="text-sm">{emptyMessage}</p>
 
     return children(items)

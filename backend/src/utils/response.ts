@@ -5,7 +5,6 @@ export interface ApiSuccess<T> {
     data?: T
 }
 
-/** Sends `{ status: 'success', data }`; `data` is omitted from the JSON when undefined. */
 export const sendSuccess = <T>(
     res: Response,
     data?: T,

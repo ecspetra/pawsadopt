@@ -1,9 +1,9 @@
+import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import type { AdoptionRequest } from '../../lib/types.ts'
 import type { AnswerAdoptionRequestInput } from '../../lib/validation.ts'
 import { useModal } from '../../lib/modal.ts'
 import Button from '../../components/ui/Button.tsx'
 import AnswerAdoptionRequestForm from './AnswerAdoptionRequestForm.tsx'
-import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 
 const AdminRequestActions = ({ request }: { request: AdoptionRequest }) => {
     const { openModal } = useModal()

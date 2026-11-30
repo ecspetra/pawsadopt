@@ -3,13 +3,11 @@ import type { AddAnimalInput } from '../../../lib/validation.ts'
 import { IMAGE_MIME_TYPES } from '../../../lib/constants.ts'
 import FormSection from '../../../components/form/FormSection.tsx'
 import FileDropzone from '../../../components/form/FileDropzone.tsx'
+import { useFormFields } from '../../../components/form/useFormFields.ts'
 
 const PhotoSection = () => {
-    const {
-        register,
-        control,
-        formState: { errors },
-    } = useFormContext<AddAnimalInput>()
+    const field = useFormFields<AddAnimalInput>()
+    const { control } = useFormContext<AddAnimalInput>()
     const photo = useWatch({ control, name: 'imgSrc' })?.[0]
 
     return (
@@ -20,9 +18,8 @@ const PhotoSection = () => {
             <FileDropzone
                 accept={IMAGE_MIME_TYPES.join(',')}
                 aria-label="Photo"
-                error={errors.imgSrc?.message}
                 file={photo}
-                {...register('imgSrc')}
+                {...field('imgSrc')}
             />
         </FormSection>
     )

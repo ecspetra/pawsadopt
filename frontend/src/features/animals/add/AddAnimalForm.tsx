@@ -1,10 +1,7 @@
-import { FormProvider, useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-    type AddAnimalInput,
-    addAnimalSchema,
-} from '../../../lib/validation.ts'
-import { setServerErrors } from '../../../lib/formErrors.ts'
+import { FormProvider } from 'react-hook-form'
+import { addAnimalSchema } from '../../../lib/validation.ts'
+import { useZodForm } from '../../../hooks/useZodForm.ts'
+import Form from '../../../components/form/Form.tsx'
 import FormError from '../../../components/form/FormError.tsx'
 import Button from '../../../components/ui/Button.tsx'
 import { useAddAnimal } from './addAnimal.ts'
@@ -16,32 +13,21 @@ import HealthSection from './HealthSection.tsx'
 import DescriptionSection from './DescriptionSection.tsx'
 
 const AddAnimalForm = () => {
-    const form = useForm<AddAnimalInput>({
-        resolver: zodResolver(addAnimalSchema),
+    const form = useZodForm(addAnimalSchema, {
         defaultValues: addAnimalDefaultValues,
     })
-    const {
-        handleSubmit,
-        reset,
-        setError,
-        formState: { errors },
-    } = form
     const { mutate, isPending, isSuccess } = useAddAnimal()
 
-    const onSubmit = (values: AddAnimalInput) =>
+    const onSubmit = form.handleSubmit((values) =>
         mutate(values, {
-            onError: (error) =>
-                setServerErrors(error, setError, addAnimalSchema),
-            onSuccess: () => reset(),
-        })
+            onError: form.setServerError,
+            onSuccess: () => form.reset(),
+        }),
+    )
 
     return (
         <FormProvider {...form}>
-            <form
-                onSubmit={handleSubmit(onSubmit)}
-                noValidate
-                className="flex flex-col gap-6"
-            >
+            <Form onSubmit={onSubmit} className="gap-6">
                 <PhotoSection />
                 <BasicInfoSection />
                 <AdoptionSection />
@@ -55,7 +41,7 @@ const AddAnimalForm = () => {
                     >
                         Add animal
                     </Button>
-                    <FormError errors={errors} />
+                    <FormError errors={form.formState.errors} />
                     {isSuccess && (
                         <p
                             role="status"
@@ -65,7 +51,7 @@ const AddAnimalForm = () => {
                         </p>
                     )}
                 </div>
-            </form>
+            </Form>
         </FormProvider>
     )
 }

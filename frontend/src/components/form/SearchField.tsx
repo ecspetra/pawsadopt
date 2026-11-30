@@ -12,7 +12,6 @@ interface SearchFieldProps extends Omit<ComponentProps<'input'>, 'type'> {
     onClear: () => void
 }
 
-/** Labelled through aria-label; not wrapped in a <label> because it contains the clear button */
 const SearchField = ({
     error,
     className,

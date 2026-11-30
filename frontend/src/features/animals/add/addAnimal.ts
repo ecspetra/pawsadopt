@@ -17,7 +17,6 @@ const toAnimalPayload = (
         .filter(Boolean),
 })
 
-/** Upload errors without field details are reported on the photo field */
 const uploadPhoto = async (file: File) => {
     try {
         return await uploadImage(file)
@@ -38,7 +37,6 @@ const addAnimal = async (values: AddAnimalInput) => {
     try {
         return await apiPost('/animals', toAnimalPayload(values, imgSrc))
     } catch (error) {
-        // Best effort: the server also cleans up stale uploads
         if (imgSrc) await deleteUpload(imgSrc).catch(() => undefined)
         throw error
     }

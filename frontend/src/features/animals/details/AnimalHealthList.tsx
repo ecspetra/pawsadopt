@@ -13,7 +13,7 @@ const AnimalHealthList = ({ animal }: { animal: Animal }) => (
             <span
                 key={label}
                 className={cn(
-                    'flex items-center gap-2 rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium',
+                    'flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-2 text-sm font-medium sm:px-4',
                     !value && 'border-dashed',
                 )}
             >
@@ -22,7 +22,6 @@ const AnimalHealthList = ({ animal }: { animal: Animal }) => (
                     className={value ? 'text-text-primary' : 'text-red'}
                 />
                 {label}
-                {/* The icon alone doesn't tell screen reader users yes from no */}
                 <span className="sr-only">{value ? ': yes' : ': no'}</span>
             </span>
         ))}

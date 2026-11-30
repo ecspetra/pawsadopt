@@ -1,14 +1,16 @@
 import { useId } from 'react'
 
-/** Links a control to its error message for assistive technology */
+export interface FieldErrorProps {
+    'aria-invalid': boolean
+    'aria-describedby': string | undefined
+}
+
 export const useFieldError = (error?: string) => {
     const errorId = useId()
-
-    return {
-        errorId,
-        errorProps: {
-            'aria-invalid': Boolean(error),
-            'aria-describedby': error ? errorId : undefined,
-        },
+    const errorProps: FieldErrorProps = {
+        'aria-invalid': Boolean(error),
+        'aria-describedby': error ? errorId : undefined,
     }
+
+    return { errorId, errorProps }
 }

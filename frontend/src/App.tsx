@@ -11,8 +11,7 @@ const App = () => (
         <ScrollToTop />
         <ModalProvider>
             <Header />
-            {/* overflow-x-clip: full-bleed banners use 100vw, which includes a classic scrollbar's width */}
-            <main className="flex flex-1 flex-col overflow-x-clip py-12">
+            <main className="flex flex-1 flex-col overflow-x-clip py-8 sm:py-12">
                 <Container>
                     <AppRoutes />
                 </Container>

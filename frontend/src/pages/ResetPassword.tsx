@@ -1,10 +1,10 @@
+import { useSearchParam } from '../router/useSearchParam.ts'
+import ErrorMessage from '../components/ui/ErrorMessage.tsx'
 import AuthCard from '../features/auth/AuthCard.tsx'
 import ResetPasswordForm from '../features/auth/ResetPasswordForm.tsx'
-import { useSearchParams } from 'react-router'
 
 const ResetPassword = () => {
-    const [searchParams] = useSearchParams()
-    const token = searchParams.get('token')
+    const token = useSearchParam('token')
 
     return (
         <AuthCard
@@ -15,9 +15,9 @@ const ResetPassword = () => {
             {token ? (
                 <ResetPasswordForm token={token} />
             ) : (
-                <p role="alert" className="text-center text-sm">
+                <ErrorMessage className="text-center">
                     This reset link is invalid. Please request a new one.
-                </p>
+                </ErrorMessage>
             )}
         </AuthCard>
     )

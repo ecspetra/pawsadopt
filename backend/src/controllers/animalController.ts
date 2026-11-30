@@ -11,10 +11,11 @@ import {
 } from '../utils/currentUserFlags.ts'
 import { HttpError } from '../utils/httpError.ts'
 import { toPagination, toSkipTake } from '../utils/pagination.ts'
+import { containsText, inList } from '../utils/queryFilters.ts'
 import {
-    isPrismaError,
     PrismaErrorCode,
     rethrowNotFound,
+    rethrowPrismaError,
 } from '../utils/prismaErrors.ts'
 import { sendSuccess } from '../utils/response.ts'
 import {
@@ -74,6 +75,11 @@ const getDateOfBirthRange = (group: AgeGroup) => {
     }
 }
 
+const anyOf = <T>(
+    values: T[] | undefined,
+    toFilter: (value: T) => Prisma.AnimalWhereInput,
+): Prisma.AnimalWhereInput[] => (values ? [{ OR: values.map(toFilter) }] : [])
+
 const buildAnimalsWhere = ({
     name,
     status,
@@ -92,37 +98,25 @@ const buildAnimalsWhere = ({
     size,
     createdBy,
 }: GetAllAnimalsQuery): Prisma.AnimalWhereInput => ({
-    ...(name && { name: { contains: name, mode: 'insensitive' } }),
-    ...(status && { status: { in: status } }),
-    ...(type && { type: { in: type } }),
-    ...(sex && { sex: { in: sex } }),
-    ...(location && { location: { in: location } }),
-    ...(price && { price: { in: price } }),
-    ...(friendlyWithAnimals && {
-        friendlyWithAnimals: { hasSome: friendlyWithAnimals },
-    }),
-    ...(friendlyWithGroups && {
-        friendlyWithGroups: { hasSome: friendlyWithGroups },
-    }),
-    ...(isNeuteredOrSprayed !== undefined && { isNeuteredOrSprayed }),
-    ...(isPlayful !== undefined && { isPlayful }),
-    ...(isVaccinated !== undefined && { isVaccinated }),
-    ...(isMicrochipped !== undefined && { isMicrochipped }),
-    ...(isHouseTrained !== undefined && { isHouseTrained }),
-    ...(createdBy && { createdBy: { in: createdBy } }),
+    name: containsText(name),
+    status: inList(status),
+    type: inList(type),
+    sex: inList(sex),
+    location: inList(location),
+    price: inList(price),
+    friendlyWithAnimals: friendlyWithAnimals && {
+        hasSome: friendlyWithAnimals,
+    },
+    friendlyWithGroups: friendlyWithGroups && { hasSome: friendlyWithGroups },
+    isNeuteredOrSprayed,
+    isPlayful,
+    isVaccinated,
+    isMicrochipped,
+    isHouseTrained,
+    createdBy: inList(createdBy),
     AND: [
-        ...(size
-            ? [{ OR: size.map((group) => ({ size: SIZE_RANGES[group] })) }]
-            : []),
-        ...(age
-            ? [
-                  {
-                      OR: age.map((group) => ({
-                          dateOfBirth: getDateOfBirthRange(group),
-                      })),
-                  },
-              ]
-            : []),
+        ...anyOf(size, (group) => ({ size: SIZE_RANGES[group] })),
+        ...anyOf(age, (group) => ({ dateOfBirth: getDateOfBirthRange(group) })),
     ],
 })
 
@@ -143,7 +137,6 @@ export const getAllAnimals: QueryHandler<GetAllAnimalsQuery> = async (
     const [animals, total] = await prisma.$transaction([
         prisma.animal.findMany({
             where,
-            // `id` makes the order (and therefore pagination) deterministic.
             orderBy: [buildAnimalsOrderBy(query), { id: 'asc' }],
             ...toSkipTake(query),
             include: currentUserListsInclude(getAuthUser(req).id),
@@ -168,7 +161,6 @@ export const addAnimal: BodyHandler<AddAnimalInput> = async (req, res) => {
 
     const tmpPath = tmpImgSrc ? await requireTmpFile(userId, tmpImgSrc) : null
 
-    // A failed image move shouldn't block creating the animal.
     const imgSrc = tmpPath
         ? await moveUpload(tmpPath, 'animals').catch((error: unknown) => {
               console.error('Failed to attach image to new animal:', error)
@@ -258,20 +250,17 @@ export const applyToAdopt: BodyHandler<
                 message: true,
             },
         })
-        .catch((error: unknown) => {
-            if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
-                throw new HttpError(
-                    409,
-                    'You have already applied to adopt this animal',
-                )
-            }
-            if (
-                isPrismaError(error, PrismaErrorCode.ForeignKeyConstraintFailed)
-            ) {
-                throw new HttpError(404, ANIMAL_NOT_FOUND)
-            }
-            throw error
-        })
+        .catch(
+            rethrowPrismaError({
+                [PrismaErrorCode.UniqueConstraintFailed]: () =>
+                    new HttpError(
+                        409,
+                        'You have already applied to adopt this animal',
+                    ),
+                [PrismaErrorCode.ForeignKeyConstraintFailed]: () =>
+                    new HttpError(404, ANIMAL_NOT_FOUND),
+            }),
+        )
 
     sendSuccess(res, adoptionRequest)
 }
@@ -284,9 +273,9 @@ export const getAnimalsCount: QueryHandler<GetAnimalsCountQuery> = async (
 
     const animalsCount = await prisma.animal.count({
         where: {
-            ...(status && { status: { in: status } }),
-            ...(type && { type: { in: type } }),
-            ...(location && { location: { in: location } }),
+            status: inList(status),
+            type: inList(type),
+            location: inList(location),
         },
     })
 

@@ -7,11 +7,11 @@ interface PageBannerProps {
 }
 
 const PageBanner = ({ title, children }: PageBannerProps) => (
-    <div className="relative left-1/2 -mt-12 mb-12 w-screen -translate-x-1/2 bg-primary/10 px-page-bleed py-12">
+    <div className="relative left-1/2 -mt-8 mb-8 w-screen -translate-x-1/2 bg-primary/10 px-page-bleed py-8 sm:-mt-12 sm:mb-12 sm:py-12">
         <Title titleVariant="h1" className="mb-4">
             {title}
         </Title>
-        {children && <p className="max-w-2xl text-lg">{children}</p>}
+        {children && <p className="max-w-2xl sm:text-lg">{children}</p>}
     </div>
 )
 

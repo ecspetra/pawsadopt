@@ -9,12 +9,13 @@ import {
     animalSortBySchema,
 } from '../../lib/validation.ts'
 import { usePaginatedFilters } from '../../hooks/usePaginatedFilters.ts'
+import Card from '../../components/ui/Card.tsx'
+import ErrorMessage from '../../components/ui/ErrorMessage.tsx'
 import Loader from '../../components/ui/Loader.tsx'
 import Pagination from '../../components/ui/Pagination.tsx'
 import AnimalFilters from '../animals/filters/AnimalFilters.tsx'
 import AnimalsTable from './AnimalsTable.tsx'
 
-/** Table column ids match the API's sortBy values; anything else means "no column sort" */
 const toSortParams = ([column]: SortingState):
     AnimalSortByInput | undefined => {
     const sortBy = animalSortBySchema.shape.sortBy.safeParse(column?.id)
@@ -46,9 +47,9 @@ const AdminAnimalsPanel = () => {
         if (isPending) return <Loader variant="block" />
         if (isError) {
             return (
-                <p role="alert" className="px-6 pb-6 text-sm">
+                <ErrorMessage className="px-6 pb-6">
                     Failed to load animals
-                </p>
+                </ErrorMessage>
             )
         }
         return (
@@ -62,18 +63,17 @@ const AdminAnimalsPanel = () => {
 
     return (
         <>
-            {/* Filters stay mounted while loading or on error so the user can change them */}
-            <div className="border border-neutral-200 rounded-3xl">
+            <Card className="overflow-hidden">
                 <AnimalFilters
                     filters={filters}
                     onChange={setFilters}
                     variant="panel"
                 />
                 {renderTable()}
-            </div>
+            </Card>
             <Pagination
                 page={page}
-                totalPages={data?.pagination.totalPages ?? 1}
+                totalPages={data?.pagination.totalPages ?? 0}
                 onChange={setPage}
                 isNextDisabled={isPlaceholderData}
             />

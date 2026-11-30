@@ -1,18 +1,18 @@
 import { memo } from 'react'
 import { Link } from 'react-router'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCalendar } from '@fortawesome/free-regular-svg-icons'
 import type { AdoptionRequest } from '../../lib/types.ts'
 import { formatDate } from '../../lib/format.ts'
+import Card from '../../components/ui/Card.tsx'
+import IconText from '../../components/ui/IconText.tsx'
 import Title from '../../components/ui/Title.tsx'
-import Avatar from '../../components/ui/Avatar.tsx'
 import AnimalMeta from '../animals/AnimalMeta.tsx'
 import AdoptionRequestStatusBadge from './AdoptionRequestStatusBadge.tsx'
 import ApplicantContacts from './ApplicantContacts.tsx'
+import ApplicantHeading from './ApplicantHeading.tsx'
 import RequestNote from './RequestNote.tsx'
 import AdminRequestActions from './AdminRequestActions.tsx'
 
-/** The shelter's view of a request, with the decision actions */
 const AdminAdoptionRequestCard = ({
     request,
 }: {
@@ -21,7 +21,7 @@ const AdminAdoptionRequestCard = ({
     const { animal, status } = request
 
     return (
-        <div className="flex flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white md:flex-row">
+        <Card className="flex flex-col overflow-hidden md:flex-row">
             <Link
                 to={`/animals/${animal.id}`}
                 className="group flex flex-none flex-col gap-3 p-4 md:w-60"
@@ -42,23 +42,16 @@ const AdminAdoptionRequestCard = ({
                 </div>
             </Link>
 
-            <div className="flex min-w-0 flex-1 flex-col gap-5 p-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <Avatar
-                            firstName={request.userFirstName}
-                            lastName={request.userLastName}
-                        />
-                        <div className="min-w-0">
-                            <Title titleVariant="h3" className="truncate">
-                                {request.userFirstName} {request.userLastName}
-                            </Title>
-                            <p className="flex items-center gap-1 text-sm text-neutral-500">
-                                <FontAwesomeIcon icon={faCalendar} />
-                                Applied {formatDate(request.createdAt)}
-                            </p>
-                        </div>
-                    </div>
+                    <ApplicantHeading request={request}>
+                        <IconText
+                            icon={faCalendar}
+                            className="text-sm text-neutral-500"
+                        >
+                            Applied {formatDate(request.createdAt)}
+                        </IconText>
+                    </ApplicantHeading>
                     <AdoptionRequestStatusBadge status={status} />
                 </div>
 
@@ -83,7 +76,7 @@ const AdminAdoptionRequestCard = ({
                     </div>
                 )}
             </div>
-        </div>
+        </Card>
     )
 }
 

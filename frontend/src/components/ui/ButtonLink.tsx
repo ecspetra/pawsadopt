@@ -14,7 +14,6 @@ interface ButtonLinkProps
     className?: string
 }
 
-/** A link styled as a button. Disabled links stay visible but can't be focused or followed */
 const ButtonLink = ({
     variant = 'primary',
     size = 'large',

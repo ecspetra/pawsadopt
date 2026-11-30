@@ -1,21 +1,16 @@
 import { useMemo, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-    type EditProfileInput,
-    editProfileSchema,
-    isSameEmail,
-} from '../../lib/validation.ts'
+import { useWatch } from 'react-hook-form'
+import { editProfileSchema, isSameEmail } from '../../lib/validation.ts'
 import type { AuthUser } from '../../lib/types.ts'
 import { useUpdateProfile } from '../../api/auth.ts'
 import { useModal } from '../../lib/modal.ts'
-import { setServerErrors } from '../../lib/formErrors.ts'
+import { useZodForm } from '../../hooks/useZodForm.ts'
+import Form from '../../components/form/Form.tsx'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import FormActions from '../../components/form/FormActions.tsx'
 import Button from '../../components/ui/Button.tsx'
 
-/** Accounts created with Google have no password, so the emailed link alone confirms the change */
 const createSchema = ({ email: currentEmail, hasPassword }: AuthUser) =>
     editProfileSchema.refine(
         ({ email, currentPassword }) =>
@@ -53,63 +48,50 @@ const EditProfileForm = ({ user }: { user: AuthUser }) => {
     const { mutate, isPending } = useUpdateProfile()
     const [pendingEmail, setPendingEmail] = useState<string>()
     const schema = useMemo(() => createSchema(user), [user])
-    const {
-        register,
-        handleSubmit,
-        setError,
-        control,
-        formState: { errors, isDirty },
-    } = useForm<EditProfileInput>({
-        resolver: zodResolver(schema),
-        defaultValues: {
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            currentPassword: '',
-        },
-    })
+    const { field, handleSubmit, setServerError, control, formState } =
+        useZodForm(schema, {
+            defaultValues: {
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                currentPassword: '',
+            },
+        })
     const email = useWatch({ control, name: 'email' })
     const isChangingEmail = !isSameEmail(email, user.email)
 
-    const onSubmit = (values: EditProfileInput) =>
+    const onSubmit = handleSubmit((values) =>
         mutate(
             { values, currentEmail: user.email },
             {
-                onError: (error) =>
-                    setServerErrors(error, setError, editProfileSchema),
+                onError: setServerError,
                 onSuccess: (result) =>
                     result.pendingEmail
                         ? setPendingEmail(result.pendingEmail)
                         : closeModal(),
             },
-        )
+        ),
+    )
 
     if (pendingEmail) return <CheckInbox email={pendingEmail} />
 
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="flex flex-col gap-4"
-        >
+        <Form onSubmit={onSubmit}>
             <TextField
                 label="First name"
                 autoComplete="given-name"
-                error={errors.firstName?.message}
-                {...register('firstName')}
+                {...field('firstName')}
             />
             <TextField
                 label="Last name"
                 autoComplete="family-name"
-                error={errors.lastName?.message}
-                {...register('lastName')}
+                {...field('lastName')}
             />
             <TextField
                 type="email"
                 label="Email"
                 autoComplete="email"
-                error={errors.email?.message}
-                {...register('email')}
+                {...field('email')}
             />
             {isChangingEmail && (
                 <p className="-mt-2 text-sm text-neutral-500">
@@ -122,21 +104,20 @@ const EditProfileForm = ({ user }: { user: AuthUser }) => {
                     type="password"
                     label="Current password"
                     autoComplete="current-password"
-                    error={errors.currentPassword?.message}
-                    {...register('currentPassword')}
+                    {...field('currentPassword')}
                 />
             )}
-            <FormError errors={errors} />
+            <FormError errors={formState.errors} />
             <FormActions onCancel={closeModal}>
                 <Button
                     type="submit"
                     isLoading={isPending}
-                    isDisabled={!isDirty}
+                    isDisabled={!formState.isDirty}
                 >
                     Save changes
                 </Button>
             </FormActions>
-        </form>
+        </Form>
     )
 }
 

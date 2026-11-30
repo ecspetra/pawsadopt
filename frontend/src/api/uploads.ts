@@ -1,6 +1,5 @@
 import { type ApiResponse, apiDelete, apiPostForm } from './client.ts'
 
-/** Uploads to the user's temporary folder; the returned path is attached to a resource afterwards */
 export const uploadImage = async (file: File) => {
     const formData = new FormData()
     formData.append('imgSrc', file)

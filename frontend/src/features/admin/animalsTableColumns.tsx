@@ -15,7 +15,6 @@ export const animalsTableFeatures = tableFeatures({ rowSortingFeature })
 
 const columnHelper = createColumnHelper<typeof animalsTableFeatures, Animal>()
 
-/** Column ids double as the API's sortBy values */
 export const animalsTableColumns = columnHelper.columns([
     columnHelper.accessor('id', {
         header: 'Id',

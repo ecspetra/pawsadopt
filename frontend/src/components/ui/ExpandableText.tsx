@@ -23,7 +23,6 @@ const ExpandableText = ({
     const [isOverflowing, setIsOverflowing] = useState(false)
     const textId = useId()
 
-    // Re-measure when the text changes, when it collapses again and on resize
     useLayoutEffect(() => {
         const text = textRef.current
         if (!text || isExpanded) return

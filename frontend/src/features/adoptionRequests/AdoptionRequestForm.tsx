@@ -1,11 +1,10 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import type { UseMutationResult } from '@tanstack/react-query'
 import {
     type AdoptionRequestInput,
     adoptionRequestSchema,
 } from '../../lib/validation.ts'
-import { setServerErrors } from '../../lib/formErrors.ts'
+import { useZodForm } from '../../hooks/useZodForm.ts'
+import Form from '../../components/form/Form.tsx'
 import TextField from '../../components/form/TextField.tsx'
 import TextAreaField from '../../components/form/TextAreaField.tsx'
 import CheckboxField from '../../components/form/CheckboxField.tsx'
@@ -19,7 +18,6 @@ type AdoptionRequestMutation = Pick<
 >
 
 interface AdoptionRequestFormProps {
-    /** Create or update: the form only collects and validates the values */
     mutation: AdoptionRequestMutation
     defaultValues?: Partial<AdoptionRequestInput>
     submitLabel: string
@@ -36,22 +34,14 @@ const AdoptionRequestForm = ({
     onSuccess,
     onCancel,
 }: AdoptionRequestFormProps) => {
-    const {
-        register,
-        handleSubmit,
-        setError,
-        formState: { errors },
-    } = useForm<AdoptionRequestInput>({
-        resolver: zodResolver(adoptionRequestSchema),
-        defaultValues,
-    })
+    const { field, handleSubmit, setServerError, formState } = useZodForm(
+        adoptionRequestSchema,
+        { defaultValues },
+    )
 
-    const onSubmit = (values: AdoptionRequestInput) =>
-        mutate(values, {
-            onError: (error) =>
-                setServerErrors(error, setError, adoptionRequestSchema),
-            onSuccess,
-        })
+    const onSubmit = handleSubmit((values) =>
+        mutate(values, { onError: setServerError, onSuccess }),
+    )
 
     const submitButton = (
         <Button
@@ -64,61 +54,50 @@ const AdoptionRequestForm = ({
     )
 
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="flex flex-col gap-4"
-        >
+        <Form onSubmit={onSubmit}>
             <TextField
                 label="First name"
                 autoComplete="given-name"
-                error={errors.userFirstName?.message}
-                {...register('userFirstName')}
+                {...field('userFirstName')}
             />
             <TextField
                 label="Last name"
                 autoComplete="family-name"
-                error={errors.userLastName?.message}
-                {...register('userLastName')}
+                {...field('userLastName')}
             />
             <TextField
                 type="email"
                 label="Email"
                 autoComplete="email"
-                error={errors.userEmail?.message}
-                {...register('userEmail')}
+                {...field('userEmail')}
             />
             <TextField
                 type="tel"
                 label="Phone"
                 autoComplete="tel"
-                error={errors.userPhone?.message}
-                {...register('userPhone')}
+                {...field('userPhone')}
             />
             <TextField
                 label="Home address"
                 autoComplete="street-address"
-                error={errors.userAddress?.message}
-                {...register('userAddress')}
+                {...field('userAddress')}
             />
             <CheckboxField
                 label="I have other pets"
-                error={errors.hasOtherPets?.message}
-                {...register('hasOtherPets')}
+                {...field('hasOtherPets')}
             />
             <TextAreaField
                 label="Message"
                 placeholder="Tell us a little about yourself and why you want to adopt"
-                error={errors.message?.message}
-                {...register('message')}
+                {...field('message')}
             />
             {onCancel ? (
                 <FormActions onCancel={onCancel}>{submitButton}</FormActions>
             ) : (
                 submitButton
             )}
-            <FormError errors={errors} />
-        </form>
+            <FormError errors={formState.errors} />
+        </Form>
     )
 }
 

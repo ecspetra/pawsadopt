@@ -4,6 +4,7 @@ import { animalQueryOptions } from '../../api/animals.ts'
 import { isNotFoundError } from '../../api/client.ts'
 import type { AnimalWithUserState } from '../../lib/types.ts'
 import { useRouteParam } from '../../router/useRouteParam.ts'
+import ErrorMessage from '../../components/ui/ErrorMessage.tsx'
 import Loader from '../../components/ui/Loader.tsx'
 import NotFound from '../../components/ui/NotFound.tsx'
 
@@ -12,7 +13,6 @@ interface AnimalLoaderProps {
     children: (animal: AnimalWithUserState) => ReactNode
 }
 
-/** Loads the animal of the current /animals/:id route and renders its loading, not-found and error states */
 const AnimalLoader = ({ notFoundDescription, children }: AnimalLoaderProps) => {
     const id = useRouteParam('id')
     const { data: animal, isPending, error } = useQuery(animalQueryOptions(id))
@@ -31,9 +31,9 @@ const AnimalLoader = ({ notFoundDescription, children }: AnimalLoaderProps) => {
 
     if (error) {
         return (
-            <p role="alert" className="text-center">
+            <ErrorMessage className="text-center">
                 Could not load this animal. Please try again later.
-            </p>
+            </ErrorMessage>
         )
     }
 

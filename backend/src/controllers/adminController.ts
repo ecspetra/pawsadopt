@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express'
 import { prisma } from '../config/db.ts'
 import {
     AdoptionRequestStatus,
+    AdoptionStatus,
     AnimalType,
 } from '../generated/prisma/client.ts'
 import { sendSuccess } from '../utils/response.ts'
@@ -30,7 +31,9 @@ export const getAdminStatistics: RequestHandler = async (_req, res) => {
         dogsAdoptionRequestsCount,
         pendingAdoptionRequestsCount,
     ] = await prisma.$transaction([
-        prisma.animal.count(),
+        prisma.animal.count({
+            where: { status: { not: AdoptionStatus.Adopted } },
+        }),
         prisma.animal.count({ where: { type: AnimalType.Cat } }),
         prisma.adoptionListItem.count({
             where: { animal: { type: AnimalType.Cat } },

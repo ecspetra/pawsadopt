@@ -3,7 +3,6 @@ import Button from '../../components/ui/Button.tsx'
 import ChangePasswordForm from './ChangePasswordForm.tsx'
 import DeleteAccountForm from './DeleteAccountForm.tsx'
 
-/** Accounts created with Google have no password until the user sets one */
 const AccountActions = ({ hasPassword }: { hasPassword: boolean }) => {
     const { openModal } = useModal()
     const passwordActionLabel = hasPassword ? 'Change password' : 'Set password'

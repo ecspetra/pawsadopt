@@ -1,12 +1,8 @@
 import type { ComponentProps } from 'react'
-import FormField from './FormField.tsx'
+import FormField, { type FieldProps } from './FormField.tsx'
 import { inputClassName } from './inputStyles.ts'
-import { useFieldError } from './useFieldError.ts'
 
-interface TextFieldProps extends ComponentProps<'input'> {
-    label?: string
-    error?: string
-}
+type TextFieldProps = ComponentProps<'input'> & FieldProps
 
 const TextField = ({
     label,
@@ -14,24 +10,17 @@ const TextField = ({
     className,
     type = 'text',
     ...props
-}: TextFieldProps) => {
-    const { errorId, errorProps } = useFieldError(error)
-
-    return (
-        <FormField
-            label={label}
-            error={error}
-            errorId={errorId}
-            className={className}
-        >
+}: TextFieldProps) => (
+    <FormField label={label} error={error} className={className}>
+        {(controlProps) => (
             <input
                 type={type}
                 className={inputClassName}
-                {...errorProps}
+                {...controlProps}
                 {...props}
             />
-        </FormField>
-    )
-}
+        )}
+    </FormField>
+)
 
 export default TextField

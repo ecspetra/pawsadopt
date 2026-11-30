@@ -1,13 +1,13 @@
 import { memo } from 'react'
 import type { AdoptionRequest } from '../../lib/types.ts'
+import Card from '../../components/ui/Card.tsx'
 import RequestedAnimal from './RequestedAnimal.tsx'
 import ApplicantDetails from './ApplicantDetails.tsx'
 import RequestNote from './RequestNote.tsx'
 import OwnerRequestActions from './OwnerRequestActions.tsx'
 
-/** The applicant's own view of a request */
 const AdoptionRequestCard = ({ request }: { request: AdoptionRequest }) => (
-    <div className="flex h-full flex-col gap-5 rounded-3xl border border-neutral-200 bg-white p-6">
+    <Card className="flex h-full flex-col gap-5 p-4 sm:p-6">
         <RequestedAnimal request={request} />
         <ApplicantDetails request={request} />
         {request.reviewNote && (
@@ -18,7 +18,7 @@ const AdoptionRequestCard = ({ request }: { request: AdoptionRequest }) => (
         {request.status === 'Pending' && (
             <OwnerRequestActions request={request} />
         )}
-    </div>
+    </Card>
 )
 
 export default memo(AdoptionRequestCard)

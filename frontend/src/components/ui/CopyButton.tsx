@@ -19,9 +19,7 @@ const CopyButton = ({ value, label }: CopyButtonProps) => {
         try {
             await navigator.clipboard.writeText(value)
             showCopied(true)
-        } catch {
-            // Clipboard access denied: nothing to confirm
-        }
+        } catch {}
     }
 
     return (

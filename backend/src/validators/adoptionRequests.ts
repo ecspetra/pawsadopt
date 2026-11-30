@@ -11,6 +11,7 @@ import {
     paginationShape,
     phone,
     required,
+    searchText,
 } from './helpers.ts'
 
 export const adoptionRequestSchema = z.object({
@@ -24,16 +25,12 @@ export const adoptionRequestSchema = z.object({
 })
 
 export const answerAdoptionRequestSchema = z.object({
-    status: z.enum(ADOPTION_REQUEST_STATUS),
+    status: z.enum(ADOPTION_REQUEST_STATUS).exclude(['Pending']),
     reviewNote: required,
 })
 
 export const getAllAdoptionRequestsQuery = z.object({
-    name: z
-        .string()
-        .trim()
-        .transform((v) => v || undefined)
-        .optional(),
+    name: searchText,
     status: listParam(z.enum(ADOPTION_REQUEST_STATUS)),
     type: listParam(z.enum(ANIMAL_TYPES)),
     location: listParam(z.enum(ADOPTION_LOCATIONS)),

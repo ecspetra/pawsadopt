@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** A value that resets to null after `duration` ms. Showing a value again restarts the timer */
 export const useTemporaryValue = <T>(duration: number) => {
     const [value, setValue] = useState<T | null>(null)
     const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)

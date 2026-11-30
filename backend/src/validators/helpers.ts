@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../constants.ts'
 
-/** Accepts `?key=a` as well as `?key=a&key=b` and always yields an array. */
 export const listParam = <T extends z.ZodType>(item: T) =>
     z.preprocess(
         (value) =>
@@ -23,9 +22,21 @@ export const paginationShape = (defaultLimit = DEFAULT_PAGE_SIZE) => ({
         .default(defaultLimit),
 })
 
+export const nonEmpty = z.string().min(1, 'Required')
+
 export const required = z.string().trim().min(1, 'Required')
 
-/** Emails are stored trimmed and lowercased (enforced by a DB check constraint). */
+export const searchText = z
+    .string()
+    .trim()
+    .transform((value) => value || undefined)
+    .optional()
+
+export const price = z
+    .number({ error: 'Enter a price' })
+    .int('Must be a whole number')
+    .min(0, 'Cannot be negative')
+
 export const normalizeEmail = (value: string) => value.trim().toLowerCase()
 
 export const email = z

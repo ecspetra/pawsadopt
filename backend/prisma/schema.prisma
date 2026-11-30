@@ -101,7 +101,6 @@ model PasswordResetToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-/// A pending change of a user's email, applied once the link sent to `newEmail` is opened.
 model EmailChangeToken {
   id        String   @id @default(uuid())
   tokenHash String   @unique
@@ -114,7 +113,6 @@ model EmailChangeToken {
   @@index([userId])
 }
 
-/// Session tokens (JWT `jti`) revoked by logging out. Rows can be deleted once `expiresAt` has passed.
 model RevokedToken {
   jti       String   @id
   expiresAt DateTime

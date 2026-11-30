@@ -1,3 +1,5 @@
+import { isRecord } from '../lib/guards.ts'
+
 export interface ApiIssue {
     path: string
     message: string
@@ -15,17 +17,12 @@ export class ApiError extends Error {
     }
 }
 
-/** Successful backend responses are wrapped as `{ status: 'success', data }` */
 export interface ApiResponse<T> {
     status: 'success'
     data: T
 }
 
-/** Status used for requests that never reached the server */
 const NETWORK_ERROR_STATUS = 0
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null
 
 const isApiIssue = (value: unknown): value is ApiIssue =>
     isRecord(value) &&
@@ -52,7 +49,6 @@ const request = async <T>(path: string, init: RequestInit): Promise<T> => {
     try {
         res = await fetch(`/api${path}`, init)
     } catch (error) {
-        // Let TanStack Query see aborts for what they are
         if (error instanceof DOMException && error.name === 'AbortError') {
             throw error
         }
@@ -67,7 +63,6 @@ const request = async <T>(path: string, init: RequestInit): Promise<T> => {
 
     if (!res.ok) throw toApiError(body, res.status)
 
-    // Trust boundary: response bodies are not validated at runtime
     return body as T
 }
 
@@ -98,21 +93,24 @@ export const isApiErrorWithStatus = (error: unknown, status: number) =>
 export const isNotFoundError = (error: unknown) =>
     isApiErrorWithStatus(error, 404)
 
-/** 4xx errors won't succeed on retry */
 export const isClientError = (error: unknown) =>
     error instanceof ApiError && error.status >= 400 && error.status < 500
 
 type SearchParamValue =
     string | number | boolean | readonly string[] | null | undefined
 
-/** Builds a query string: arrays become repeated keys and empty values are skipped */
 export const toSearchParams = (params: Record<string, SearchParamValue>) => {
     const search = new URLSearchParams()
 
     for (const [key, value] of Object.entries(params)) {
         if (Array.isArray(value)) {
             value.forEach((item) => search.append(key, item))
-        } else if (value) {
+        } else if (
+            value !== undefined &&
+            value !== null &&
+            value !== '' &&
+            value !== false
+        ) {
             search.set(key, String(value))
         }
     }

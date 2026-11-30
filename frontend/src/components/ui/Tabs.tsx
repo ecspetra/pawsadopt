@@ -23,7 +23,6 @@ const Tabs = <T extends string>({
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
     const activeTab = tabs.find((tab) => tab.id === value) ?? tabs[0]
 
-    // Arrow keys move between tabs (wrapping around), Home/End jump to the ends
     const getTargetIndex = (key: string, index: number) => {
         switch (key) {
             case 'ArrowRight':
@@ -58,7 +57,7 @@ const Tabs = <T extends string>({
             <div
                 role="tablist"
                 aria-label={label}
-                className="flex justify-center items-center gap-6"
+                className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
             >
                 {tabs.map((tab, index) => {
                     const isActive = tab.id === activeTab.id
@@ -77,7 +76,7 @@ const Tabs = <T extends string>({
                             tabIndex={isActive ? 0 : -1}
                             onClick={() => onChange(tab.id)}
                             onKeyDown={(event) => handleKeyDown(event, index)}
-                            className="cursor-pointer text-base font-medium duration-300 border-b-2 border-b-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue aria-selected:border-b-primary "
+                            className="cursor-pointer text-base font-medium duration-300 border-b-2 border-b-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue aria-selected:border-b-primary"
                         >
                             {tab.label}
                         </button>

@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useCurrentUser } from '../api/auth.ts'
+import ErrorMessage from '../components/ui/ErrorMessage.tsx'
 import Loader from '../components/ui/Loader.tsx'
 import { createRedirectState } from './redirectState.ts'
 
@@ -11,9 +12,9 @@ const ProtectedRoute = () => {
 
     if (isError) {
         return (
-            <p role="alert" className="py-16 text-center text-sm">
+            <ErrorMessage className="py-16 text-center">
                 Could not verify your session. Please try again later.
-            </p>
+            </ErrorMessage>
         )
     }
 

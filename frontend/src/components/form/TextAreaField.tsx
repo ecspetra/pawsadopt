@@ -1,13 +1,9 @@
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn.ts'
-import FormField from './FormField.tsx'
+import FormField, { type FieldProps } from './FormField.tsx'
 import { inputClassName } from './inputStyles.ts'
-import { useFieldError } from './useFieldError.ts'
 
-interface TextAreaFieldProps extends ComponentProps<'textarea'> {
-    label?: string
-    error?: string
-}
+type TextAreaFieldProps = ComponentProps<'textarea'> & FieldProps
 
 const TextAreaField = ({
     label,
@@ -15,24 +11,17 @@ const TextAreaField = ({
     className,
     rows = 5,
     ...props
-}: TextAreaFieldProps) => {
-    const { errorId, errorProps } = useFieldError(error)
-
-    return (
-        <FormField
-            label={label}
-            error={error}
-            errorId={errorId}
-            className={className}
-        >
+}: TextAreaFieldProps) => (
+    <FormField label={label} error={error} className={className}>
+        {(controlProps) => (
             <textarea
                 rows={rows}
                 className={cn(inputClassName, 'h-auto resize-y')}
-                {...errorProps}
+                {...controlProps}
                 {...props}
             />
-        </FormField>
-    )
-}
+        )}
+    </FormField>
+)
 
 export default TextAreaField

@@ -6,7 +6,6 @@ interface ApplyToAdoptLinkProps {
     className?: string
 }
 
-/** Disabled once the user has applied: a second application for the same animal is rejected by the API */
 const ApplyToAdoptLink = ({ animal, className }: ApplyToAdoptLinkProps) => {
     const hasApplied = animal.isInAdoptionListForCurrentUser
 

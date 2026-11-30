@@ -1,11 +1,7 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-    type ResetPasswordInput,
-    resetPasswordSchema,
-} from '../../lib/validation.ts'
+import { resetPasswordSchema } from '../../lib/validation.ts'
 import { useResetPassword } from '../../api/auth.ts'
-import { setServerErrors } from '../../lib/formErrors.ts'
+import { useZodForm } from '../../hooks/useZodForm.ts'
+import Form from '../../components/form/Form.tsx'
 import TextField from '../../components/form/TextField.tsx'
 import FormError from '../../components/form/FormError.tsx'
 import Button from '../../components/ui/Button.tsx'
@@ -13,23 +9,12 @@ import ButtonLink from '../../components/ui/ButtonLink.tsx'
 
 const ResetPasswordForm = ({ token }: { token: string }) => {
     const { mutate, isPending, isSuccess } = useResetPassword()
-    const {
-        register,
-        handleSubmit,
-        setError,
-        formState: { errors },
-    } = useForm<ResetPasswordInput>({
-        resolver: zodResolver(resetPasswordSchema),
-    })
+    const { field, handleSubmit, setServerError, formState } =
+        useZodForm(resetPasswordSchema)
 
-    const onSubmit = (values: ResetPasswordInput) =>
-        mutate(
-            { ...values, token },
-            {
-                onError: (error) =>
-                    setServerErrors(error, setError, resetPasswordSchema),
-            },
-        )
+    const onSubmit = handleSubmit((values) =>
+        mutate({ ...values, token }, { onError: setServerError }),
+    )
 
     if (isSuccess) {
         return (
@@ -44,30 +29,24 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
     }
 
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="flex flex-col gap-4"
-        >
+        <Form onSubmit={onSubmit}>
             <TextField
                 type="password"
                 label="New Password"
                 autoComplete="new-password"
-                error={errors.newPassword?.message}
-                {...register('newPassword')}
+                {...field('newPassword')}
             />
             <TextField
                 type="password"
                 label="Confirm Password"
                 autoComplete="new-password"
-                error={errors.confirmPassword?.message}
-                {...register('confirmPassword')}
+                {...field('confirmPassword')}
             />
             <Button type="submit" isLoading={isPending} className="mt-4">
                 Submit
             </Button>
-            <FormError errors={errors} />
-        </form>
+            <FormError errors={formState.errors} />
+        </Form>
     )
 }
 

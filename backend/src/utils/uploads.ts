@@ -3,10 +3,6 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { HttpError } from './httpError.ts'
 
-/**
- * Uploads are first stored privately per user in `tmp/` and moved to one of
- * these public folders once attached to an animal or a profile.
- */
 export const PUBLIC_UPLOAD_FOLDERS = ['animals', 'users'] as const
 
 export type UploadFolder = (typeof PUBLIC_UPLOAD_FOLDERS)[number]
@@ -21,7 +17,6 @@ export const TMP_UPLOADS_URL_PREFIX = `${UPLOADS_URL_PATH}/${TMP_FOLDER}/`
 const TMP_FILE_MAX_AGE_MS = 6 * 60 * 60 * 1000
 const MAX_RANDOM_SUFFIX = 1e9
 
-/** Matches names produced by `createUploadFileName`, e.g. `1727712000000-123456789.jpg`. */
 const UPLOAD_FILE_NAME = /^\d+-\d+\.\w+$/
 
 export const getUserTmpDir = (userId: string) => path.join(TMP_DIR, userId)
@@ -37,10 +32,6 @@ export const removeFile = (filePath: string) => fs.rm(filePath, { force: true })
 export const removeUserTmpDir = (userId: string) =>
     fs.rm(getUserTmpDir(userId), { recursive: true, force: true })
 
-/**
- * Finds a file in the user's own tmp folder. Only the file name of `imgSrc` is
- * used, so a user can't reach other users' uploads or escape the folder.
- */
 export const resolveTmpFile = async (
     userId: string,
     imgSrc: string,
@@ -59,7 +50,6 @@ export const resolveTmpFile = async (
     }
 }
 
-/** Like `resolveTmpFile`, but responds 400 when the upload is missing (e.g. already cleaned up). */
 export const requireTmpFile = async (
     userId: string,
     imgSrc: string,
@@ -75,7 +65,6 @@ export const requireTmpFile = async (
     return tmpPath
 }
 
-/** Moves a tmp upload into `folder` and returns its public URL. */
 export const moveUpload = async (
     tmpPath: string,
     folder: UploadFolder,
@@ -89,10 +78,6 @@ export const moveUpload = async (
     return `${UPLOADS_URL_PATH}/${folder}/${fileName}`
 }
 
-/**
- * Deletes a file stored by `moveUpload`, given its public URL. Anything else
- * (external URLs such as Google avatars, empty values) is left alone.
- */
 export const removeStoredUpload = async (
     publicUrl: string,
     folder: UploadFolder,
@@ -105,7 +90,6 @@ export const removeStoredUpload = async (
     await removeFile(path.join(UPLOADS_DIR, folder, fileName))
 }
 
-/** Deletes tmp uploads older than `TMP_FILE_MAX_AGE_MS`; returns how many were removed. */
 export const cleanupTmpUploads = async (): Promise<number> => {
     let userDirs: string[]
 

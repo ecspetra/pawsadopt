@@ -23,7 +23,6 @@ const ShareButton = ({ animal }: { animal: Pick<Animal, 'id' | 'name'> }) => {
                 aria-label={`Share ${animal.name}`}
                 icon={faShareFromSquare}
             />
-            {/* Kept in the DOM so screen readers announce the message when it appears */}
             <span
                 role="status"
                 className={

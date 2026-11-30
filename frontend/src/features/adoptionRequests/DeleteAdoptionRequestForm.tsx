@@ -1,8 +1,6 @@
 import { useModal } from '../../lib/modal.ts'
 import { useDeleteAdoptionRequest } from '../../api/adoptionRequests.ts'
-import FormError from '../../components/form/FormError.tsx'
-import FormActions from '../../components/form/FormActions.tsx'
-import Button from '../../components/ui/Button.tsx'
+import ConfirmActions from '../../components/ui/ConfirmActions.tsx'
 
 const DeleteAdoptionRequestForm = ({
     adoptionRequestId,
@@ -14,17 +12,13 @@ const DeleteAdoptionRequestForm = ({
         useDeleteAdoptionRequest(adoptionRequestId)
 
     return (
-        <>
-            <FormActions onCancel={closeModal}>
-                <Button
-                    isLoading={isPending}
-                    onClick={() => mutate(undefined, { onSuccess: closeModal })}
-                >
-                    Delete
-                </Button>
-            </FormActions>
-            <FormError message={error?.message} />
-        </>
+        <ConfirmActions
+            confirmLabel="Delete"
+            isPending={isPending}
+            error={error}
+            onConfirm={() => mutate(undefined, { onSuccess: closeModal })}
+            onCancel={closeModal}
+        />
     )
 }
 

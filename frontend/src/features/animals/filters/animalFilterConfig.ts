@@ -1,4 +1,5 @@
 import type { ListFilter } from '../../../components/filters/ListFilterFields.tsx'
+import type { Flag } from '../../../components/form/FlagPills.tsx'
 import {
     type FilterChip,
     getListFilterChips,
@@ -56,10 +57,7 @@ export const ANIMAL_LIST_FILTERS = [
 export const ANIMAL_TOGGLE_FILTERS = [
     { name: 'isPlayful', label: 'Playful' },
     { name: 'isNeuteredOrSprayed', label: 'Neutered' },
-] as const satisfies readonly {
-    name: keyof AnimalSearchInput
-    label: string
-}[]
+] as const satisfies readonly Flag<AnimalSearchInput>[]
 
 export const getAnimalFilterChips = (
     applied: AnimalSearchInput,

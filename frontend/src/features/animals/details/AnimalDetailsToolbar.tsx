@@ -6,7 +6,7 @@ import FavoriteButton from '../FavoriteButton.tsx'
 import ShareButton from '../ShareButton.tsx'
 
 const AnimalDetailsToolbar = ({ animal }: { animal: AnimalWithUserState }) => (
-    <div className="mb-12 flex items-center gap-4 border-b border-b-neutral-200 pb-4">
+    <div className="mb-8 flex items-center gap-4 border-b border-b-neutral-200 pb-4">
         <Link
             to="/animals"
             className="mr-auto inline-flex items-center gap-2 text-sm font-medium"
