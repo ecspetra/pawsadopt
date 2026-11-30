@@ -1,4 +1,4 @@
-# cat-shelter
+# PawsAdopt
 
 ## Backend configuration
 

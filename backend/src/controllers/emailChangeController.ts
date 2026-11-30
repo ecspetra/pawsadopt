@@ -32,7 +32,7 @@ const sendConfirmationEmail = async (newEmail: string, token: string) => {
     await sendMail(
         newEmail,
         'Confirm your new email address',
-        `<p>To use ${escapeHtml(newEmail)} for your Cat Shelter account, follow <a href="${link}">this link</a>. It expires in ${EMAIL_CHANGE_TTL_HOURS} hours.</p><p>If you didn't ask for this, you can ignore this email.</p>`,
+        `<p>To use ${escapeHtml(newEmail)} for your PawsAdopt account, follow <a href="${link}">this link</a>. It expires in ${EMAIL_CHANGE_TTL_HOURS} hours.</p><p>If you didn't ask for this, you can ignore this email.</p>`,
     )
 }
 
@@ -40,7 +40,7 @@ const sendEmailChangedNotice = (oldEmail: string, newEmail: string) =>
     sendMail(
         oldEmail,
         'Your email address was changed',
-        `<p>The email address of your Cat Shelter account was changed to ${escapeHtml(newEmail)}.</p><p>If you didn't make this change, reset your password and contact us.</p>`,
+        `<p>The email address of your PawsAdopt account was changed to ${escapeHtml(newEmail)}.</p><p>If you didn't make this change, reset your password and contact us.</p>`,
     )
 
 export const requestEmailChange: BodyHandler<RequestEmailChangeInput> = async (
