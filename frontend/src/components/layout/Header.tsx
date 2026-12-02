@@ -16,7 +16,7 @@ const Header = () => {
     return (
         <header
             className={cn(
-                'relative flex items-center justify-between gap-4 bg-white px-4 py-4 md:grid md:grid-cols-[1fr_auto_1fr] md:pr-6',
+                'relative flex items-center justify-between gap-4 bg-white px-4 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:pr-6',
                 !PATHS_WITHOUT_HEADER_BORDER.includes(pathname) &&
                     'border-b border-neutral-200',
             )}
@@ -26,16 +26,16 @@ const Header = () => {
                 <>
                     <MainNav
                         isAdmin={currentUser.isAdmin}
-                        className="hidden md:flex"
+                        className="hidden lg:flex"
                     />
-                    <UserMenu user={currentUser} className="hidden md:flex" />
-                    <MobileMenu user={currentUser} className="md:hidden" />
+                    <UserMenu user={currentUser} className="hidden lg:flex" />
+                    <MobileMenu user={currentUser} className="lg:hidden" />
                 </>
             )}
             {!isPending && !currentUser && (
                 <ButtonLink
                     to={isSignupPage ? '/login' : '/signup'}
-                    className="md:col-start-3 md:justify-self-end"
+                    className="lg:col-start-3 lg:justify-self-end"
                 >
                     {isSignupPage ? 'Log in' : 'Sign up'}
                 </ButtonLink>

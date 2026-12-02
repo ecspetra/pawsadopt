@@ -20,7 +20,7 @@ const RequestNote = ({
                 : 'border-transparent bg-neutral-100',
         )}
     >
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-secondary">
+        <p className="mb-2 text-xs font-medium tracking-wide text-secondary uppercase">
             {label}
         </p>
         <ExpandableText>{children}</ExpandableText>

@@ -37,7 +37,7 @@ const MyAdoptionRequests = () => {
                 <Button
                     onClick={() => fetchNextPage()}
                     isLoading={isFetchingNextPage}
-                    className="mt-6 mx-auto"
+                    className="mx-auto mt-6"
                 >
                     Load more
                 </Button>

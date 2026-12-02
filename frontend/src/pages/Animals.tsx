@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { animalsQueryOptions } from '../api/animals.ts'
 import {
-    ANIMALS_PER_PAGE,
+    ANIMALS_PAGE_SIZE,
     DEFAULT_ANIMAL_STATUS_FILTER,
 } from '../lib/constants.ts'
 import type { AnimalSearchInput } from '../lib/validation.ts'
@@ -24,7 +24,7 @@ const Animals = () => {
                     : DEFAULT_ANIMAL_STATUS_FILTER,
             },
             page,
-            limit: ANIMALS_PER_PAGE,
+            limit: ANIMALS_PAGE_SIZE,
         }),
     )
     clampPage(data?.pagination.totalPages)

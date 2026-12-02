@@ -187,7 +187,7 @@ export const logout: RequestHandler = async (req, res) => {
     const payload = token ? verifyAuthToken(token) : null
     if (payload) await revokeAuthToken(payload)
 
-    res.status(200).json({ status: 'success', message: 'Logged out' })
+    sendSuccess(res)
 }
 
 export const forgotPassword: BodyHandler<ForgotPasswordInput> = async (

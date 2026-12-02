@@ -1,5 +1,13 @@
 import { z } from 'zod'
 import {
+    animalFieldsSchema,
+    nonEmpty,
+    password,
+    price,
+    searchText,
+    signupSchema,
+} from '../../../shared/validation.ts'
+import {
     ADOPTION_LOCATIONS,
     ADOPTION_REQUEST_STATUS,
     ADOPTION_REQUESTS_SORT_OPTIONS,
@@ -10,33 +18,25 @@ import {
     ANIMAL_SORT_OPTIONS,
     ANIMAL_TYPES,
     FRIENDLY_GROUPS,
-    IMAGE_MIME_TYPES,
+    isImageMimeType,
     MAX_IMAGE_SIZE,
     SIZE_GROUPS,
     SORT_DIRECTIONS,
 } from './constants.ts'
 
-export const isSameEmail = (a: string, b: string) =>
-    a.trim().toLowerCase() === b.trim().toLowerCase()
-
-const nonEmpty = z.string().min(1, 'Required')
-const required = z.string().trim().min(1, 'Required')
-const email = required.pipe(z.email('Enter a valid email'))
-const password = z.string().min(8, 'Password must be at least 8 characters')
-const phone = z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9\s()-]{7,20}$/, 'Enter a valid phone number')
-const date = z.iso.date('Enter a valid date')
-const price = z
-    .number({ error: 'Enter a price' })
-    .int('Must be a whole number')
-    .min(0, 'Cannot be negative')
-const searchText = z
-    .string()
-    .trim()
-    .transform((value) => value || undefined)
-    .optional()
+export {
+    type AdoptionRequestInput,
+    adoptionRequestSchema,
+    type AnswerAdoptionRequestInput,
+    answerAdoptionRequestSchema,
+    type ForgotPasswordInput,
+    forgotPasswordSchema,
+    isSameEmail,
+    type LoginInput,
+    loginSchema,
+    type SignupInput,
+    signupSchema,
+} from '../../../shared/validation.ts'
 
 const isEmptyOr = (check: (file: File) => boolean) => (files: FileList) => {
     const file = files.item(0)
@@ -48,20 +48,6 @@ const passwordsMatch = {
         data.newPassword === data.confirmPassword,
     params: { path: ['confirmPassword'], message: 'Passwords do not match' },
 }
-
-export const loginSchema = z.object({
-    email,
-    password: nonEmpty,
-})
-
-export const signupSchema = z.object({
-    firstName: required,
-    lastName: required,
-    email,
-    password,
-})
-
-export const forgotPasswordSchema = loginSchema.pick({ email: true })
 
 export const resetPasswordSchema = z
     .object({
@@ -121,25 +107,7 @@ export const animalSortBySchema = z.object({
     order: z.enum(SORT_DIRECTIONS),
 })
 
-export const adoptionRequestSchema = z.object({
-    userFirstName: required,
-    userLastName: required,
-    userEmail: email,
-    userPhone: phone,
-    userAddress: required,
-    hasOtherPets: z.boolean(),
-    message: z.string().trim().min(10, 'Tell us a bit more (10+ characters)'),
-})
-
-export const addAnimalSchema = z.object({
-    name: required,
-    dateOfBirth: date,
-    dateOfIntake: date,
-    type: z.enum(ANIMAL_TYPES),
-    sex: z.enum(ANIMAL_SEXES),
-    color: required,
-    location: z.enum(ADOPTION_LOCATIONS),
-    price,
+export const addAnimalSchema = animalFieldsSchema.extend({
     preferableFood: z
         .string()
         .trim()
@@ -147,22 +115,10 @@ export const addAnimalSchema = z.object({
             (value) => value.split(',').some((food) => food.trim()),
             'Add at least one food',
         ),
-    friendlyWithAnimals: z.array(z.enum(ANIMAL_TYPES)),
-    friendlyWithGroups: z.array(z.enum(FRIENDLY_GROUPS)),
-    description: required,
-    isNeuteredOrSprayed: z.boolean(),
-    isVaccinated: z.boolean(),
-    isMicrochipped: z.boolean(),
-    isHouseTrained: z.boolean(),
-    size: z
-        .number({ error: 'Enter a size' })
-        .int('Must be a whole number')
-        .min(1, 'Must be at least 1'),
-    isPlayful: z.boolean(),
     imgSrc: z
         .instanceof(FileList)
         .refine(
-            isEmptyOr((file) => IMAGE_MIME_TYPES.includes(file.type)),
+            isEmptyOr((file) => isImageMimeType(file.type)),
             'Select a JPG, PNG or WebP image',
         )
         .refine(
@@ -171,14 +127,6 @@ export const addAnimalSchema = z.object({
         ),
 })
 
-export const answerAdoptionRequestSchema = z.object({
-    status: z.enum(ADOPTION_REQUEST_STATUS).exclude(['Pending']),
-    reviewNote: required,
-})
-
-export type LoginInput = z.infer<typeof loginSchema>
-export type SignupInput = z.infer<typeof signupSchema>
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
 export type EditProfileInput = z.infer<typeof editProfileSchema>
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>
@@ -187,8 +135,4 @@ export type AdoptionRequestsSearchInput = z.infer<
     typeof adoptionRequestsSearchSchema
 >
 export type AnimalSortByInput = z.infer<typeof animalSortBySchema>
-export type AdoptionRequestInput = z.infer<typeof adoptionRequestSchema>
 export type AddAnimalInput = z.infer<typeof addAnimalSchema>
-export type AnswerAdoptionRequestInput = z.infer<
-    typeof answerAdoptionRequestSchema
->

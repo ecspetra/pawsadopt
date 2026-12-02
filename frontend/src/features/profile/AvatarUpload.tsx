@@ -18,7 +18,7 @@ const AvatarUpload = ({ user }: { user: AuthUser }) => {
                     imgSrc={user.imgSrc}
                     size="large"
                 />
-                <label className="absolute bottom-0 right-0 flex size-12 cursor-pointer items-center justify-center rounded-full bg-neutral-200 duration-300 hover:bg-neutral-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue">
+                <label className="absolute right-0 bottom-0 flex size-12 cursor-pointer items-center justify-center rounded-full bg-neutral-200 duration-300 hover:bg-neutral-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue">
                     <FontAwesomeIcon icon={faCamera} className="text-lg" />
                     <span className="sr-only">Change photo</span>
                     <input

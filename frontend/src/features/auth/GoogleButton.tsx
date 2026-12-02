@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useGoogleLogin as useGoogleOAuth } from '@react-oauth/google'
 import { useGoogleLogin } from '../../api/auth.ts'
 import Button from '../../components/ui/Button.tsx'
@@ -8,9 +9,16 @@ const GOOGLE_ERROR = 'Google sign-in failed. Please try again.'
 
 const GoogleButton = () => {
     const { mutate, isPending, error } = useGoogleLogin()
+    const [hasOAuthError, setHasOAuthError] = useState(false)
     const openGooglePopup = useGoogleOAuth({
         flow: 'auth-code',
-        onSuccess: ({ code }) => mutate(code),
+        onSuccess: ({ code }) => {
+            setHasOAuthError(false)
+            mutate(code)
+        },
+        onError: () => setHasOAuthError(true),
+        onNonOAuthError: ({ type }) =>
+            setHasOAuthError(type !== 'popup_closed'),
     })
 
     return (
@@ -23,7 +31,9 @@ const GoogleButton = () => {
                 <GoogleIcon />
                 Continue with Google
             </Button>
-            <FormError message={error ? GOOGLE_ERROR : undefined} />
+            <FormError
+                message={error || hasOAuthError ? GOOGLE_ERROR : undefined}
+            />
         </>
     )
 }

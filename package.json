@@ -17,7 +17,8 @@
         "seed:animals": "npm run seed:animals --workspace=backend"
     },
     "devDependencies": {
-        "prettier": "^3.9.7"
+        "prettier": "^3.9.7",
+        "prettier-plugin-tailwindcss": "^0.8.1"
     },
     "allowScripts": {
         "prisma@7.10.0": true,

@@ -76,7 +76,7 @@ const Tabs = <T extends string>({
                             tabIndex={isActive ? 0 : -1}
                             onClick={() => onChange(tab.id)}
                             onKeyDown={(event) => handleKeyDown(event, index)}
-                            className="cursor-pointer text-base font-medium duration-300 border-b-2 border-b-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue aria-selected:border-b-primary"
+                            className="cursor-pointer border-b-2 border-b-transparent text-base font-medium duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue aria-selected:border-b-primary"
                         >
                             {tab.label}
                         </button>

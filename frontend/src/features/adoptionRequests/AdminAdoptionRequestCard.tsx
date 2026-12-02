@@ -29,7 +29,7 @@ const AdminAdoptionRequestCard = ({
                 <img
                     src={animal.imgSrc}
                     alt=""
-                    className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-square"
+                    className="aspect-4/3 w-full rounded-2xl object-cover md:aspect-square"
                 />
                 <div className="px-1">
                     <Title titleVariant="h3" className="truncate">

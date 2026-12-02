@@ -5,7 +5,9 @@ const AnimalFacts = ({ animal }: { animal: Animal }) => (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {getFacts(animal).map(({ label, value }) => (
             <p key={label} className="flex flex-col text-sm">
-                <span className="truncate text-2xl font-medium">{value}</span>
+                <span className="text-xl font-medium break-words sm:text-2xl">
+                    {value}
+                </span>
                 {label}
             </p>
         ))}

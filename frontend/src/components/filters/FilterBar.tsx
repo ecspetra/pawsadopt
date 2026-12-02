@@ -95,7 +95,7 @@ const FilterBar = <T extends FieldValues & SearchableFilters>({
                     <div className="flex flex-col gap-4 [&>*:not(:last-child)]:border-b [&>*:not(:last-child)]:border-neutral-100 [&>*:not(:last-child)]:pb-5">
                         {children}
                     </div>
-                    <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-neutral-200 bg-white px-6 py-4">
+                    <div className="sticky bottom-0 -mx-4 -mb-4 flex justify-end gap-2 border-t border-neutral-200 bg-white px-4 py-4 sm:-mx-6 sm:-mb-6 sm:px-6">
                         <Button variant="secondary" onClick={controls.clearAll}>
                             Reset
                         </Button>

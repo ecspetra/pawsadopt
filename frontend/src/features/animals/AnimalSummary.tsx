@@ -4,7 +4,7 @@ import AnimalMeta from './AnimalMeta.tsx'
 import AnimalLocation from './AnimalLocation.tsx'
 
 const AnimalSummary = ({ animal }: { animal: Animal }) => (
-    <div className="mb-4 flex items-center gap-4 rounded-3xl bg-adopt-gradient p-4 animated-border">
+    <div className="animated-border mb-4 flex items-center gap-4 rounded-3xl bg-adopt-gradient p-4">
         <img
             src={animal.imgSrc}
             alt={animal.name}

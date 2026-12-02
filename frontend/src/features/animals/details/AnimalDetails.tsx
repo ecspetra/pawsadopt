@@ -16,7 +16,7 @@ const AnimalDetails = ({ animal }: { animal: AnimalWithUserState }) => (
                 src={animal.imgSrc}
                 alt={animal.name}
                 decoding="async"
-                className="w-full rounded-3xl object-cover"
+                className="aspect-square w-full rounded-3xl object-cover sm:aspect-4/3"
             />
             <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                 <AnimalHeading animal={animal} />

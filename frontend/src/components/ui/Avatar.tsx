@@ -39,7 +39,7 @@ const Avatar = ({
             aria-label={name}
             className={cn(
                 className,
-                'flex items-center justify-center bg-primary-light font-semibold uppercase tracking-wide',
+                'flex items-center justify-center bg-primary-light font-semibold tracking-wide uppercase',
             )}
         >
             {firstName.charAt(0)}

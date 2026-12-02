@@ -18,13 +18,13 @@ const AnimalCard = ({ animal }: { animal: AnimalWithUserState }) => (
             decoding="async"
             className="aspect-square w-full object-cover"
         />
-        <span className="absolute left-3 top-3 rounded-xl bg-white px-3 py-0.5 text-xs font-medium">
+        <span className="absolute top-3 left-3 rounded-xl bg-white px-3 py-0.5 text-xs font-medium">
             {animal.type}
         </span>
         <FavoriteButton
             animal={animal}
             size="small"
-            className="absolute right-3 top-3 z-10"
+            className="absolute top-3 right-3 z-10"
         />
         <div className="flex grow flex-col gap-4 p-4">
             <div className="flex items-start justify-between gap-2">

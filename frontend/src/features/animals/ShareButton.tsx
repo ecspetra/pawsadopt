@@ -27,7 +27,7 @@ const ShareButton = ({ animal }: { animal: Pick<Animal, 'id' | 'name'> }) => {
                 role="status"
                 className={
                     message
-                        ? 'absolute right-0 top-full mt-2 whitespace-nowrap rounded-lg bg-text-primary px-3 py-1 text-xs text-white'
+                        ? 'absolute top-full right-0 mt-2 rounded-lg bg-text-primary px-3 py-1 text-xs whitespace-nowrap text-white'
                         : 'sr-only'
                 }
             >

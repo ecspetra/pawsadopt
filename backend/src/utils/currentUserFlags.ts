@@ -11,19 +11,12 @@ interface CurrentUserLists {
     adoptionList: unknown[]
 }
 
-export const getCurrentUserFlags = ({
-    favoriteList,
-    adoptionList,
-}: CurrentUserLists) => ({
-    isInFavoriteListForCurrentUser: favoriteList.length > 0,
-    isInAdoptionListForCurrentUser: adoptionList.length > 0,
-})
-
 export const withCurrentUserFlags = <T extends CurrentUserLists>({
     favoriteList,
     adoptionList,
     ...animal
 }: T) => ({
     ...animal,
-    ...getCurrentUserFlags({ favoriteList, adoptionList }),
+    isInFavoriteListForCurrentUser: favoriteList.length > 0,
+    isInAdoptionListForCurrentUser: adoptionList.length > 0,
 })

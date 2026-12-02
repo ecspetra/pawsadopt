@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
 import { animalsQueryOptions } from '../../api/animals.ts'
-import { ANIMALS_PER_PAGE } from '../../lib/constants.ts'
+import { ANIMALS_PAGE_SIZE } from '../../lib/constants.ts'
 import {
     type AnimalSearchInput,
     type AnimalSortByInput,
@@ -32,7 +32,7 @@ const AdminAnimalsPanel = () => {
         animalsQueryOptions({
             filters,
             page,
-            limit: ANIMALS_PER_PAGE,
+            limit: ANIMALS_PAGE_SIZE,
             sort: toSortParams(sorting),
         }),
     )

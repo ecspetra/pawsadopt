@@ -39,7 +39,7 @@ const SearchField = ({
                         onClick={onClear}
                         aria-label="Clear search"
                         icon={faXmark}
-                        className="absolute top-1/2 right-2 -translate-y-1/2 bg-transparent!"
+                        className="absolute top-1/2 right-2 -translate-y-1/2 bg-transparent"
                     />
                 )}
             </div>

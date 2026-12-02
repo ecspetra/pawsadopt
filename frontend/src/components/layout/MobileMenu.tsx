@@ -33,12 +33,11 @@ const MobileMenu = ({ user, className }: MobileMenuProps) => {
                 aria-controls={panelId}
                 aria-label={isOpen ? 'Close menu' : 'Open menu'}
                 icon={isOpen ? faXmark : faBars}
-                className="size-10"
             />
             <div
                 id={panelId}
                 className={cn(
-                    'absolute inset-x-0 top-full z-20 flex flex-col gap-4 border-b border-neutral-200 bg-white px-4 pb-6 pt-2 shadow-lg',
+                    'absolute inset-x-0 top-full z-20 flex flex-col gap-4 border-b border-neutral-200 bg-white px-4 pt-2 pb-6 shadow-lg',
                     !isOpen && 'hidden',
                 )}
             >

@@ -29,9 +29,9 @@ const Modal = ({ open, onClose, title, children }: ModalProps) => {
                 if (e.target === e.currentTarget) onClose()
             }}
             aria-labelledby={titleId}
-            className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-3xl p-0 backdrop:bg-black/50"
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl p-0 backdrop:bg-black/50"
         >
-            <div className="flex flex-col gap-4 p-6">
+            <div className="flex flex-col gap-4 p-4 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                     <Title titleVariant="h2" id={titleId}>
                         {title}

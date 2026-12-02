@@ -90,7 +90,7 @@ const FileDropzone = ({
                     }}
                     onDrop={handleDrop}
                     className={cn(
-                        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-4 py-6 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neutral-900 has-aria-invalid:border-red',
+                        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-4 py-6 text-center transition-colors has-aria-invalid:border-red has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neutral-900',
                         isDragging
                             ? 'border-text-primary bg-neutral-100'
                             : 'border-neutral-200 hover:border-secondary',
@@ -138,7 +138,7 @@ const FileDropzone = ({
                         aria-label="Remove photo"
                         title="Remove photo"
                         icon={faXmark}
-                        className="absolute right-3 top-3"
+                        className="absolute top-3 right-3"
                     />
                 )}
             </div>

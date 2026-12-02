@@ -20,9 +20,9 @@ export const animalsTableColumns = columnHelper.columns([
         header: 'Id',
         cell: ({ row }) => (
             <div className="flex items-center gap-1">
-                <div className="text-xs max-w-[100px] truncate">
+                <span className="max-w-25 truncate text-xs">
                     {row.original.id}
-                </div>
+                </span>
                 <CopyButton value={row.original.id} label="Copy animal id" />
             </div>
         ),
@@ -31,13 +31,13 @@ export const animalsTableColumns = columnHelper.columns([
     columnHelper.accessor('name', {
         header: 'Animal',
         cell: ({ row }) => (
-            <div className="flex justify-start items-center gap-x-3">
+            <div className="flex items-center gap-3">
                 <img
                     src={row.original.imgSrc}
                     alt=""
-                    className="row-span-2 size-10 flex-none rounded-2xl object-cover block"
+                    className="size-10 flex-none rounded-2xl object-cover"
                 />
-                <div>
+                <div className="min-w-0">
                     <Title titleVariant="h3">{row.original.name}</Title>
                     <span>{formatAge(row.original.dateOfBirth)}</span>
                 </div>

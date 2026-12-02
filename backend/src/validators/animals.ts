@@ -7,45 +7,24 @@ import {
     ANIMAL_SORT_FIELDS,
     ANIMAL_SORT_OPTIONS,
     ANIMAL_TYPES,
-    DEFAULT_ANIMALS_PAGE_SIZE,
+    ANIMALS_PAGE_SIZE,
     FRIENDLY_GROUPS,
     SIZE_GROUPS,
     SORT_DIRECTIONS,
 } from '../constants.ts'
 import { TMP_UPLOADS_URL_PREFIX } from '../utils/uploads.ts'
 import {
-    date,
+    animalFieldsSchema,
     listParam,
     paginationShape,
     price,
-    required,
     searchText,
 } from './helpers.ts'
 
-export const addAnimalSchema = z.object({
-    name: required,
-    dateOfBirth: date,
-    dateOfIntake: date,
-    type: z.enum(ANIMAL_TYPES),
-    sex: z.enum(ANIMAL_SEXES),
-    color: required,
-    location: z.enum(ADOPTION_LOCATIONS),
-    price,
+export const addAnimalSchema = animalFieldsSchema.extend({
     preferableFood: z
         .array(z.string().trim().min(1))
         .min(1, 'Add at least one food item'),
-    friendlyWithAnimals: z.array(z.enum(ANIMAL_TYPES)),
-    friendlyWithGroups: z.array(z.enum(FRIENDLY_GROUPS)),
-    description: required,
-    isNeuteredOrSprayed: z.boolean(),
-    isVaccinated: z.boolean(),
-    isMicrochipped: z.boolean(),
-    isHouseTrained: z.boolean(),
-    size: z
-        .number({ error: 'Enter a size' })
-        .int('Must be a whole number')
-        .min(1, 'Must be at least 1'),
-    isPlayful: z.boolean(),
     imgSrc: z.string().startsWith(TMP_UPLOADS_URL_PREFIX).optional(),
 })
 
@@ -73,7 +52,7 @@ export const getAllAnimalsQuery = z.object({
     sortBy: z.enum(ANIMAL_SORT_FIELDS).optional(),
     order: z.enum(SORT_DIRECTIONS).optional(),
     createdBy: listParam(z.uuid()),
-    ...paginationShape(DEFAULT_ANIMALS_PAGE_SIZE),
+    ...paginationShape(ANIMALS_PAGE_SIZE),
 })
 
 export const getAnimalsCountQuery = z.object({

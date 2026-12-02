@@ -82,7 +82,7 @@ const MultiSelect = <T extends FieldValues>({
             <fieldset
                 id={panelId}
                 className={cn(
-                    'absolute left-0 top-full z-10 mt-1 max-h-64 min-w-full overflow-y-auto rounded-xl border border-neutral-300 bg-white p-2 shadow-lg',
+                    'absolute top-full left-0 z-10 mt-1 max-h-64 min-w-full overflow-y-auto rounded-xl border border-neutral-300 bg-white p-2 shadow-lg',
                     !isOpen && 'hidden',
                 )}
             >
@@ -90,7 +90,7 @@ const MultiSelect = <T extends FieldValues>({
                 {options.map((option) => (
                     <label
                         key={option}
-                        className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 hover:bg-neutral-100"
+                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 whitespace-nowrap hover:bg-neutral-100"
                     >
                         <input
                             type="checkbox"

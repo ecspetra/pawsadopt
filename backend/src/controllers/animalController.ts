@@ -6,7 +6,6 @@ import { getAuthUser } from '../middleware/authMiddleware.ts'
 import type { BodyHandler, QueryHandler } from '../types/http.ts'
 import {
     currentUserListsInclude,
-    getCurrentUserFlags,
     withCurrentUserFlags,
 } from '../utils/currentUserFlags.ts'
 import { HttpError } from '../utils/httpError.ts'
@@ -194,7 +193,7 @@ export const getAnimal: RequestHandler<AnimalParams> = async (req, res) => {
 
     if (!animal) throw new HttpError(404, ANIMAL_NOT_FOUND)
 
-    sendSuccess(res, { animal: { ...animal, ...getCurrentUserFlags(animal) } })
+    sendSuccess(res, { animal: withCurrentUserFlags(animal) })
 }
 
 export const updateAnimal: BodyHandler<

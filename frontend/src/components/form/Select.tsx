@@ -16,7 +16,7 @@ const Select = ({ className, ...props }: ComponentProps<'select'>) => (
         />
         <FontAwesomeIcon
             icon={faChevronDown}
-            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs"
+            className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs"
         />
     </div>
 )

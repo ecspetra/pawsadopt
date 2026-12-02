@@ -52,7 +52,7 @@ const getStatistics = (statistics?: Statistics): Statistic[] => [
 
 const StatisticCard = ({ name, count, icon, description }: Statistic) => (
     <Card className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-6">
-        <span className="text-sm font-medium uppercase tracking-wide">
+        <span className="text-sm font-medium tracking-wide uppercase">
             {name}
         </span>
         <span className="row-span-2 flex size-12 items-center justify-center rounded-2xl bg-neutral-100">

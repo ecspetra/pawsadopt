@@ -50,7 +50,7 @@ export const addFavorite: BodyHandler<AddFavoriteInput> = async (req, res) => {
             }),
         )
 
-    sendSuccess(res, { animal: favorite })
+    sendSuccess(res, { favorite })
 }
 
 export const deleteFavorite: RequestHandler<{ id: string }> = async (

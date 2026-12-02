@@ -32,9 +32,9 @@ const ProfileStat = ({
     label: string
     value: number | undefined
 }) => (
-    <p className="flex flex-1 flex-col items-center gap-1 text-sm font-medium uppercase tracking-wide text-blue">
+    <p className="flex flex-1 flex-col items-center gap-1 text-sm font-medium tracking-wide text-blue uppercase">
         {label}
-        <span className="text-3xl font-semibold normal-case tracking-normal text-text-primary">
+        <span className="text-3xl font-semibold tracking-normal text-text-primary normal-case">
             {value ?? '—'}
         </span>
     </p>

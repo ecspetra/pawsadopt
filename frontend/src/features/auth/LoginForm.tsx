@@ -34,7 +34,7 @@ const LoginForm = () => {
             <ButtonLink
                 to="/forgot-password"
                 variant="text"
-                className="inline text-left text-secondary"
+                className="self-start text-secondary"
             >
                 Forgot Password?
             </ButtonLink>

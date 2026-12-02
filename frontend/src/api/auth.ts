@@ -68,7 +68,9 @@ const useCurrentUserMutation = <TVariables = void, TData = unknown>(
     })
 }
 
-const useClearSessionMutation = (mutationFn: () => Promise<unknown>) => {
+const useClearSessionMutation = <TVariables = void>(
+    mutationFn: (variables: TVariables) => Promise<unknown>,
+) => {
     const queryClient = useQueryClient()
 
     return useMutation({
@@ -97,10 +99,10 @@ export const useForgotPassword = () =>
     })
 
 export const useResetPassword = () =>
-    useMutation({
-        mutationFn: (values: ResetPasswordInput & { token: string }) =>
-            apiPost('/auth/resetPassword', values),
-    })
+    useClearSessionMutation(
+        ({ token, newPassword }: ResetPasswordInput & { token: string }) =>
+            apiPost('/auth/resetPassword', { token, newPassword }),
+    )
 
 export const useLogout = () =>
     useClearSessionMutation(() => apiPost('/auth/logout', {}))

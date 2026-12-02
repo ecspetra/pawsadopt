@@ -22,7 +22,7 @@ const DateField = ({ label, error, className, ...props }: DateFieldProps) => (
                 />
                 <FontAwesomeIcon
                     icon={faCalendar}
-                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
+                    className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-neutral-500"
                 />
             </div>
         )}

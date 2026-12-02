@@ -53,7 +53,7 @@ const AnimalsTable = ({
                                                 ? ARIA_SORT[direction]
                                                 : undefined
                                         }
-                                        className="whitespace-nowrap px-6 py-3 font-medium"
+                                        className="px-4 py-3 font-medium whitespace-nowrap sm:px-6"
                                     >
                                         {column.getCanSort() ? (
                                             <button
@@ -88,10 +88,10 @@ const AnimalsTable = ({
                     {table.getRowModel().rows.map((row) => (
                         <tr
                             key={row.id}
-                            className="border-t text-sm border-neutral-100"
+                            className="border-t border-neutral-100"
                         >
                             {row.getAllCells().map((cell) => (
-                                <td key={cell.id} className="px-6 py-3">
+                                <td key={cell.id} className="px-4 py-3 sm:px-6">
                                     <table.FlexRender cell={cell} />
                                 </td>
                             ))}

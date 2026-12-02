@@ -1,24 +1,19 @@
 import { z } from 'zod'
 import { TMP_UPLOADS_URL_PREFIX } from '../utils/uploads.ts'
-import { email, nonEmpty, password, required } from './helpers.ts'
+import { email, nonEmpty, password, signupSchema } from './helpers.ts'
+
+export {
+    type ForgotPasswordInput,
+    forgotPasswordSchema,
+    type LoginInput,
+    loginSchema,
+    type SignupInput,
+    signupSchema,
+} from './helpers.ts'
 
 export const googleLoginSchema = z.object({
     code: nonEmpty,
 })
-
-export const loginSchema = z.object({
-    email,
-    password: nonEmpty,
-})
-
-export const signupSchema = z.object({
-    firstName: required,
-    lastName: required,
-    email,
-    password,
-})
-
-export const forgotPasswordSchema = loginSchema.pick({ email: true })
 
 export const resetPasswordSchema = z.object({
     token: nonEmpty,
@@ -53,9 +48,6 @@ export const updateProfileImageSchema = z.object({
 })
 
 export type GoogleLoginInput = z.infer<typeof googleLoginSchema>
-export type LoginInput = z.infer<typeof loginSchema>
-export type SignupInput = z.infer<typeof signupSchema>
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>
 export type UpdateUserInput = z.infer<typeof updateUserSchema>
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>

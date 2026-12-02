@@ -73,7 +73,7 @@ const Pagination = ({
                                     item === page ? 'page' : undefined
                                 }
                                 className={cn(
-                                    'size-12 rounded-xl px-0!',
+                                    'size-12 rounded-xl',
                                     item === page
                                         ? 'bg-primary'
                                         : 'hover:bg-neutral-100',
